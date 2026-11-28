@@ -50,6 +50,7 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 | 2026-11-26 | L34 / controllers | **Um só `DiarioController`** (o contrato citava `RegistroDiarioController` e `OcorrenciaController`), coerente com o `DiarioService` único. Rota da ocorrência rápida: **`/ocorrencias-rapidas`**, uma coleção própria; `/ocorrencias/rapida` colocaria a palavra no lugar do `{ocorrenciaId}`. Texto do ADR-14 corrigido |
 | 2026-11-26 | L33 / diário automático | **Nasce sem descrição**: antes recebia o texto da ocorrência, misturando o resumo do dia com o registro pontual. Equipe presente vazia, clima do payload |
 | 2026-11-27 | L41 / pacote do painel | **Usar camadas do módulo `obra`**: `PainelObraDto` em `br.com.obras.obra.dto` e `PainelObraService` em `br.com.obras.obra.service`; sem subpacote `obra.painel`. RF-73 continua em Detalhe de Obra, distinto de `dashboard`. ADR-13 permanece inalterado; plano L41 ajustado |
+| 2026-11-28 | Permissões / CRIAR x EDITAR | **Ações independentes, sem hierarquia**: ter `CRIAR` não dá `EDITAR`. No Detalhe de Obra, `CRIAR` libera registrar no diário e alocar; `EDITAR` libera parâmetros e status da obra (inclusive cancelar), responsável e encerrar alocação. Uma hierarquia daria a quem só registra o diário o poder de cancelar a obra. Corrigida só a incoerência real: `GET /api/cargos` aceita `CRIAR` **ou** `EDITAR`, porque alocar precisa listar os cargos |
 
 ## Template
 ```
