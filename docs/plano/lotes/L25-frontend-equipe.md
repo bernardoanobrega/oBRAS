@@ -86,3 +86,6 @@ Todas marcadas com `PENDENTE BACKEND` em `obras-frontend/src/features/obras/api/
 | `GET /api/cargos` | `[{ id, nome }]` | **não está em nenhum lote** |
 | `GET /api/obras/{id}/alocacoes/candidatos` | `[{ id, nome }]`: usuários ativos não alocados; exigir só `DETALHES_OBRA:CRIAR` da obra (não `USUARIOS:VISUALIZAR` global) | **não está em nenhum lote** |
 | `ObraDto.responsavelNome` | nome do responsável, mesmo fora da equipe | ADR-20 / L12–L13 |
+
+### Atualização (2026-11-28): backend entregue pelo Thierry (L20–L22)
+Todas as rotas da tabela acima existem, com os formatos esperados. Única divergência: **encerrar é `PATCH /alocacoes/{id}/encerrar`**, e não `DELETE`; o front foi ajustado (`equipeApi.js`, teste `encerrarUsaPatchEncerrarENaoDelete`). `GET /api/cargos` passou a aceitar `CRIAR` **ou** `EDITAR` (antes só `EDITAR`, e quem só alocava não carregava o modal); CRIAR e EDITAR continuam independentes (confirmação de 2026-11-28 no README de ADRs). Falta o smoke manual para `Concluído`.

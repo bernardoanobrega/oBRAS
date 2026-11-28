@@ -40,8 +40,9 @@ describe('ações L47', () => {
 
   it('editarParametrosAtualizaObra', async () => {
     const salvar = vi.fn().mockResolvedValue({ id: 7 });
-    const corpo = await salvarParametros(7, form, salvar);
-    expect(salvar).toHaveBeenCalledWith(7, form);
+    const corpo = await salvarParametros(7, { ...form, art: 'ART-2026-01' }, salvar);
+    // a ART vai no corpo: o PUT grava o que receber e apagaria a ART se ela faltasse (ADR-20)
+    expect(salvar).toHaveBeenCalledWith(7, { ...form, art: 'ART-2026-01' });
     expect(corpo.nome).toBe('Edifício Horizon Prime');
     expect(corpo).not.toHaveProperty('status');
   });

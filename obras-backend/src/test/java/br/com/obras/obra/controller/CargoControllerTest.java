@@ -68,6 +68,28 @@ class CargoControllerTest {
     }
 
     @Test
+    void getCargoPermitidoSoComCriarEmAlgumaObra() throws Exception {
+        // quem só aloca (CRIAR) precisa ler os cargos para escolher no modal
+        when(perm.podeEmAlgumaObra("DETALHES_OBRA", "CRIAR")).thenReturn(true);
+        when(cargos.listar()).thenReturn(List.of());
+
+        mvc.perform(get(BASE).with(usuarioLogado()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void criarNaoLiberaAlterarCargos() throws Exception {
+        // CRIAR não implica EDITAR: só a leitura foi liberada
+        when(perm.podeGlobal("DETALHES_OBRA", "CRIAR")).thenReturn(true);
+        when(perm.podeEmAlgumaObra("DETALHES_OBRA", "CRIAR")).thenReturn(true);
+
+        mvc.perform(put(BASE + "/20").with(usuarioLogado())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void postCargoNaoImplementado() throws Exception {
         permissao();
 

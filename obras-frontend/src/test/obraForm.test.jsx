@@ -62,7 +62,8 @@ describe('paraCorpoObra', () => {
 
   it('edicao abre preenchida com o ObraDto', () => {
     const dto = { ...VALIDO, id: 9, descricao: null, status: 'PLANEJADA' };
-    expect(formularioInicial(dto)).toEqual({ ...VALIDO, descricao: '' });
+    expect(formularioInicial({ ...dto, art: 'ART-2026-01' })).toEqual({ ...VALIDO, descricao: '', art: 'ART-2026-01' });
+    expect(formularioInicial(dto).art).toBe('');
   });
 });
 
@@ -95,5 +96,30 @@ describe('ObraFormulario', () => {
     expect(html).not.toContain('name="responsavelId"');
     expect(html).not.toContain('name="status"');
     expect(html).toContain('name="tipologia"');
+  });
+});
+
+describe('ART no formulário (ADR-20)', () => {
+  it('edicaoPreservaArtDaObra', () => {
+    // o PUT grava o que receber: se a ART não for no corpo, ela é apagada
+    const corpo = paraCorpoObra(formularioInicial({ ...VALIDO, art: 'ART-2026-01' }));
+    expect(corpo.art).toBe('ART-2026-01');
+  });
+
+  it('artVaziaVaiComoNull', () => {
+    expect(paraCorpoObra({ ...VALIDO, art: '   ' })).toHaveProperty('art', null);
+    // formulário antigo sem o campo art não quebra
+    expect(paraCorpoObra(VALIDO)).toHaveProperty('art', null);
+  });
+
+  it('artAcimaDoLimiteDoBancoEhRejeitada', () => {
+    expect(validarObra({ ...VALIDO, art: 'x'.repeat(51) }).art).toBe('Máximo de 50 caracteres.');
+    expect(validarObra({ ...VALIDO, art: 'x'.repeat(50) })).toEqual({});
+  });
+
+  it('formularioTemCampoArtOpcional', () => {
+    const html = renderToStaticMarkup(<ObraFormulario form={{ ...VALIDO, art: '' }} onMudar={() => () => {}} />);
+    expect(html).toContain('name="art"');
+    expect(html).toContain('ART (Anotação de Responsabilidade Técnica)');
   });
 });

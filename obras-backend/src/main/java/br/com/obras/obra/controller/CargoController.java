@@ -22,8 +22,14 @@ public class CargoController {
         this.cargos = cargos;
     }
 
+    /**
+     * Ler a lista de cargos também é preciso para ALOCAR (CRIAR), não só para alterar cargos (EDITAR).
+     * As ações continuam independentes: CRIAR não dá EDITAR (confirmação de 2026-11-28 no README de ADRs).
+     */
     @GetMapping
-    @PreAuthorize("@perm.podeGlobal('DETALHES_OBRA', 'EDITAR') or " +
+    @PreAuthorize("@perm.podeGlobal('DETALHES_OBRA', 'CRIAR') or " +
+                  "@perm.podeEmAlgumaObra('DETALHES_OBRA', 'CRIAR') or " +
+                  "@perm.podeGlobal('DETALHES_OBRA', 'EDITAR') or " +
                   "@perm.podeEmAlgumaObra('DETALHES_OBRA', 'EDITAR')")
     public List<CargoDto> listar() {
         return cargos.listar().stream().map(CargoDto::de).toList();
