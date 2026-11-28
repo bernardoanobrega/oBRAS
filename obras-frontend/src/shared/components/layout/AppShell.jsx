@@ -1,7 +1,10 @@
-import { Outlet, useLocation } from 'react-router-dom';
-import { HardHat, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, LogOut } from 'lucide-react';
 import Sidebar from './Sidebar.jsx';
 import BottomNav from './BottomNav.jsx';
+import BarraAcessibilidade from './BarraAcessibilidade.jsx';
+import BrandMark from './BrandMark.jsx';
 import OfflineBanner from '../feedback/OfflineBanner.jsx';
 import { useAuth } from '../../auth/useAuth.js';
 import { tituloDaRota } from '../../../app/nav.js';
@@ -19,43 +22,60 @@ const iniciais = (nome = '') =>
 export default function AppShell() {
   const { usuario, sair } = useAuth();
   const { pathname } = useLocation();
+  const emObra = /^\/obras\/[^/]+/.test(pathname);
+  const navigate = useNavigate();
+  const [busca, setBusca] = useState('');
 
   return (
     <div className="flex h-full flex-col">
+      <BarraAcessibilidade />
+      <header className="topo">
+        <div className="wrap">
+          <Link to="/" className="marca" aria-label="Sistema de Gestão de Obras — página inicial">
+            <BrandMark />
+          </Link>
+          <form
+            className="busca"
+            onSubmit={(evento) => {
+              evento.preventDefault();
+              navigate(`/obras?q=${encodeURIComponent(busca.trim())}`);
+            }}
+          >
+            <label className="sr-only" htmlFor="busca-gestor">Pesquisar</label>
+            <input
+              id="busca-gestor"
+              type="search"
+              value={busca}
+              onChange={(evento) => setBusca(evento.target.value)}
+              placeholder="Pesquisar obras, contratos, documentos..."
+            />
+            <button type="submit" className="btn-pill" aria-label="Pesquisar">
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </form>
+          <div className="usuario">
+            <div className="info">
+              <b>{usuario?.nome}</b>
+              {usuario?.login}
+            </div>
+            <div className="avatar" aria-hidden="true">{iniciais(usuario?.nome)}</div>
+            <button type="button" onClick={sair} className="sair btn-pill">
+              <LogOut size={16} aria-hidden="true" />
+              <span className="esconde-sm">Sair</span>
+            </button>
+          </div>
+        </div>
+      </header>
       <OfflineBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-borda bg-superficie px-4 md:px-6">
-            <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-fundo md:hidden"
-              aria-hidden="true"
-            >
-              <HardHat size={18} />
-            </span>
-            <h1 className="truncate text-lg font-semibold text-texto md:text-xl">
-              {tituloDaRota(pathname)}
-            </h1>
-            <div className="ml-auto hidden text-right sm:block">
-              <p className="text-xs font-semibold text-texto">{usuario?.nome}</p>
-              <p className="text-xs text-texto-suave">{usuario?.login}</p>
-            </div>
-            <span
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-superficie-alta text-xs font-semibold text-texto sm:flex"
-              aria-hidden="true"
-            >
-              {iniciais(usuario?.nome)}
-            </span>
-            <button
-              type="button"
-              onClick={sair}
-              className="ml-auto flex min-h-[44px] items-center gap-1 rounded-lg px-3 text-sm text-texto-suave hover:bg-superficie-alta hover:text-texto sm:ml-0"
-            >
-              <LogOut size={16} aria-hidden="true" /> Sair
-            </button>
-          </header>
-          {/* pb-20: espaço para a BottomNav no celular */}
           <main className="min-h-0 flex-1 overflow-y-auto bg-fundo p-4 pb-20 md:p-6 md:pb-6">
+            {!emObra && (
+              <h1 className="mb-4 truncate text-lg font-semibold text-texto md:text-xl">
+                {tituloDaRota(pathname)}
+              </h1>
+            )}
             <Outlet />
           </main>
         </div>

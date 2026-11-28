@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
@@ -21,6 +22,7 @@ import { KpiGrid } from '../components/detalhe/KpiCard.jsx';
 import MuralFotos from '../components/detalhe/MuralFotos.jsx';
 import ObraHeader from '../components/detalhe/ObraHeader.jsx';
 import OcorrenciasRecentes from '../components/detalhe/OcorrenciasRecentes.jsx';
+import { BOTAO_VERDE } from '../components/detalhe/tokens.js';
 
 function mensagemFalha(erro) {
   if (erro?.mensagem) return erro.mensagem;
@@ -30,18 +32,28 @@ function mensagemFalha(erro) {
   return mensagemErro(erro);
 }
 
+function LinkSeta({ to, children }) {
+  return (
+    <Link to={to} className="link-seta">
+      {children}
+      <span className="c">
+        <ArrowRight size={13} aria-hidden="true" />
+      </span>
+    </Link>
+  );
+}
+
 export default function DetalheObraPage() {
   const { obraId } = useParams();
   const { pode } = usePermissao(obraId);
   const { painel, carregando, erro, recarregar } = usePainelObra(obraId);
   const [editando, setEditando] = useState(false);
 
-  const casca = 'space-y-6 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
+  const casca = 'space-y-6 rounded-2xl bg-fundo font-sans text-texto';
 
   if (carregando) {
     return (
       <div className={casca}>
-        <h1 className="sr-only">Detalhe de Obra</h1>
         <Spinner className="py-16" />
       </div>
     );
@@ -52,7 +64,6 @@ export default function DetalheObraPage() {
     const podeRepetir = !erro?.mensagem && ![400, 403, 404].includes(status);
     return (
       <div className={casca}>
-        <h1 className="sr-only">Detalhe de Obra</h1>
         <ErrorState mensagem={mensagemFalha(erro)} onTentarNovamente={podeRepetir ? recarregar : undefined} />
       </div>
     );
@@ -66,19 +77,21 @@ export default function DetalheObraPage() {
 
   return (
     <div className={casca}>
-      <h1 className="sr-only">Detalhe de Obra</h1>
-      <ObraHeader
-        obra={obra}
-        pode={pode}
-        acoes={
-          <ObraAcoesMenu
-            obra={painel?.obra}
-            obraId={obraId}
-            onAcao={recarregar}
-            onEditar={() => setEditando(true)}
-          />
-        }
-      />
+      <section className="cartao" aria-labelledby="titulo-obra">
+        <ObraHeader
+          obra={obra}
+          pode={pode}
+          acoes={
+            <ObraAcoesMenu
+              obra={painel?.obra}
+              obraId={obraId}
+              onAcao={recarregar}
+              onEditar={() => setEditando(true)}
+            />
+          }
+        />
+        <ClimaDiaCard clima={clima} />
+      </section>
 
       {erro && (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-perigo/40 bg-perigo-fundo p-3 text-xs text-perigo">
@@ -95,17 +108,42 @@ export default function DetalheObraPage() {
         </div>
       )}
 
-      <ClimaDiaCard clima={clima} />
-      <KpiGrid kpis={painel?.kpis ?? {}} maoDeObra={painel?.maoDeObra ?? null} />
+      <h2 className="secao-titulo">Indicadores <b>da Obra</b></h2>
+      <KpiGrid
+        kpis={painel?.kpis ?? {}}
+        maoDeObra={painel?.maoDeObra ?? null}
+        acoes={{
+          cronograma: (
+            <Can modulo="CRONOGRAMA" acao="VISUALIZAR" obraId={obraId}>
+              <LinkSeta to={`/obras/${obraId}/cronograma`}>Ver cronograma</LinkSeta>
+            </Can>
+          ),
+          orcamento: (
+            <Can modulo="ORCAMENTO" acao="VISUALIZAR" obraId={obraId}>
+              <LinkSeta to={`/obras/${obraId}/orcamento`}>Ver orçamento</LinkSeta>
+            </Can>
+          ),
+          equipe: (
+            <Can modulo="DETALHES_OBRA" acao="VISUALIZAR" obraId={obraId}>
+              <LinkSeta to={`/obras/${obraId}/equipe`}>Gerenciar equipe</LinkSeta>
+            </Can>
+          ),
+        }}
+      />
 
+      <h2 className="secao-titulo">Equipe <b>e Evidências</b></h2>
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_400px]">
         <div className="space-y-6">
-          <Can modulo="DETALHES_OBRA" acao="VISUALIZAR" obraId={obraId}>
-            <Link to={`/obras/${obraId}/equipe`} className="inline-block text-xs font-semibold text-brand hover:text-brand-claro">
-              Gerenciar equipe
-            </Link>
-          </Can>
-          <EquipeResumo equipe={equipe} />
+          <EquipeResumo
+            equipe={equipe}
+            acao={
+              <Can modulo="DETALHES_OBRA" acao="VISUALIZAR" obraId={obraId}>
+                <Link to={`/obras/${obraId}/equipe`} className={BOTAO_VERDE}>
+                  Gerenciar equipe <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </Can>
+            }
+          />
           <OcorrenciasRecentes ocorrencias={ocorrencias} />
         </div>
         <MuralFotos obraId={obraId} fotos={fotos} />

@@ -65,7 +65,7 @@ const COLUNAS_KANBAN = [
   {
     status: 'COMPRADO',
     titulo: 'Comprado',
-    dotColor: 'bg-brand-claro',
+    dotColor: 'bg-acento',
     icon: ShoppingCart,
     proximo: 'EM_TRANSITO',
     rotuloProximo: 'Marcar em Trânsito',
@@ -315,7 +315,7 @@ export default function ComprasPage() {
             <button
               type="button"
               onClick={() => setModalNovoPedido(true)}
-              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fundo transition hover:bg-brand-claro"
+              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contraste transition hover:bg-brand-claro"
             >
               <Plus size={16} />
               <span>Novo Pedido</span>
@@ -512,7 +512,7 @@ export default function ComprasPage() {
             <button
               type="button"
               onClick={() => setModalFornecedor(true)}
-              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fundo hover:bg-brand-claro"
+              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contraste hover:bg-brand-claro"
             >
               <Plus size={16} /> Novo Fornecedor
             </button>
@@ -571,7 +571,7 @@ export default function ComprasPage() {
                     const emCotacao = (pedidos || []).find((p) => p.status === 'EM_COTACAO');
                     if (emCotacao) abrirDetalhesPedido(emCotacao.id);
                   }}
-                  className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-xs font-semibold text-fundo hover:bg-brand-claro"
+                  className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-xs font-semibold text-brand-contraste hover:bg-brand-claro"
                 >
                   <Plus size={13} /> Cotar
                 </button>

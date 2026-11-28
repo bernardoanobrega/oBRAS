@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Search } from 'lucide-react';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
@@ -38,7 +38,9 @@ export function filtrarObras(linhas, busca, status) {
 
 export default function ObrasPage() {
   const { obras, carregando, erro, recarregar } = useObras();
-  const [busca, setBusca] = useState('');
+  const navegar = useNavigate();
+  const [parametros] = useSearchParams();
+  const [busca, setBusca] = useState(parametros.get('q') ?? '');
   const [status, setStatus] = useState('TODOS');
   // obra nula + aberto = cadastro; obra preenchida = edição
   const [form, setForm] = useState({ aberto: false, obra: null });
@@ -48,6 +50,11 @@ export default function ObrasPage() {
     [obras],
   );
   const visiveis = useMemo(() => filtrarObras(linhas, busca, status), [linhas, busca, status]);
+
+  const abrirObra = (evento, obra) => {
+    if (evento.target instanceof Element && evento.target.closest('a, button')) return;
+    navegar(`/obras/${obra.id}/resumo`);
+  };
 
   return (
     <div className={CASCA}>
@@ -105,7 +112,19 @@ export default function ObrasPage() {
                 </thead>
                 <tbody>
                   {visiveis.map((obra) => (
-                    <tr key={obra.id} className="border-t border-borda">
+                    <tr
+                      key={obra.id}
+                      className="cursor-pointer border-t border-borda hover:bg-superficie"
+                      tabIndex={0}
+                      aria-label={`Abrir obra ${obra.nome}`}
+                      onClick={(evento) => abrirObra(evento, obra)}
+                      onKeyDown={(evento) => {
+                        if (evento.target !== evento.currentTarget) return;
+                        if (evento.key !== 'Enter' && evento.key !== ' ') return;
+                        evento.preventDefault();
+                        navegar(`/obras/${obra.id}/resumo`);
+                      }}
+                    >
                       <td className="px-4 py-3 font-medium text-texto">{obra.nome}</td>
                       <td className="px-4 py-3 text-texto-suave">{obra.tipologia}</td>
                       <td className="px-4 py-3 text-texto-suave">{obra.localizacao}</td>

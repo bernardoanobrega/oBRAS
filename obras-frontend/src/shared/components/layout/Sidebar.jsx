@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import { HardHat } from 'lucide-react';
 import { version } from '../../../../package.json';
 import { useMenu } from './useMenu.js';
 
@@ -11,13 +10,6 @@ export default function Sidebar() {
   const itens = useMenu();
   return (
     <aside className="hidden w-60 shrink-0 flex-col bg-menu md:flex">
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-menu-ativo px-5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-fundo">
-          <HardHat size={18} aria-hidden="true" />
-        </span>
-        <span className="font-semibold text-texto">Gestor de Obras</span>
-      </div>
-
       <p className="px-7 pb-4 pt-7 text-sm font-semibold uppercase tracking-wide text-menu-texto">
         Menu principal
       </p>
@@ -27,10 +19,10 @@ export default function Sidebar() {
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition ${
+              `flex min-h-[44px] items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium transition ${
                 isActive
-                  ? 'bg-menu-ativo text-texto'
-                  : 'text-menu-texto hover:bg-menu-ativo hover:text-texto'
+                  ? 'border-brand bg-menu-ativo text-texto'
+                  : 'border-transparent text-menu-texto hover:bg-menu-ativo'
               }`
             }
           >

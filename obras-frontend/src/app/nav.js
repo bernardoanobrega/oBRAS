@@ -52,5 +52,5 @@ export const ABAS_OBRA = [
 /** Título do cabeçalho: rótulo do item do menu cuja rota contém a página atual. */
 export function tituloDaRota(pathname) {
   const item = ITENS_MENU.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
-  return item?.label ?? 'oBRAS';
+  return item?.label ?? 'Sistema de Gestão de Obras';
 }
