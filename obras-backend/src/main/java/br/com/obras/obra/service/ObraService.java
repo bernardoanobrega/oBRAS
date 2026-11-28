@@ -10,6 +10,7 @@ import br.com.obras.obra.dto.AtualizarObraDto;
 import br.com.obras.obra.dto.EquipeMembroDto;
 import br.com.obras.obra.dto.NovaObraDto;
 import br.com.obras.obra.dto.ObraDto;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.repository.AlocacaoObraRepository;
 import br.com.obras.obra.repository.ObraRepository;
@@ -36,6 +37,7 @@ public class ObraService {
     private final AlocacaoObraRepository alocacoes;
     private final AutorizacaoPort autorizacao;
     private final ObraMapper mapper;
+    private final EquipeMembroMapper equipeMapper;
     private final AuditoriaService auditoria;
     private final UsuarioConsultaPort usuarios;
     private final AuditavelConsultaPort auditaveis;
@@ -46,6 +48,7 @@ public class ObraService {
         AlocacaoObraRepository alocacoes,
         AutorizacaoPort autorizacao,
         ObraMapper mapper,
+        EquipeMembroMapper equipeMapper,
         AuditoriaService auditoria,
         UsuarioConsultaPort usuarios,
         AuditavelConsultaPort auditaveis,
@@ -55,6 +58,7 @@ public class ObraService {
         this.alocacoes = alocacoes;
         this.autorizacao = autorizacao;
         this.mapper = mapper;
+        this.equipeMapper = equipeMapper;
         this.auditoria = auditoria;
         this.usuarios = usuarios;
         this.auditaveis = auditaveis;
@@ -190,7 +194,7 @@ public class ObraService {
         List<AlocacaoObra> ativas = alocacoes.findEquipeAtiva(obraId);
         EquipeDados.Dados dados = equipeDados.de(ativas);
         return ativas.stream()
-            .map(a -> EquipeMembroDto.de(a, dados.nome(a), dados.cargosDe(a)))
+            .map(a -> equipeMapper.paraDto(a, dados.nome(a), dados.cargosDe(a)))
             .toList();
     }
 

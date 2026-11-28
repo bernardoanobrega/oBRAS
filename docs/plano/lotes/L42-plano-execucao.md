@@ -1,17 +1,18 @@
 # L42 — Plano de implementação (API do painel e contrato)
 
-**Lote:** [L42](./L42-api-painel.md) · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-07, ADR-10  
-**Responsável:** Thierry · **Fase:** 4 · **Branch:** `feat/painel-obra` · **HEAD:** `69b7740`  
-**Status atual no repo:** `Pendente` · **Commit alvo:** `feat(painel): expor endpoint agregador`
+> Plano histórico. Implementação já concluída; ver `L41-service-painel.md`, `L42-api-painel.md` e tabela mestra.
 
-> Plano de implementação. Importantes: imports marcados como `CONFIRMAR` na resposta original foram conferidos no repositório e ajustados. Nenhum status foi alterado neste arquivo.
+**Lote:** [L42](./L42-api-painel.md) · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-07, ADR-10
+**Responsável:** Thierry · **Fase:** 4 · **Branch:** `feat/painel-obra` · **HEAD:** `69b7740`
+**Status atual no repo:** `Concluído` · **Commit alvo:** `feat(painel): expor endpoint agregador`
+
+> Plano de implementação. Importantes: imports marcados como `CONFIRMAR` na resposta original foram conferidos no repositório e ajustados. Status atualizado apenas para refletir o repo.
 
 ## 1. Estado atual
 
 - L41 concluído em `69b7740 feat(painel): agregar dados da obra`.
 - `PainelObraService.painel(Long)` e `PainelObraDto` já existem em `br.com.obras.obra.{service,dto}`.
-- Não existe `PainelObraController` nem rota `/painel` em `obras-backend/src`.
-- `L42-api-painel.md:4` e `DIVISAO-TAREFAS-THIERRY-CAUA.md:74` seguem `Pendente`.
+- `L42-api-painel.md:4` e `DIVISAO-TAREFAS-THIERRY-CAUA.md:74` marcam `Concluído`.
 - Sem migration, sem frontend, sem mudança de contrato do DTO.
 
 ## 2. Decisões congeladas
@@ -49,7 +50,7 @@
 }
 ```
 
-Status: `200`, `401` sem token, `403` sem permissão na obra da URL, `404` obra inexistente.  
+Status: `200`, `401` sem token, `403` sem permissão na obra da URL, `404` obra inexistente.
 Erros usam `ApiError` existente: `{"status": ..., "mensagem": ..., "campos": [], "timestamp": ...}`.
 
 ## 4. Arquivos a criar
@@ -79,7 +80,7 @@ Não restam imports `CONFIRMAR`:
 - `br.com.obras.shared.security.UsuarioAutenticado`
 - `br.com.obras.shared.exception.RecursoNaoEncontradoException`
 
-`UsuarioAutenticado` é record `(Long id, String login)`; `new UsuarioAutenticado(1L, "eng")` é válido.  
+`UsuarioAutenticado` é record `(Long id, String login)`; `new UsuarioAutenticado(1L, "eng")` é válido.
 `RecursoNaoEncontradoException(String recurso, Object id)` aceita `OBRA_ID` como `Long`.
 
 ## 7. Snippet — controller

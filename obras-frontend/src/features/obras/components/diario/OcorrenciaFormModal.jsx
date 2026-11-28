@@ -4,24 +4,31 @@ import Input from '../../../../shared/components/ui/Input.jsx';
 import Modal from '../../../../shared/components/ui/Modal.jsx';
 import TextArea from '../../../../shared/components/ui/TextArea.jsx';
 import { estadoDoErro } from '../../adapters/estadoDoErro.js';
-import { paraFormularioOcorrencia } from '../../adapters/diarioF3.js';
+import { dataIsoDeHoje, paraFormularioOcorrencia } from '../../adapters/diarioF3.js';
 import { CATEGORIAS, payloadOcorrencia, validarOcorrencia } from '../../adapters/validarOcorrencia.js';
 import ErroFormulario from './ErroFormulario.jsx';
 
 const CAMPO = 'min-h-[44px] w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none md:min-h-[36px]';
 
-export default function OcorrenciaFormModal({ aberto = false, ocorrencia = null, onFechar, onSalvar, onSalvo }) {
-  const [form, setForm] = useState(() => paraFormularioOcorrencia(ocorrencia));
+export default function OcorrenciaFormModal({
+  aberto = false,
+  ocorrencia = null,
+  dataDiario = '',
+  onFechar,
+  onSalvar,
+  onSalvo,
+}) {
+  const [form, setForm] = useState(() => ({ ...paraFormularioOcorrencia(ocorrencia), data: dataDiario }));
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
     if (!aberto) return;
-    setForm(paraFormularioOcorrencia(ocorrencia));
+    setForm({ ...paraFormularioOcorrencia(ocorrencia), data: dataDiario });
     setErros({});
     setErroGeral(null);
-  }, [aberto, ocorrencia]);
+  }, [aberto, ocorrencia, dataDiario]);
 
   async function enviar(evento) {
     evento.preventDefault();
@@ -80,11 +87,12 @@ export default function OcorrenciaFormModal({ aberto = false, ocorrencia = null,
         />
 
         <Input
-          label="Data e hora (opcional)"
+          label={String(form.data).slice(0, 10) !== dataIsoDeHoje() ? 'Data e hora *' : 'Data e hora (opcional)'}
           id="ocorrencia-data-hora"
           name="dataHora"
           type="datetime-local"
           value={form.dataHora}
+          erro={erros.dataHora}
           onChange={(e) => setForm((atual) => ({ ...atual, dataHora: e.target.value }))}
         />
 

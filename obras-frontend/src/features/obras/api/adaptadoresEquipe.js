@@ -17,7 +17,7 @@ export function paraAlocacoes(dtos) {
 
 /**
  * Responsável técnico para o cabeçalho da equipe (ADR-05 e ADR-20).
- * O nome vem do ObraDto (responsavelNome, PENDENTE BACKEND); se não vier, tenta achar na equipe.
+ * O nome vem do ObraDto (responsavelNome); se não vier, tenta achar na equipe.
  * A ART é texto da obra (ADR-20), não do usuário.
  */
 export function responsavelTecnico(obraDto, alocacoes) {

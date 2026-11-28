@@ -153,7 +153,7 @@ class PainelObraControllerTest {
             () -> assertEquals(Set.of("id", "nome", "descricao", "tipologia", "endereco", "inicioPrevisto",
                     "fimPrevisto", "status", "art", "responsavelId", "responsavelNome", "auditavelId"),
                 nomes(n.get("obra"))),
-            () -> assertEquals(Set.of("usuarioId", "nome", "cargos", "dataInicio"),
+            () -> assertEquals(Set.of("usuarioId", "nome", "cargos", "dataInicio", "situacao"),
                 nomes(n.get("equipe").get(0))),
             () -> assertEquals(Set.of("id", "diarioId", "categoria", "descricao", "dataHora", "autor",
                     "paralisacao", "fotos"), nomes(ocorrencia)),

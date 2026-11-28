@@ -10,6 +10,8 @@ import br.com.obras.obra.dto.EquipeMembroDto;
 import br.com.obras.obra.dto.ObraDto;
 import br.com.obras.obra.dto.PainelObraDto;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
+import br.com.obras.shared.port.AvancoFisicoPainelPort;
+import br.com.obras.shared.port.OrcamentoPainelPort;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -20,12 +22,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -50,12 +54,13 @@ class PainelObraServiceTest {
 
     @Mock private ObraService obras;
     @Mock private DiarioService diarios;
+    @Mock private AvancoFisicoPainelPort avancoFisico;
+    @Mock private OrcamentoPainelPort orcamento;
     private PainelObraService service;
 
     @BeforeEach
     void setup() {
-        Clock clock = Clock.fixed(HOJE.atTime(12, 0).atZone(ZONA).toInstant(), ZONA);
-        service = new PainelObraService(obras, diarios, clock);
+        service = new PainelObraService(obras, diarios, clock(), Optional.empty(), Optional.empty());
     }
 
     // 1
@@ -161,6 +166,44 @@ class PainelObraServiceTest {
         );
     }
 
+    @Test
+    void kpisComTodosOsPortesReaisTemFonteReal() {
+        service = new PainelObraService(obras, diarios, clock(),
+            Optional.of(avancoFisico), Optional.of(orcamento));
+        base(1);
+        when(diarios.listar(OBRA_ID)).thenReturn(List.of());
+        when(avancoFisico.resumoDaObra(OBRA_ID)).thenReturn(Optional.of(
+            new AvancoFisicoPainelPort.Resumo(bd("42.00"), bd("38.00"), bd("1.08"))));
+        when(orcamento.resumoDaObra(OBRA_ID)).thenReturn(Optional.of(
+            new OrcamentoPainelPort.Resumo(bd("12500000.00"), bd("5200000.00"), bd("41.60"))));
+
+        PainelObraDto.KpisDto k = service.painel(OBRA_ID).kpis();
+
+        assertAll(
+            () -> assertEquals("REAL", k.fonte()),
+            () -> assertTrue(bd("42.00").compareTo(k.avancoRealizado()) == 0),
+            () -> assertTrue(bd("12500000.00").compareTo(k.orcamentoTotal()) == 0)
+        );
+    }
+
+    @Test
+    void kpisParciaisContinuamSimulados() {
+        service = new PainelObraService(obras, diarios, clock(),
+            Optional.empty(), Optional.of(orcamento));
+        base(1);
+        when(diarios.listar(OBRA_ID)).thenReturn(List.of());
+        when(orcamento.resumoDaObra(OBRA_ID)).thenReturn(Optional.of(
+            new OrcamentoPainelPort.Resumo(bd("12500000.00"), bd("5200000.00"), bd("41.60"))));
+
+        PainelObraDto.KpisDto k = service.painel(OBRA_ID).kpis();
+
+        assertAll(
+            () -> assertNull(k.avancoRealizado()),
+            () -> assertTrue(bd("12500000.00").compareTo(k.orcamentoTotal()) == 0),
+            () -> assertEquals("SIMULADO", k.fonte())
+        );
+    }
+
     // 8
     @Test
     void painelObraInexistenteLancaRecursoNaoEncontrado() {
@@ -223,6 +266,14 @@ class PainelObraServiceTest {
     }
 
     // ---- helpers ----
+    private static Clock clock() {
+        return Clock.fixed(HOJE.atTime(12, 0).atZone(ZONA).toInstant(), ZONA);
+    }
+
+    private static BigDecimal bd(String valor) {
+        return new BigDecimal(valor);
+    }
+
     private void base(int alocados) {
         when(obras.buscar(OBRA_ID)).thenReturn(obra());
         when(obras.equipe(OBRA_ID)).thenReturn(equipe(alocados));

@@ -6,6 +6,7 @@ import br.com.obras.diario.dto.OcorrenciaDto;
 import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.diario.service.DiarioService;
 import br.com.obras.obra.dto.PainelObraDto;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.service.EquipeDados;
 import br.com.obras.obra.service.ObraEquipeAdapter;
@@ -42,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
         PainelObraService.class, DiarioService.class, DiarioMapper.class, AuditoriaService.class,
-        ObraService.class, ObraMapper.class, PainelObraServiceIntegracaoTest.RelogioFixo.class})
+        ObraService.class, ObraMapper.class, EquipeMembroMapper.class, PainelObraServiceIntegracaoTest.RelogioFixo.class})
 @Testcontainers
 class PainelObraServiceIntegracaoTest {
     private static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");

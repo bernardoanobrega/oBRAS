@@ -76,5 +76,6 @@ export function paraEquipe(membros) {
     cargo: Array.isArray(m.cargos) && m.cargos.length ? m.cargos.join(' / ') : '—',
     tom: tomEquipe(m.usuarioId),
     dataInicio: m.dataInicio ?? null,
+    situacao: m.situacao ?? 'Ativa',
   }));
 }

@@ -27,6 +27,7 @@ export default function EquipeResumo({ equipe }) {
               <tr>
                 <th className="py-2 font-normal">PROFISSIONAL</th>
                 <th className="font-normal">CARGO</th>
+                <th className="font-normal">SITUAÇÃO</th>
               </tr>
             </thead>
             <tbody>
@@ -41,6 +42,7 @@ export default function EquipeResumo({ equipe }) {
                   <td>
                     <Badge tom={p.tom}>{p.cargo}</Badge>
                   </td>
+                  <td className="text-texto">{p.situacao ?? 'Ativa'}</td>
                 </tr>
               ))}
             </tbody>

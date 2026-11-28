@@ -25,6 +25,7 @@ export function formularioInicial(obra) {
     tipologia: obra?.tipologia ?? '',
     endereco: obra?.endereco ?? '',
     descricao: obra?.descricao ?? '',
+    art: obra?.art ?? '',
     inicioPrevisto: obra?.inicioPrevisto ?? '',
     fimPrevisto: obra?.fimPrevisto ?? '',
     art: obra?.art ?? '',

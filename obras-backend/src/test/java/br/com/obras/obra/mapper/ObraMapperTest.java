@@ -13,6 +13,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.lang.reflect.RecordComponent;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,6 +70,32 @@ class ObraMapperTest {
                 () -> assertNotNull(obra.getAuditavel()),
                 () -> assertThrows(RegraNegocioException.class,
                         () -> mapper.paraEntidade(invertido, auditavel(7L)))
+        );
+    }
+
+    @Test
+    void mapeiaNomeDoResponsavelQuandoInformado() {
+        Obra obra = Obra.cadastrar("Obra teste", "desc", Tipologia.COMERCIAL, "Rua teste",
+                INICIO, FIM, "ART-3", 10L, auditavel(99L));
+
+        assertEquals("Ana", mapper.paraDto(obra, "Ana").responsavelNome());
+    }
+
+    @Test
+    void construtoresAntigosPreservamComponentesDoJson() {
+        ObraDto semResponsavel = new ObraDto(5L, "Obra teste", "desc", "RESIDENCIAL", "Rua teste",
+                INICIO, FIM, "PLANEJADA", "ART-1", 10L);
+        ObraDto comAuditavel = new ObraDto(5L, "Obra teste", "desc", "RESIDENCIAL", "Rua teste",
+                INICIO, FIM, "PLANEJADA", "ART-1", 10L, 99L);
+
+        assertAll(
+                () -> assertEquals(
+                        List.of("id", "nome", "descricao", "tipologia", "endereco",
+                                "inicioPrevisto", "fimPrevisto", "status", "art",
+                                "responsavelId", "responsavelNome", "auditavelId"),
+                        Arrays.stream(ObraDto.class.getRecordComponents()).map(RecordComponent::getName).toList()),
+                () -> assertNull(semResponsavel.responsavelNome()),
+                () -> assertEquals(99L, comAuditavel.auditavelId())
         );
     }
 }

@@ -13,6 +13,7 @@ npm run test:e2e
 ```
 Suba o backend antes (`docker compose up -d db` + `mvn spring-boot:run` com perfil `dev`).
 E2E requer `E2E_LOGIN`/`E2E_SENHA` no ambiente e origem `http://localhost:5173` permitida em `CORS_ORIGINS`; `E2E_BASE_URL` é opcional.
+Suíte E2E: 10 testes (8 em `e2e/obra-fluxo.spec.js`, 2 em `e2e/l50-responsividade.spec.js`). Screenshots de responsividade: `docs/evidencias/l50/mobile-resumo.png` e `docs/evidencias/l50/tablet-resumo.png`.
 Login de desenvolvimento: `admin` / `Admin@12345`.
 
 ## Estrutura

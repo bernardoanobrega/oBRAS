@@ -11,6 +11,7 @@ import br.com.obras.usuario.dto.DefinirPermissaoDto;
 import br.com.obras.usuario.dto.NovoUsuarioDto;
 import br.com.obras.usuario.dto.PermissaoIndividualDto;
 import br.com.obras.usuario.dto.UsuarioDto;
+import br.com.obras.usuario.mapper.UsuarioMapper;
 import br.com.obras.usuario.repository.PermissaoRepository;
 import br.com.obras.usuario.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,11 +29,14 @@ public class UsuarioService implements UsuarioConsultaPort {
     private final UsuarioRepository usuarios;
     private final PermissaoRepository permissoes;
     private final PasswordEncoder encoder;
+    private final UsuarioMapper mapper;
 
-    public UsuarioService(UsuarioRepository usuarios, PermissaoRepository permissoes, PasswordEncoder encoder) {
+    public UsuarioService(UsuarioRepository usuarios, PermissaoRepository permissoes,
+                          PasswordEncoder encoder, UsuarioMapper mapper) {
         this.usuarios = usuarios;
         this.permissoes = permissoes;
         this.encoder = encoder;
+        this.mapper = mapper;
     }
 
     @Transactional
@@ -41,29 +45,29 @@ public class UsuarioService implements UsuarioConsultaPort {
             throw new RegraNegocioException("Login já utilizado");
         }
         Usuario u = Usuario.cadastrar(dto.nome(), dto.login(), encoder.encode(dto.senha()));
-        return UsuarioDto.de(usuarios.save(u));
+        return mapper.paraDto(usuarios.save(u));
     }
 
     @Transactional(readOnly = true)
     public List<UsuarioDto> listar() {
-        return usuarios.findAll().stream().map(UsuarioDto::de).toList();
+        return usuarios.findAll().stream().map(mapper::paraDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public UsuarioDto buscar(Long id) { return UsuarioDto.de(obter(id)); }
+    public UsuarioDto buscar(Long id) { return mapper.paraDto(obter(id)); }
 
     @Transactional
     public UsuarioDto atualizar(Long id, AtualizarUsuarioDto dto) {
         Usuario u = obter(id);
         u.atualizarDados(dto.nome());
-        return UsuarioDto.de(u);
+        return mapper.paraDto(u);
     }
 
     @Transactional
     public UsuarioDto desativar(Long id) {
         Usuario u = obter(id);
         u.desativar();
-        return UsuarioDto.de(u);
+        return mapper.paraDto(u);
     }
 
     @Transactional

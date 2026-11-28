@@ -137,6 +137,19 @@ describe('ocorrências na tela', () => {
     expect(html).toContain('Logística');
   });
 
+  it('edicaoForaDeHojeExigeDataHora', () => {
+    const html = renderToStaticMarkup(
+      <OcorrenciaFormModal
+        aberto
+        ocorrencia={OCORRENCIA}
+        dataDiario="2026-11-18"
+        onFechar={() => {}}
+        onSalvar={async () => {}}
+      />,
+    );
+    expect(html).toContain('Data e hora *');
+  });
+
   it('erroDoBackendEhExibido', () => {
     const html = renderToStaticMarkup(<ErroFormulario erroGeral="Clima é obrigatório quando não existe diário no dia" />);
     expect(html).toContain('role="alert"');
@@ -173,8 +186,9 @@ describe('ocorrência rápida', () => {
     // auditoria L39: para o usuário é sempre "Nova ocorrência"; "rápida" é só o caminho interno
     expect(html).toContain('Nova ocorrência');
     expect(html).not.toContain('Ocorrência rápida');
+    expect(html).toContain('id="rapida-categoria"');
     expect(html).toContain('value="OUTRO"');
-    expect(html).toContain('Outro');
+    expect(html).toContain('Padrão: Outro');
     expect(html).not.toContain('Selecione uma categoria');
   });
 
@@ -197,6 +211,7 @@ describe('ocorrência rápida', () => {
       />,
     );
     expect(html).not.toContain('id="rapida-clima"');
+    expect(html).toContain('Data e hora *');
     expect(html).toContain('value="OUTRO"');
   });
 });

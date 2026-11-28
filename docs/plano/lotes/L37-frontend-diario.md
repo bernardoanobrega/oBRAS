@@ -1,7 +1,7 @@
 # L37 — Frontend: DiarioPage mobile-first
 
-**Fase:** 3 · **Commit:** `feat(diario): integrar tela de diario`  
-**Status:** Em andamento  
+**Fase:** 3 · **Commit:** `feat(diario): integrar tela de diario`
+**Status:** Concluído
 **Depende de:** L34, L36 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-01, ADR-09
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Substituir `DiarioPage` provisória por lista e formulário de diário, mobile-f
 
 ## 2. Escopo
 
-**Inclui:** lista de diários, formulário de criação/edição, clima único, descrição, equipe presente, estados de UI e permissões por obra.  
+**Inclui:** lista de diários, formulário de criação/edição, clima único, descrição, equipe presente, estados de UI e permissões por obra.
 **Não inclui:** ocorrências (L38), fotos (L39).
 
 ## 3. Contrato UI
@@ -59,11 +59,11 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 
 ## 9. Critérios de aceite
 
-- [ ] Lista/form real.
-- [ ] Clima único.
-- [ ] Mobile-first.
-- [ ] Permissões.
-- [ ] `npm test`/`npm run build` verdes.
+- [x] Lista/form real.
+- [x] Clima único.
+- [x] Mobile-first.
+- [x] Permissões.
+- [x] `npm test`/`npm run build` verdes.
 
 ## 10. Verificação e evidência
 

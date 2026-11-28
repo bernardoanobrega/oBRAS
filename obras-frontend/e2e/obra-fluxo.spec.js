@@ -56,8 +56,12 @@ test.describe('fluxo do detalhe de obra', () => {
     const { obra } = await prepararObra(request, admin.token, admin, false);
 
     await page.goto(`/obras/${obra.id}/resumo`);
-    await page.getByRole('button', { name: 'Iniciar obra' }).click();
-    await expect(page.getByRole('alert')).toContainText('A obra exige um responsável para ser iniciada');
+    await expect(
+      page.getByRole('button', { name: 'Iniciar obra (responsável técnico obrigatório)' }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: 'Iniciar obra (responsável técnico obrigatório)' }),
+    ).toHaveAttribute('title', 'Defina o responsável técnico antes de iniciar a obra.');
 
     const criado = await criarUsuario(request, admin.token, 'Responsável E2E');
     const [cargo] = await listarCargos(request, admin.token);

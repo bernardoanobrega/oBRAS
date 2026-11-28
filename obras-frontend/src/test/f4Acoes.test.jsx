@@ -7,6 +7,7 @@ vi.mock('../shared/auth/usePermissao.js', () => ({ usePermissao: vi.fn() }));
 
 import { usePermissao } from '../shared/auth/usePermissao.js';
 import {
+  acoesDisponiveis,
   confirmarAcao,
   mensagemErroAcao,
 } from '../features/obras/components/ObraAcoesMenu.jsx';
@@ -25,6 +26,7 @@ const form = {
   tipologia: 'RESIDENCIAL',
   endereco: 'Rua Augusta, 1000',
   descricao: 'Obra de teste',
+  art: '',
   inicioPrevisto: '2026-02-01',
   fimPrevisto: '2027-11-30',
 };
@@ -45,11 +47,29 @@ describe('ações L47', () => {
     expect(salvar).toHaveBeenCalledWith(7, { ...form, art: 'ART-2026-01' });
     expect(corpo.nome).toBe('Edifício Horizon Prime');
     expect(corpo).not.toHaveProperty('status');
+
+    // sem ART no formulário, o campo vai como null
+    const semArt = await salvarParametros(7, form, salvar);
+    expect(salvar).toHaveBeenLastCalledWith(7, { ...form, art: null });
+    expect(semArt.art).toBeNull();
   });
 
   it('iniciarSemResponsavelExplicaBloqueio', () => {
     const erro = { response: { status: 422, data: { mensagem: 'Responsável técnico obrigatório.' } } };
     expect(mensagemErroAcao('iniciar', erro)).toBe('Responsável técnico obrigatório.');
+    expect(acoesDisponiveis('PLANEJADA')).toEqual(['cancelar']);
+    expect(acoesDisponiveis('PLANEJADA', { responsavelId: 42 })).toEqual(['iniciar', 'cancelar']);
+
+    const sem = html(React.createElement(ObraAcoesMenu, { obra: { id: 7, status: 'PLANEJADA' } }));
+    expect(sem).toContain('Iniciar obra (responsável técnico obrigatório)');
+    expect(sem).toContain('Defina o responsável técnico antes de iniciar a obra.');
+    expect(sem).toContain('disabled=""');
+
+    const com = html(React.createElement(ObraAcoesMenu, {
+      obra: { id: 7, status: 'PLANEJADA', responsavelId: 42 },
+    }));
+    expect(com).toContain('>Iniciar obra</button>');
+    expect(com).not.toContain('disabled=""');
   });
 
   it('paralisarNaoEncerraEquipeNaUI', () => {

@@ -1,7 +1,7 @@
 # L49 — Frontend: KPIs simulados com fonte
 
 **Fase:** 4 · **Commit:** `feat(painel): exibir kpis simulados`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L48 · **RF/UC:** RF-73; UC04, UC21 · **ADR:** ADR-07, ADR-10
 
 ## 1. Objetivo

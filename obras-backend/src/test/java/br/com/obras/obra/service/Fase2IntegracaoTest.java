@@ -8,6 +8,7 @@ import br.com.obras.obra.dto.CargoDto;
 import br.com.obras.obra.dto.NovaAlocacaoDto;
 import br.com.obras.obra.dto.ObraDto;
 import br.com.obras.obra.mapper.AlocacaoObraMapper;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.port.UsuarioConsultaPort;
@@ -57,7 +58,7 @@ import static org.mockito.Mockito.when;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({ObraService.class, AlocacaoObraService.class, ObraMapper.class, AlocacaoObraMapper.class, EquipeDados.class,
+@Import({ObraService.class, AlocacaoObraService.class, ObraMapper.class, EquipeMembroMapper.class, AlocacaoObraMapper.class, EquipeDados.class,
         AuditoriaService.class, CargoConsultaService.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class Fase2IntegracaoTest extends AbstractPostgresIntegrationTest {

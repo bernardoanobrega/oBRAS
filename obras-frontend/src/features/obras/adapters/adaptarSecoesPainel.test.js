@@ -11,6 +11,7 @@ describe('seções do painel', () => {
     const equipe = adaptarEquipePainel([{ usuarioId: 1, nome: 'Ana', cargos: ['Engenheira'] }]);
     expect(equipe[0].cargos).toEqual(['Engenheira']);
     expect(equipe[0].cargo).toBe('Engenheira');
+    expect(equipe[0].situacao).toBe('Ativa');
   });
 
   it('painelListaOcorrenciasRecentes', () => {
