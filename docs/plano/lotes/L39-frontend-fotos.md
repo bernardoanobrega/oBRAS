@@ -69,3 +69,7 @@ Sem migration. Rollback: remover botão/mural.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke com upload real.
+
+## 11. Decisão antecipada (2026-11-28, Cauã — revisão manual, antes da auditoria)
+
+**Um só botão "Nova ocorrência" no Diário.** Havia dois botões "Ocorrência rápida" (cabeçalho e "Registro do dia") fazendo a mesma coisa. Ficou só o de baixo, chamado "Nova ocorrência" e adaptativo: com diário selecionado abre a ocorrência completa (L38); sem diário abre a rápida (L33), que cria o diário de hoje. O título do modal da rápida também virou "Nova ocorrência": "rápida" é o caminho interno, não um conceito para o usuário. Testes `umSoNovaOcorrenciaComDiarioSelecionado` e `umSoNovaOcorrenciaSemDiario` (`src/test/f3Markup.test.jsx`).

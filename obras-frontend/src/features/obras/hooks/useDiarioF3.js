@@ -16,15 +16,20 @@ export function useDiarioF3(obraId) {
   const dados = useDiario(obraId);
   const diario = useMemo(() => normalizarDiarioDto(dados.diario), [dados.diario]);
 
+  /**
+   * alvo = o diário que o MODAL está editando (null = "Novo diário").
+   * Não usar o diário selecionado na lista: com um diário selecionado, "Novo diário" editava o selecionado
+   * (bug da auditoria L37), e o "Editar" de um card podia editar outro diário.
+   */
   const salvarDiario = useCallback(
-    async (formulario) => {
-      const salvo = diario?.id
-        ? await editarDiario(obraId, diario.id, payloadAlterarDiario(formulario))
+    async (formulario, alvo = null) => {
+      const salvo = alvo?.id
+        ? await editarDiario(obraId, alvo.id, payloadAlterarDiario(formulario))
         : await criarDiario(obraId, payloadNovoDiario(formulario));
       dados.recarregar();
       return salvo;
     },
-    [obraId, diario?.id, dados],
+    [obraId, dados],
   );
 
   const removerDiario = useCallback(async () => {
