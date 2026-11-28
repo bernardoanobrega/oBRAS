@@ -1,9 +1,10 @@
-import { SlidersHorizontal, Plus } from 'lucide-react';
 import { Badge } from './primitivos.jsx';
-import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from './tokens.js';
 
-/** Cabeçalho do Painel Detalhes de Obra. Ações visuais, condicionadas por permissão; nada é persistido nesta fatia. */
-export default function ObraHeader({ obra, pode, acoes }) {
+/**
+ * Cabeçalho do Painel Detalhes de Obra: dados da obra + as ações que a página entregar (ObraAcoesMenu, L47).
+ * Sem botões próprios (auditoria L44): o "plano B" com Editar/Nova Ocorrência não tinha ação.
+ */
+export default function ObraHeader({ obra, acoes = null }) {
   const campos = [
     ['ART:', obra.art],
     ['Tipologia:', obra.tipologia],
@@ -30,22 +31,7 @@ export default function ObraHeader({ obra, pode, acoes }) {
         </dl>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {acoes ?? (
-          <>
-            {pode('DETALHES_OBRA', 'EDITAR') && (
-              <button type="button" className={BOTAO_SECUNDARIO}>
-                <SlidersHorizontal size={13} /> Editar Parâmetros
-              </button>
-            )}
-            {pode('DETALHES_OBRA', 'CRIAR') && (
-              <button type="button" className={BOTAO_PRIMARIO}>
-                <Plus size={13} /> Nova Ocorrência
-              </button>
-            )}
-          </>
-        )}
-      </div>
+      <div className="flex flex-wrap gap-2">{acoes}</div>
     </section>
   );
 }

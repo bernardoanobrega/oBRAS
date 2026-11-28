@@ -46,7 +46,7 @@
 | L14 | Autorização e filtro de lista de obras | 1 | Thierry | L12, L13 | 9 | Em revisão |
 | L15 | CRUD de canteiro | 1 | Thierry | L14 | 7 | Abandonado |
 | L16 | Testes de integração da Fase 1 | 1 | Thierry | L06–L14 | 8 | Em revisão |
-| L17 | Frontend: lista e cadastro de obras | 1 | Cauã | L12–L14, L16 | 7 | Em andamento |
+| L17 | Frontend: lista e cadastro de obras | 1 | Cauã | L12–L14, L16 | 7 | Concluído |
 | L18 | Domínio AlocacaoObra e cargos | 2 | Thierry | L16 | 8 | Em revisão |
 | L19 | Repository, DTO e mapper de alocação | 2 | Thierry | L18 | 10 | Em revisão |
 | L20 | Serviço: alocar usuário com cargos | 2 | Thierry | L19 | 8 | Em revisão |
@@ -54,7 +54,7 @@
 | L22 | API de alocações da equipe | 2 | Thierry | L21 | 8 | Em revisão |
 | L23 | Cascata de encerramento ao concluir/cancelar | 2 | Thierry | L21, L22 | 6 | Em revisão |
 | L24 | Testes de integração da Fase 2 | 2 | Thierry | L18–L23 | 8 | Em revisão |
-| L25 | Frontend: tela de equipe da obra | 2 | Cauã | L22–L24 | 8 | Em andamento |
+| L25 | Frontend: tela de equipe da obra | 2 | Cauã | L22–L24 | 8 | Concluído |
 | L26 | Migration V4: diário, equipe presente e RN-07 | 3 | Cauã | L06, L07 | 10 | Concluído |
 | L27 | Migration V4: ocorrências, paralisações e fotos | 3 | Cauã | L26 | 11 | Concluído |
 | L28 | Domínio RegistroDiario | 3 | Cauã | L26 | 7 | Concluído |
@@ -73,7 +73,7 @@
 | L41 | Serviço agregador do painel | 4 | Thierry | L31–L36 | 11 | Concluído |
 | L42 | API do painel e contrato | 4 | Thierry | L41 | 7 | Concluído |
 | L43 | Frontend: mover DetalheObra para a feature | 4 | Cauã | L42 | 4 | Concluído |
-| L44 | Frontend: integrar shell, router, http e permissão | 4 | Cauã | L43 | 6 | Em revisão |
+| L44 | Frontend: integrar shell, router, http e permissão | 4 | Cauã | L43 | 6 | Concluído |
 | L45 | Frontend: substituir mock por dados reais | 4 | Cauã | L44 | 8 | Em revisão |
 | L46 | Frontend: aplicar cortes de escopo do mockup | 4 | Cauã | L45 | 8 | Em revisão |
 | L47 | Frontend: ações de status e edição de parâmetros | 4 | Thierry | L46 | 9 | Em revisão |
