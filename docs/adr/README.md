@@ -12,13 +12,17 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 ## Índice
 | ADR | Título | Status | Data |
 |---|---|---|---|
-| [ADR-12](./ADR-12-rf70-modulo-usuarios.md) | RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03 | Proposto (Cauã), aguarda Thierry | 2026-11-23 |
-| [ADR-13](./ADR-13-painel-agrega-modulos.md) | Painel da obra (RF-73) agrega dados de outros módulos via ports | Proposto (Cauã), aguarda Thierry | 2026-11-23 |
-| [ADR-14](./ADR-14-categoria-padrao-ocorrencia-rapida.md) | Ocorrência rápida: categoria opcional com padrão `OUTRO` | Proposto (Cauã), aguarda Thierry | 2026-11-24 |
-| [ADR-15](./ADR-15-v5-integridade-obra-diario.md) | V5: integridade entre obras no diário e exclusão física em cascata | Proposto (Cauã), aguarda Thierry | 2026-11-24 |
-| [ADR-16](./ADR-16-mapper-entidade-dto.md) | Conversão entidade → DTO em classe mapper | Proposto (Cauã), aguarda Thierry | 2026-11-25 |
-| [ADR-17](./ADR-17-diario-expoe-nomes.md) | DTOs do diário expõem nome da equipe presente e do autor | Proposto (Cauã), aguarda Thierry | 2026-11-25 |
-| [ADR-18](./ADR-18-ocorrencia-mesmo-dia-diario.md) | Ocorrência sempre no mesmo dia do diário | Proposto (Cauã), aguarda Thierry | 2026-11-25 |
+| [ADR-12](./ADR-12-rf70-modulo-usuarios.md) | RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03 | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-23 |
+| [ADR-13](./ADR-13-painel-agrega-modulos.md) | Painel da obra (RF-73) agrega dados de outros módulos via ports | Aceito (Thierry e Cauã, 2026-11-27) | 2026-11-23 |
+| [ADR-14](./ADR-14-categoria-padrao-ocorrencia-rapida.md) | Ocorrência rápida: categoria opcional com padrão `OUTRO` | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-24 |
+| [ADR-15](./ADR-15-v5-integridade-obra-diario.md) | V5_1: integridade entre obras no diário e exclusão física em cascata | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-24 |
+| [ADR-16](./ADR-16-mapper-entidade-dto.md) | Conversão entidade → DTO em classe mapper | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-25 |
+| [ADR-17](./ADR-17-diario-expoe-nomes.md) | DTOs do diário expõem nome da equipe presente e do autor | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-25 |
+| [ADR-18](./ADR-18-ocorrencia-mesmo-dia-diario.md) | Ocorrência sempre no mesmo dia do diário | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-25 |
+| [ADR-19](./ADR-19-corrida-ocorrencia-rapida.md) | Ocorrência rápida em corrida: vincular ao diário já criado | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-26 |
+| [ADR-20](./ADR-20-art-texto-na-obra.md) | ART do responsável técnico como texto na obra, sem vínculo com o usuário | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-26 |
+| [ADR-21](./ADR-21-referencia-por-id-entre-modulos.md) | Entre módulos, entidades se referenciam só por id | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
+| [ADR-22](./ADR-22-ports-falam-dto.md) | Ports em `shared` falam em records, não em entidades | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
 
 ## Confirmações (sem ADR novo)
 | Data | Item | Decisão |
@@ -41,6 +45,18 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 | 2026-11-25 | Obra excluída logicamente (L11) | **`ObraService` ignora obra excluída**: `ObraRepository.buscarAtiva` e `listarAtivas` juntam com `auditavel` e filtram `excluido = false`. Obra excluída passa a dar 404 em todo o módulo, diário incluído (`ObraRepositoryTest`) |
 | 2026-11-25 | L32 / contrato do service | **O contrato segue o código**: `DiarioService.adicionarOcorrencia` / `editarOcorrencia` (não `OcorrenciaService.criar` / `atualizar`), entrada `NovaOcorrenciaDto` e autor via `CurrentUser.id()`. **Sem `listar` próprio**: as ocorrências vêm no `DiarioDto` do `buscar` do diário. **Paralisação sem categoria própria**: nasce com a ocorrência e herda a categoria dela (confirmação do L29) |
 | 2026-11-25 | L32 + L36 / exclusão do diário | **Cascata lógica, como o L36 define**: excluir o diário marca como excluídas as ocorrências ativas e as fotos dele; excluir a ocorrência marca as fotos. Cada item ganha o próprio `EXCLUSAO` na auditoria, na mesma transação, e nada é apagado fisicamente. Assim, ocorrência de diário excluído não pode mais ser editada nem receber foto. Antecipado no L32 porque era um furo no vínculo ocorrência–diário |
+| 2026-11-26 | L33 / contrato do service | **O contrato segue o código**: `DiarioService.ocorrenciaRapida(obraId, NovaOcorrenciaRapidaDto)` (não `criarRapida`), autor via `CurrentUser.id()`, categoria opcional com padrão `OUTRO` (ADR-14). **`dataHora` opcional**: ausente vale "agora" e precisa cair no dia `data` (ADR-18); para registrar um dia passado, informa-se o horário |
+| 2026-11-26 | L33 / campos do payload | **Sem `legenda` e sem `paralisacao`**: a legenda é da foto e vai no upload (L35), e o DTO a aceitava e descartava em silêncio; a paralisação vai pelo formulário completo (L38). O contrato dizia "legenda pode compor a descrição", o que não é feito |
+| 2026-11-26 | L34 / status dos `POST` | **201 Created** nos quatro `POST` que criam recurso (diário, ocorrência, ocorrência rápida e foto), com `@ResponseStatus(HttpStatus.CREATED)`, como nos módulos de compras e documentos. Antes devolviam 200. O front não muda: o Axios trata qualquer 2xx como sucesso |
+| 2026-11-26 | L34 / recurso de outra obra | **403 x 404**: sem permissão na obra da URL → 403 (`@PreAuthorize`, o service nem é chamado); com permissão, um id que é de outra obra → **404**, para não revelar que ele existe. O teste `getDiarioDeOutraObraRetorna403` do contrato foi dividido em `semPermissaoNaObraRetorna403` e `diarioDeOutraObraRetorna404` |
+| 2026-11-26 | L34 / controllers | **Um só `DiarioController`** (o contrato citava `RegistroDiarioController` e `OcorrenciaController`), coerente com o `DiarioService` único. Rota da ocorrência rápida: **`/ocorrencias-rapidas`**, uma coleção própria; `/ocorrencias/rapida` colocaria a palavra no lugar do `{ocorrenciaId}`. Texto do ADR-14 corrigido |
+| 2026-11-28 | L35 / formato das fotos | **A regra e a mensagem são das fotos, conferidas antes de gravar**: o `ArquivoStorageService` (`shared`) é usado também por documentos, que aceitam PDF, e a mensagem dele ("Use PDF, PNG ou JPG") vazava para a foto com extensão falsa. O storage ganhou `formatoReconhecido` (informa o formato pela assinatura, sem gravar e sem lançar); o `DiarioService` recusa tudo que não é PNG/JPG com "Fotos: use PNG ou JPG", antes de chamar `armazenar`. Documentos não mudam |
+| 2026-11-28 | L35 / arquivo órfão | **Descarte por `afterCompletion`**, como no `DocumentoService`: o `anexarFoto` deixa de apagar o arquivo num `catch` (que só cobria erro dentro do método) e registra um gancho na transação, que apaga o arquivo se ela terminar em rollback, inclusive na falha do commit |
+| 2026-11-28 | L35 / contrato da API de fotos | Campo multipart **`arquivo`** (o contrato citava `file`; o front já usa `arquivo`). `FotoDto` ganha **`contentType`** (`image/jpeg` ou `image/png`), também no JSON do painel |
+| 2026-11-28 | ADR-21/22 / confirmações superadas | A **igualdade de `AlocacaoObra` por id** (L28) deixa de ser necessária para a equipe presente, que passa a ser um `Set<Long>`; a regra continua na entidade. O **`join fetch a.usuario`** do L30 (nomes sem N+1) é substituído por **uma busca em lote** dos nomes pelos ports (`EquipeDados`, `ObraEquipePort.resumos`). Teste de arquitetura `ReferenciaEntreModulosTest` passa a garantir as duas regras no `mvn test` |
+| 2026-11-26 | L33 / diário automático | **Nasce sem descrição**: antes recebia o texto da ocorrência, misturando o resumo do dia com o registro pontual. Equipe presente vazia, clima do payload |
+| 2026-11-27 | L41 / pacote do painel | **Usar camadas do módulo `obra`**: `PainelObraDto` em `br.com.obras.obra.dto` e `PainelObraService` em `br.com.obras.obra.service`; sem subpacote `obra.painel`. RF-73 continua em Detalhe de Obra, distinto de `dashboard`. ADR-13 permanece inalterado; plano L41 ajustado |
+| 2026-11-28 | Permissões / CRIAR x EDITAR | **Ações independentes, sem hierarquia**: ter `CRIAR` não dá `EDITAR`. No Detalhe de Obra, `CRIAR` libera registrar no diário e alocar; `EDITAR` libera parâmetros e status da obra (inclusive cancelar), responsável e encerrar alocação. Uma hierarquia daria a quem só registra o diário o poder de cancelar a obra. Corrigida só a incoerência real: `GET /api/cargos` aceita `CRIAR` **ou** `EDITAR`, porque alocar precisa listar os cargos |
 
 ## Template
 ```

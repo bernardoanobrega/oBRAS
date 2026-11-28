@@ -15,7 +15,7 @@ A ocorrência pertence ao diário de um dia (`registro_diario.data`), mas a `dat
 ## Alternativas consideradas
 - **Padrão "dia do diário + horário atual"**: rejeitada; gravaria um horário inventado num registro atrasado, e o horário da ocorrência precisa ser o real.
 - **Validar só no service**: rejeitada; a regra é do domínio e precisa valer em todos os caminhos de criação e edição.
-- **Constraint no banco**: não adotada por ora; exigiria migration nova (V5, ainda sem commit) e um trigger comparando duas tabelas. Pode entrar junto com a V5 se for decidido.
+- **Constraint no banco**: não adotada por ora; exigiria `V5_1` (`V5` ocupada por `V5__orcamento.sql`) e um trigger comparando duas tabelas. Pode entrar junto com a `V5_1` se for decidido.
 
 ## Consequências (migrations / API / UI / lotes afetados)
 - **Migrations:** nenhuma.

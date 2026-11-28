@@ -86,6 +86,13 @@ describe('ObrasPage', () => {
     expect(comDados).toContain('/obras/1/resumo');
   });
 
+  it('paginaNaoTemH1Proprio', () => {
+    // o h1 da tela é o título do AppShell; a página usa h2 (um h1 por página, ver L44)
+    const html = renderPagina();
+    expect(html).not.toMatch(/<h1[\s>]/);
+    expect(html).toContain('>Obras</h2>');
+  });
+
   it('listaVaziaMostraEmptyState', () => {
     useObras.mockReturnValue(estadoLista({ obras: [] }));
     const html = renderPagina();

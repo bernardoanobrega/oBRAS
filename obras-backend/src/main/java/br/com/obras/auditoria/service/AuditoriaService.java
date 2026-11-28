@@ -5,13 +5,16 @@ import br.com.obras.auditoria.domain.Auditavel;
 import br.com.obras.auditoria.domain.RegistroAuditoria;
 import br.com.obras.auditoria.repository.AuditavelRepository;
 import br.com.obras.auditoria.repository.RegistroAuditoriaRepository;
+import br.com.obras.shared.port.AuditavelConsultaPort;
 import br.com.obras.shared.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 @Transactional
-public class AuditoriaService {
+public class AuditoriaService implements AuditavelConsultaPort {
     private final AuditavelRepository auditaveis;
     private final RegistroAuditoriaRepository registros;
 
@@ -26,8 +29,18 @@ public class AuditoriaService {
         return auditavel;
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Auditavel> buscar(Long auditavelId) {
+        return auditaveis.findById(auditavelId).filter(a -> !a.isExcluido());
+    }
+
     public void registrar(Auditavel auditavel, AcaoAuditoria acao, String detalhe) {
         registros.save(RegistroAuditoria.de(auditavel, CurrentUser.id(), acao, detalhe));
+    }
+
+    public void registrar(RegistroAuditoria registro) {
+        registros.save(registro);
     }
 
     public void excluir(Auditavel auditavel) {

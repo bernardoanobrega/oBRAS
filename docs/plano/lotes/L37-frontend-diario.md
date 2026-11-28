@@ -1,7 +1,7 @@
 # L37 — Frontend: DiarioPage mobile-first
 
-**Fase:** 3 · **Commit:** `feat(diario): integrar tela de diario`  
-**Status:** Em andamento  
+**Fase:** 3 · **Commit:** `feat(diario): integrar tela de diario`
+**Status:** Concluído
 **Depende de:** L34, L36 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-01, ADR-09
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Substituir `DiarioPage` provisória por lista e formulário de diário, mobile-f
 
 ## 2. Escopo
 
-**Inclui:** lista de diários, formulário de criação/edição, clima único, descrição, equipe presente, estados de UI e permissões por obra.  
+**Inclui:** lista de diários, formulário de criação/edição, clima único, descrição, equipe presente, estados de UI e permissões por obra.
 **Não inclui:** ocorrências (L38), fotos (L39).
 
 ## 3. Contrato UI
@@ -59,12 +59,17 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 
 ## 9. Critérios de aceite
 
-- [ ] Lista/form real.
-- [ ] Clima único.
-- [ ] Mobile-first.
-- [ ] Permissões.
-- [ ] `npm test`/`npm run build` verdes.
+- [x] Lista/form real.
+- [x] Clima único.
+- [x] Mobile-first.
+- [x] Permissões.
+- [x] `npm test`/`npm run build` verdes.
 
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke em viewport mobile.
+
+## 11. Correção antecipada (2026-11-28, Cauã — revisão manual, antes da auditoria)
+
+- **Bug: "Novo diário" editava o diário selecionado.** `useDiarioF3.salvarDiario` decidia criar/editar pelo diário selecionado na lista, não pelo modal: com um diário selecionado, o segundo "Novo diário" sobrescrevia o primeiro (e o "Editar diário" de um card podia editar outro). Agora recebe o alvo do modal (`salvarDiario(formulario, alvo)`). Testes `novoDiarioCriaMesmoComOutroSelecionado` e `editarUsaODiarioDoModalENaoOSelecionado` (`src/test/diarioSalvar.test.jsx`), que falham na versão anterior.
+- **Pendente para a auditoria:** a página tem `h1` próprio além do título do `AppShell` (ver L44, D2).

@@ -1,8 +1,8 @@
 # L16 — Testes de integração da Fase 1
 
 **Fase:** 1 · **Commit:** `test(obra): cobrir fase 1`  
-**Status:** Pendente  
-**Depende de:** L06–L15 · **RF/UC:** RF-14 a RF-19, RF-70, RF-73; UC04, UC05 · **ADR:** ADR-04, ADR-05, ADR-09
+**Status:** Concluído  
+**Depende de:** L06–L14 · **RF/UC:** RF-14 a RF-19, RF-70, RF-73; UC04, UC05 · **ADR:** ADR-04, ADR-05, ADR-09
 
 ## 1. Objetivo
 
@@ -57,11 +57,11 @@ Sem migration nova. Testes usam V3.
 
 ## 9. Critérios de aceite
 
-- [ ] Suíte de integração verde.
-- [ ] Migration testada do zero.
-- [ ] Transições e auditoria cobertas.
-- [ ] Autorização coberta.
+- [x] Suíte de integração verde.
+- [x] Migration testada do zero.
+- [x] Transições e auditoria cobertas.
+- [x] Autorização coberta.
 
 ## 10. Verificação e evidência
 
-`mvn test`. Evidência: relatório de testes e nomes dos casos.
+`mvn test`. Evidência: `ObraFase1IntegracaoTest` — `obraCriadaComAuditoria`, `transicoesValidasEInvalidas`, `iniciarSemResponsavelFalha`, `listaFiltraPorAlocacao`, `obraDeOutroUsuarioNaoAcessivel` (assert real do serviço com `possuiPermissao=false`, sem exceção manual); migration em `V3_1AuditoriaObraMigrationTest`; API em `ObraControllerTest`; isolamento em `ObraServiceTest`.

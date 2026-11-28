@@ -1,7 +1,7 @@
 # L36 — Exclusão lógica e auditoria do diário
 
 **Fase:** 3 · **Commit:** `feat(diario): auditar exclusoes`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L31–L35 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-04, ADR-06
 
 ## 1. Objetivo
