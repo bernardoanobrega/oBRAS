@@ -1,7 +1,7 @@
 # L03 — Diagramas de classe do Detalhe de Obra
 
 **Fase:** 0 · **Commit:** `docs(diagramas): atualizar classes do detalhe`  
-**Status:** Em andamento  
+**Status:** Concluído  
 **Depende de:** L01, L02 · **RF/UC:** RF-14 a RF-19, RF-64 a RF-68, RF-73; UC04, UC05, UC21 · **ADR:** ADR-01, ADR-02, ADR-04, ADR-08
 
 ## 1. Objetivo
@@ -22,12 +22,12 @@ Atualizar o modelo de classes do módulo para refletir Obra auditável, foto sem
 
 ## 4. Testes primeiro (revisão)
 
-- [ ] Nenhuma foto sem ocorrência no diagrama.
-- [ ] Nenhuma ocorrência sem diário.
-- [ ] `RegistroDiario` tem um clima, sem turno/temperatura.
-- [ ] `Obra` aparece como auditável.
-- [ ] `adicionarFoto` removido ou marcado como fachada.
-- [ ] Nenhuma entidade de outro módulo incluída.
+- [x] Nenhuma foto sem ocorrência no diagrama.
+- [x] Nenhuma ocorrência sem diário.
+- [x] `RegistroDiario` tem um clima, sem turno/temperatura.
+- [x] `Obra` aparece como auditável.
+- [x] `adicionarFoto` removido ou marcado como fachada.
+- [x] Nenhuma entidade de outro módulo incluída.
 
 ## 5. Implementação
 
@@ -55,11 +55,11 @@ Não aplicável. Alteração documental.
 
 ## 9. Critérios de aceite
 
-- [ ] Diagrama reflete ADR-01/02/04/08.
-- [ ] Apêndice B do `PLANO.md` coberto para o módulo.
-- [ ] Nenhuma entidade fora do Detalhe de Obra.
-- [ ] Time de modelagem revisou.
+- [x] Diagrama reflete ADR-01/02/04/08.
+- [x] Apêndice B do `PLANO.md` coberto para o módulo.
+- [x] Nenhuma entidade fora do Detalhe de Obra.
+- [x] Time de modelagem revisou.
 
 ## 10. Verificação e evidência
 
-Comparar com `PLANO.md` Apêndice B e migrations V2. Evidência: diagrama versionado.
+Conferido contra `PLANO.md` Apêndice B e migrations V2 em 2026-11-28; diagrama versionado.

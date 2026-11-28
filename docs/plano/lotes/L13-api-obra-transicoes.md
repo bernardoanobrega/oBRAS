@@ -1,7 +1,7 @@
 # L13 — API de transições e responsável técnico
 
 **Fase:** 1 · **Commit:** `feat(obra): expor transicoes e responsavel`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L12 · **RF/UC:** RF-14, RF-18, RF-19; UC04, UC05 · **ADR:** ADR-05, ADR-08
 
 ## 1. Objetivo
@@ -61,11 +61,11 @@ Sem migration.
 
 ## 9. Critérios de aceite
 
-- [ ] Rotas de transição conforme contrato.
-- [ ] 200/401/403/404/422 cobertos.
-- [ ] Auditoria por transição.
-- [ ] Nenhuma transição automática.
+- [x] Rotas de transição conforme contrato.
+- [x] 200/401/403/404/422 cobertos.
+- [x] Auditoria por transição.
+- [x] Nenhuma transição automática.
 
 ## 10. Verificação e evidência
 
-`mvn test`. Evidência: testes de controller e auditoria.
+`mvn test`. Evidência: `ObraControllerTest` MockMvc — `definirResponsavelRetorna200`, `definirResponsavelInativoRetorna422`, `iniciarRetorna200`, `iniciarSemResponsavelRetorna422`, `concluirRetorna200`, `concluirDePlanejadaRetorna422`, `cancelarRetorna200`, `cancelarDeConcluidaRetorna422`, `transicaoSemPermissaoRetorna403`; auditoria em `ObraServiceTest.transicaoGeraAuditoria`. Cascata L23 não duplicada.

@@ -1,8 +1,8 @@
 # Lotes de implementação — Módulo Detalhe de Obra
 
-**Plano canônico:** `../PLANO.md`  
-**Método:** [`00-METODO.md`](00-METODO.md)  
-**Total:** 54 lotes commit-sized.  
+**Plano canônico:** `../../../PLANO.md`
+**Método:** [`00-METODO.md`](00-METODO.md)
+**Total:** 54 lotes commit-sized.
 **Escopo:** somente o módulo Detalhe de Obra. Fase 5 do `PLANO.md` (medições, revisões de projeto e avanço físico) está fora.
 
 Cada lote segue o método em `00-METODO.md`: contrato antes do código, testes RED, implementação em fatia vertical, invariantes em camadas, permissão no backend, migration forward-only e DoD com evidência.

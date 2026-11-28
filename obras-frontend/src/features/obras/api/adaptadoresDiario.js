@@ -79,6 +79,15 @@ export function paraFoto(dto) {
   };
 }
 
+function paraMembroDiario(dto) {
+  if (!dto) return null;
+  return {
+    alocacaoId: dto.alocacaoId ?? null,
+    usuarioId: dto.usuarioId ?? null,
+    nome: texto(dto.nome),
+  };
+}
+
 export function paraOcorrencia(dto) {
   if (!dto) return null;
   const categoria = CATEGORIA[dto.categoria];
@@ -91,6 +100,7 @@ export function paraOcorrencia(dto) {
     tom: categoria?.tom ?? 'neutral',
     icone: categoria?.icone ?? 'clipboard',
     texto: texto(dto.descricao),
+    autor: dto.autor ? paraMembroDiario(dto.autor) : null,
     autorUsuarioId: dto.autor?.usuarioId ?? dto.autorUsuarioId ?? undefined,
     autorNome: dto.autor?.nome ?? dto.autorNome ?? undefined,
     autorAlocacaoId: dto.autor?.alocacaoId ?? dto.autorAlocacaoId ?? undefined,
@@ -107,13 +117,21 @@ export function paraOcorrencia(dto) {
 export function paraDiario(dto) {
   if (!dto) return null;
   const ocorrencias = Array.isArray(dto.ocorrencias) ? dto.ocorrencias.map(paraOcorrencia).filter(Boolean) : [];
+  const equipePresente = Array.isArray(dto.equipePresente)
+    ? dto.equipePresente.map(paraMembroDiario).filter(Boolean)
+    : [];
   return {
     id: dto.id,
     obraId: dto.obraId,
     data: formatarDataIso(dto.data),
     dataIso: dto.data ? String(dto.data) : '',
     descricao: texto(dto.descricao),
-    equipePresenteIds: Array.isArray(dto.equipePresenteIds) ? dto.equipePresenteIds : [],
+    equipePresente,
+    equipePresenteIds: equipePresente.length
+      ? equipePresente.map((membro) => membro.alocacaoId).filter((id) => id != null)
+      : Array.isArray(dto.equipePresenteIds)
+        ? dto.equipePresenteIds
+        : [],
     ocorrencias,
     fotos: ocorrencias.flatMap((o) => o.fotos),
   };

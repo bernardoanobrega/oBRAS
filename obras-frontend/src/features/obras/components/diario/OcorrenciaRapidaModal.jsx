@@ -5,7 +5,7 @@ import Modal from '../../../../shared/components/ui/Modal.jsx';
 import TextArea from '../../../../shared/components/ui/TextArea.jsx';
 import { estadoDoErro } from '../../adapters/estadoDoErro.js';
 import { CLIMAS, dataIsoDeHoje, temDiarioParaData } from '../../adapters/diarioF3.js';
-import { payloadOcorrenciaRapida, validarOcorrenciaRapida } from '../../adapters/validarOcorrencia.js';
+import { CATEGORIAS, payloadOcorrenciaRapida, validarOcorrenciaRapida } from '../../adapters/validarOcorrencia.js';
 import ErroFormulario from './ErroFormulario.jsx';
 
 const CAMPO = 'min-h-[44px] w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none md:min-h-[36px]';
@@ -14,6 +14,7 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
   const [form, setForm] = useState(() => ({
     data: data || dataIsoDeHoje(),
     descricao: '',
+    categoria: '',
     clima: '',
     dataHora: '',
   }));
@@ -21,10 +22,11 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
   const [erroGeral, setErroGeral] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const requerClima = !temDiarioParaData(resumos, form.data);
+  const requerDataHora = String(form.data).slice(0, 10) !== dataIsoDeHoje();
 
   useEffect(() => {
     if (!aberto) return;
-    setForm({ data: data || dataIsoDeHoje(), descricao: '', clima: '', dataHora: '' });
+    setForm({ data: data || dataIsoDeHoje(), descricao: '', categoria: '', clima: '', dataHora: '' });
     setErros({});
     setErroGeral(null);
   }, [aberto, data]);
@@ -65,9 +67,19 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
           onChange={(e) => setForm((atual) => ({ ...atual, data: e.target.value }))}
         />
         <div>
-          <p className="mb-1 text-sm font-medium text-texto">Categoria</p>
-          <p className="text-sm text-texto-suave">Outro</p>
-          <input type="hidden" name="categoria" value="OUTRO" readOnly />
+          <label htmlFor="rapida-categoria" className="mb-1 block text-sm font-medium text-texto">Categoria (opcional)</label>
+          <select
+            id="rapida-categoria"
+            name="categoria"
+            value={form.categoria}
+            onChange={(e) => setForm((atual) => ({ ...atual, categoria: e.target.value }))}
+            className={CAMPO}
+          >
+            <option value="">Padrão: Outro</option>
+            {Object.entries(CATEGORIAS).map(([valor, rotulo]) => (
+              <option key={valor} value={valor}>{rotulo}</option>
+            ))}
+          </select>
         </div>
         {requerClima && (
           <div>
@@ -88,11 +100,12 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
           </div>
         )}
         <Input
-          label="Data e hora (opcional)"
+          label={requerDataHora ? 'Data e hora *' : 'Data e hora (opcional)'}
           id="rapida-data-hora"
           name="dataHora"
           type="datetime-local"
           value={form.dataHora}
+          erro={erros.dataHora}
           onChange={(e) => setForm((atual) => ({ ...atual, dataHora: e.target.value }))}
         />
         <TextArea

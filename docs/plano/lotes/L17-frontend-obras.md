@@ -73,7 +73,7 @@ Sem migration. Rollback: restaurar `ObrasPage` anterior.
 
 - **Feito no front:** `criarObra`/`editarObra` em `obrasApi.js`; hook `useObras`; `ObraFormModal` (com `validarObra`, `paraCorpoObra`, `estadoDoErro` e `ObraFormulario` exportados para teste); `ObrasPage` com "Nova obra" (`<Can>` sem `obraId`, ADR-11) e "Editar" por linha (`<Can obraId>`, permissão da obra).
 - **Testes:** os 7 da seção 4 + complementares em `src/test/obrasPage.test.jsx` e `src/test/obraForm.test.jsx`. `npm test` 91/91 e `npm run build` verdes.
-- **Decisões:** responsável técnico fora do formulário (ADR-05; definido pelo `PUT /responsavel` do L13); ART fora do formulário (não está no contrato do lote); testes sem `jsdom`, com `renderToStaticMarkup` + mocks.
+- **Decisões:** responsável técnico fora do formulário (ADR-05; definido pelo `PUT /responsavel` do L13); ART no formulário: `formularioInicial(obra)` hidrata `art` e `paraCorpoObra` envia; testes sem `jsdom`, com `renderToStaticMarkup` + mocks.
 - **Design:** o Figma (`Telas Eng.Software`) não tem tela de lista/cadastro de obras; segue o padrão da tela "9. Usuários" (tema escuro, destaque laranja, busca com ícone, badges com ponto, ação por ícone de lápis), reaproveitando `detalhe/tokens.js` e `primitivos.jsx`. `shared/ui/Modal` ganhou `tema="escuro"` opcional (padrão continua claro; Usuários não muda).
 - **Paleta provisória (pedido do Cauã, 2026-11-25):** verde `#008542` / amarelo `#FDB913` até a padronização oficial. Definida só em `tailwind.config.js` (`petro.*` e escala `brand`); verde = botão principal e foco, amarelo = ícones, links e seleção. Âmbar continua só como cor de **significado** (Paralisada, Atenção).
 - **Falta para `Concluído`:** smoke manual contra o backend real. **Depende do L11/L12 (Thierry).** Combinar com o Thierry: (1) o corpo do `PUT` é igual ao do `POST`, sem `status` e `responsavelId`; (2) o `PUT` não apaga a `art` quando ela não é enviada.
@@ -84,3 +84,4 @@ Sem migration. Rollback: restaurar `ObrasPage` anterior.
 - **Status `Concluído` por decisão do dono**, com o backend do L11–L12 já entregue e o contrato conferido no código (rotas, DTOs, permissões). **O smoke manual contra o backend real não foi feito** e fica agendado; se ele achar algo, vira correção em lote novo.
 - **Um `h1` por página:** o título "Obras" da página virou `h2`, porque o `h1` da tela é o título do `AppShell` (mesma regra do L44, D2). Teste `paginaNaoTemH1Proprio`.
 - **Evidência:** `npm test` e `npm run build` verdes em 2026-11-28 (contagem no relatório do commit).
+- **Evidência (Lane F):** `obraForm.test.jsx` cobre hidratação/limite de `art`; `paraCorpoObra` envia o campo. Testes focados verdes.

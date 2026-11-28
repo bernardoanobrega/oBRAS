@@ -5,6 +5,7 @@ import br.com.obras.auditoria.service.AuditoriaService;
 import br.com.obras.obra.domain.Tipologia;
 import br.com.obras.obra.dto.NovaObraDto;
 import br.com.obras.obra.dto.ObraDto;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.service.EquipeDados;
 import br.com.obras.shared.exception.RegraNegocioException;
@@ -25,7 +26,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({EquipeDados.class, ObraService.class, ObraMapper.class, AuditoriaService.class, PermissaoEvaluator.class})
+@Import({EquipeDados.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class, AuditoriaService.class, PermissaoEvaluator.class})
 class ObraFase1IntegracaoTest extends AbstractPostgresIntegrationTest {
     @Autowired private ObraService service;
     @Autowired private PermissaoEvaluator permissao;
@@ -132,15 +132,14 @@ class ObraFase1IntegracaoTest extends AbstractPostgresIntegrationTest {
     void obraDeOutroUsuarioNaoAcessivel() {
         long outroUsuario = outroUsuario();
         long obra = obra("Obra do outro", outroUsuario);
+        alocacao(obra, outroUsuario);
+        when(autorizacao.possuiPermissao(usuario, obra,
+                ModuloSistema.DETALHES_OBRA, AcaoPermissao.VISUALIZAR)).thenReturn(false);
 
-        boolean pode = permissao.pode(obra, "DETALHES_OBRA", "VISUALIZAR");
+        List<Long> ids = service.listar().stream().map(ObraDto::id).toList();
 
-        assertFalse(pode);
-        assertThrows(AccessDeniedException.class, () -> {
-            if (!pode) {
-                throw new AccessDeniedException("Obra de outro usuário");
-            }
-        });
+        assertFalse(ids.contains(obra));
+        assertFalse(permissao.pode(obra, "DETALHES_OBRA", "VISUALIZAR"));
     }
 
     private void autenticar() {

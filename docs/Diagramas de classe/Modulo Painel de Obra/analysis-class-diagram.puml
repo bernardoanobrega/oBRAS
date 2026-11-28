@@ -54,7 +54,7 @@ class AlocacaoObra <<Entity>> {
 }
 
 note right of AlocacaoObra
-  Auditoria em decisão (ADR-04, antes da F2).
+  Não auditável (2026-11-28).
 end note
 
 abstract class Auditavel <<Entity>> {

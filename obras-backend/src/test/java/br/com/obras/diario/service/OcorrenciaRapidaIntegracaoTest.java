@@ -7,6 +7,7 @@ import br.com.obras.diario.dto.NovaOcorrenciaRapidaDto;
 import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.dto.OcorrenciaDto;
 import br.com.obras.diario.mapper.DiarioMapper;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.service.EquipeDados;
 import br.com.obras.obra.service.ObraEquipeAdapter;
@@ -69,7 +70,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
-        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class})
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
 @Testcontainers
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class OcorrenciaRapidaIntegracaoTest {

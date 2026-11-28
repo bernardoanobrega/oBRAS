@@ -1,7 +1,7 @@
 # L38 — Frontend: ocorrências e paralisações
 
-**Fase:** 3 · **Commit:** `feat(diario): integrar ocorrencias`  
-**Status:** Pendente  
+**Fase:** 3 · **Commit:** `feat(diario): integrar ocorrencias`
+**Status:** Concluído
 **Depende de:** L37 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-08
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Adicionar lista e formulário de ocorrências e paralisações ao diário.
 
 ## 2. Escopo
 
-**Inclui:** lista de ocorrências do diário, criação/edição, categoria obrigatória, descrição, dataHora, paralisação com início/fim.  
+**Inclui:** lista de ocorrências do diário, criação/edição, categoria obrigatória, descrição, dataHora, paralisação com início/fim.
 **Não inclui:** ocorrência rápida/fotos (L39), exclusão visual além do botão.
 
 ## 3. Contrato UI
@@ -70,11 +70,11 @@ Sem migration. Rollback: remover componentes e rota.
 
 ## 9. Critérios de aceite
 
-- [ ] Ocorrências no diário.
-- [ ] Paralisação com categoria.
-- [ ] Sem transição automática.
-- [ ] Estados de UI.
-- [ ] Editar uma ocorrência com paralisação, sem mexer nela, **mantém a paralisação**.
+- [x] Ocorrências no diário.
+- [x] Paralisação com categoria.
+- [x] Sem transição automática.
+- [x] Estados de UI.
+- [x] Editar uma ocorrência com paralisação, sem mexer nela, **mantém a paralisação**.
 
 ## 10. Verificação e evidência
 

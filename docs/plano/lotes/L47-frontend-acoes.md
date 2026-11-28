@@ -1,7 +1,7 @@
 # L47 — Frontend: ações de status e edição de parâmetros
 
-**Fase:** 4 · **Commit:** `feat(painel): implementar acoes da obra`  
-**Status:** Pendente  
+**Fase:** 4 · **Commit:** `feat(painel): implementar acoes da obra`
+**Status:** Concluído
 **Depende de:** L46 · **RF/UC:** RF-14, RF-15, RF-18, RF-19; UC04, UC05 · **ADR:** ADR-05, ADR-08
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Implementar ações de ciclo de vida e edição de parâmetros no painel, com co
 
 ## 2. Escopo
 
-**Inclui:** editar parâmetros; iniciar, paralisar, retomar, concluir, cancelar; confirmação para ações irreversíveis; mensagens de erro; permissões por obra.  
+**Inclui:** editar parâmetros; iniciar, paralisar, retomar, concluir, cancelar; confirmação para ações irreversíveis; mensagens de erro; permissões por obra.
 **Não inclui:** paralisação automática por ocorrência; ações de outros módulos.
 
 ## 3. Contrato UI
@@ -58,11 +58,11 @@ Sem migration. Rollback: remover menu de ações.
 
 ## 9. Critérios de aceite
 
-- [ ] Ações de status funcionando.
-- [ ] Edição de parâmetros.
-- [ ] Confirmações.
-- [ ] Permissões e erros.
-- [ ] Testes/build verdes.
+- [x] Ações de status funcionando.
+- [x] Edição de parâmetros.
+- [x] Confirmações.
+- [x] Permissões e erros.
+- [x] Testes/build verdes.
 
 ## 10. Verificação e evidência
 
@@ -71,3 +71,5 @@ Sem migration. Rollback: remover menu de ações.
 ## 11. Nota do dono do módulo (2026-11-28, Cauã)
 
 Na auditoria do L44, o "Nova Ocorrência" do `ObraAcoesMenu` deixou de ser `<Link>` para `/diario` e virou botão com `onNovaOcorrencia`: a `DetalheObraPage` abre a ocorrência rápida no próprio painel e recarrega ao salvar. Permissão inalterada (`DETALHES_OBRA:CRIAR` da obra). Detalhes em `L44-frontend-integrar-shell.md`, seção 11.
+
+`npm test` e `npm run build`. Evidência (Lane F): `f4Acoes.test.jsx` cobre `iniciarSemResponsavelExplicaBloqueio`: sem responsável, só `cancelar` e botão `Iniciar obra` desabilitado com texto/título; com responsável, ação habilitada.

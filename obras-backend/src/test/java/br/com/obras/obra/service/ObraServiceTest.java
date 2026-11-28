@@ -12,6 +12,7 @@ import br.com.obras.obra.dto.AtualizarObraDto;
 import br.com.obras.obra.dto.EquipeMembroDto;
 import br.com.obras.obra.dto.NovaObraDto;
 import br.com.obras.obra.dto.ObraDto;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.repository.AlocacaoObraRepository;
 import br.com.obras.obra.repository.ObraRepository;
@@ -58,6 +59,7 @@ class ObraServiceTest {
     @Mock private AlocacaoObraRepository alocacoes;
     @Mock private AutorizacaoPort autorizacao;
     @Spy private ObraMapper mapper = new ObraMapper();
+    @Spy private EquipeMembroMapper equipeMapper = new EquipeMembroMapper();
     @Mock private AuditoriaService auditoria;
     @Mock private UsuarioConsultaPort usuarios;
     @Mock private AuditavelConsultaPort auditaveis;
@@ -66,10 +68,14 @@ class ObraServiceTest {
 
     @BeforeEach
     void autenticar() {
-        var auth = new UsernamePasswordAuthenticationToken( new UsuarioAutenticado(USUARIO_ID, "ana"), null, List.of());
-        SecurityContextHolder.getContext().setAuthentication(auth);
-        service = new ObraService(obras, alocacoes, autorizacao, mapper, auditoria, usuarios, auditaveis,
+        autenticar(USUARIO_ID, "ana");
+        service = new ObraService(obras, alocacoes, autorizacao, mapper, equipeMapper, auditoria, usuarios, auditaveis,
                 new EquipeDados(usuarios, cargos));
+    }
+
+    private void autenticar(Long usuarioId, String nome) {
+        var auth = new UsernamePasswordAuthenticationToken(new UsuarioAutenticado(usuarioId, nome), null, List.of());
+        SecurityContextHolder.getContext().setAuthentication(auth);
     }
 
     private void permitirAuditavel() {
@@ -142,6 +148,31 @@ class ObraServiceTest {
         when(obras.obrasPorAlocacaoAtiva(USUARIO_ID)).thenReturn(List.of());
 
         assertTrue(service.listar().isEmpty());
+    }
+
+    @Test
+    void listaIsolaObrasDeDoisUsuarios() {
+        Long outroUsuarioId = 20L;
+        Obra obraAna = obraMock(1L);
+        Obra obraJoao = obraMock(2L);
+        when(usuarios.estaAtivo(USUARIO_ID)).thenReturn(true);
+        when(usuarios.estaAtivo(outroUsuarioId)).thenReturn(true);
+        when(autorizacao.possuiPermissao(USUARIO_ID, null, ModuloSistema.DETALHES_OBRA,
+                AcaoPermissao.VISUALIZAR)).thenReturn(false);
+        when(autorizacao.possuiPermissao(outroUsuarioId, null, ModuloSistema.DETALHES_OBRA,
+                AcaoPermissao.VISUALIZAR)).thenReturn(false);
+        when(obras.obrasPorAlocacaoAtiva(USUARIO_ID)).thenReturn(List.of(obraAna));
+        when(obras.obrasPorAlocacaoAtiva(outroUsuarioId)).thenReturn(List.of(obraJoao));
+        when(autorizacao.possuiPermissao(USUARIO_ID, 1L, ModuloSistema.DETALHES_OBRA,
+                AcaoPermissao.VISUALIZAR)).thenReturn(true);
+        when(autorizacao.possuiPermissao(outroUsuarioId, 2L, ModuloSistema.DETALHES_OBRA,
+                AcaoPermissao.VISUALIZAR)).thenReturn(true);
+
+        assertEquals(List.of(1L), service.listar().stream().map(ObraDto::id).toList());
+
+        autenticar(outroUsuarioId, "joao");
+
+        assertEquals(List.of(2L), service.listar().stream().map(ObraDto::id).toList());
     }
 
     @Test
