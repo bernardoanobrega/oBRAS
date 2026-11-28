@@ -40,6 +40,7 @@ export default function DiarioPage() {
     removerOcorrencia,
     salvarOcorrenciaRapida,
   } = useDiarioF3(obraId);
+  const dataDiarioIso = String(diario?.data ?? '').slice(0, 10) || dataIsoDeHoje();
   const [modal, setModal] = useState({ tipo: null, alvo: null });
   const [erroAcao, setErroAcao] = useState(null);
   const podeCriar = !carregandoPermissao && pode('DETALHES_OBRA', 'CRIAR');
@@ -141,13 +142,14 @@ export default function DiarioPage() {
       <OcorrenciaFormModal
         aberto={modal.tipo === 'ocorrencia'}
         ocorrencia={modal.tipo === 'ocorrencia' ? modal.alvo : null}
+        dataDiario={dataDiarioIso}
         onFechar={fechar}
         onSalvar={(payload) => salvarOcorrencia(payload, modal.alvo)}
         onSalvo={fechar}
       />
       <OcorrenciaRapidaModal
         aberto={modal.tipo === 'rapida'}
-        data={dataIsoDeHoje()}
+        data={dataDiarioIso}
         resumos={resumos}
         onFechar={fechar}
         onSalvar={salvarOcorrenciaRapida}

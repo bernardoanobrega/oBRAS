@@ -92,7 +92,7 @@ describe('paraFoto e paraOcorrencia', () => {
       categoria: 'LOGISTICA',
       descricao: 'Atraso na entrega',
       dataHora: '2026-11-18T10:30:00',
-      autorUsuarioId: 1,
+      autor: { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
       paralisacao: { inicio: '2026-11-18T10:30:00', fim: '2026-11-18T12:00:00' },
       fotos: [{ id: 6, ocorrenciaId: 4, nomeArquivo: 'foto.png', legenda: 'Foto', dataEnvio: '2026-11-18T10:31:00' }],
     };
@@ -104,6 +104,8 @@ describe('paraFoto e paraOcorrencia', () => {
       tom: 'amber',
       icone: 'truck',
       texto: 'Atraso na entrega',
+      autorNome: 'Ana',
+      autorUsuarioId: 70,
       paralisacao: { inicio: '18/11/2026 · 10:30', fim: '18/11/2026 · 12:00' },
     });
     expect(resultado.fotos).toHaveLength(1);
@@ -138,6 +140,47 @@ describe('paraDiario', () => {
     };
     const resultado = paraDiario(dto);
     expect(resultado.equipePresenteIds).toEqual([7, 9]);
+    expect(resultado.ocorrencias).toHaveLength(2);
+    expect(resultado.fotos.map((f) => f.id)).toEqual([6]);
+  });
+
+  it('lê equipePresente e autor da API', () => {
+    const dto = {
+      id: 3,
+      obraId: 2,
+      data: '2026-11-18',
+      clima: 'ENSOLARADO',
+      descricao: 'Diário real',
+      equipePresente: [
+        { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
+        { alocacaoId: 9, usuarioId: 90, nome: 'Bruno' },
+      ],
+      ocorrencias: [
+        {
+          id: 4,
+          categoria: 'OUTRO',
+          descricao: 'Registro',
+          dataHora: '2026-11-18T10:30:00',
+          autor: { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
+          fotos: [{ id: 6, ocorrenciaId: 4, nomeArquivo: 'a.png', legenda: 'A' }],
+        },
+        {
+          id: 5,
+          categoria: 'SEGURANCA',
+          descricao: 'Inspeção',
+          dataHora: '2026-11-18T11:00:00',
+          fotos: [],
+        },
+      ],
+    };
+    const resultado = paraDiario(dto);
+    expect(resultado.equipePresente).toEqual([
+      { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
+      { alocacaoId: 9, usuarioId: 90, nome: 'Bruno' },
+    ]);
+    expect(resultado.equipePresenteIds).toEqual([7, 9]);
+    expect(resultado.ocorrencias[0].autorNome).toBe('Ana');
+    expect(resultado.ocorrencias[0].autorUsuarioId).toBe(70);
     expect(resultado.ocorrencias).toHaveLength(2);
     expect(resultado.fotos.map((f) => f.id)).toEqual([6]);
   });

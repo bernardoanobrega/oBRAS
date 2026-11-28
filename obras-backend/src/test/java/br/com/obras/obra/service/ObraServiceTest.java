@@ -12,6 +12,7 @@ import br.com.obras.obra.dto.AtualizarObraDto;
 import br.com.obras.obra.dto.EquipeMembroDto;
 import br.com.obras.obra.dto.NovaObraDto;
 import br.com.obras.obra.dto.ObraDto;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.repository.AlocacaoObraRepository;
 import br.com.obras.obra.repository.ObraRepository;
@@ -57,6 +58,7 @@ class ObraServiceTest {
     @Mock private AlocacaoObraRepository alocacoes;
     @Mock private AutorizacaoPort autorizacao;
     @Spy private ObraMapper mapper = new ObraMapper();
+    @Spy private EquipeMembroMapper equipeMapper = new EquipeMembroMapper();
     @Mock private AuditoriaService auditoria;
     @Mock private UsuarioConsultaPort usuarios;
     @Mock private AuditavelConsultaPort auditaveis;
@@ -66,7 +68,7 @@ class ObraServiceTest {
     void autenticar() {
         var auth = new UsernamePasswordAuthenticationToken( new UsuarioAutenticado(USUARIO_ID, "ana"), null, List.of());
         SecurityContextHolder.getContext().setAuthentication(auth);
-        service = new ObraService(obras, alocacoes, autorizacao, mapper, auditoria, usuarios, auditaveis);
+        service = new ObraService(obras, alocacoes, autorizacao, mapper, equipeMapper, auditoria, usuarios, auditaveis);
     }
 
     private void permitirAuditavel() {

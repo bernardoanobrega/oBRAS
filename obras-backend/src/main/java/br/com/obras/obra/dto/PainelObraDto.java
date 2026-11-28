@@ -34,9 +34,20 @@ public record PainelObraDto(
         String fonte
     ) {
         public static final String FONTE_SIMULADO = "SIMULADO";
+        public static final String FONTE_REAL = "REAL";
 
         public static KpisDto simulados() {
-            return new KpisDto(null, null, null, null, null, null, FONTE_SIMULADO);
+            return de(null, null, null, null, null, null, false);
+        }
+
+        public static KpisDto de(BigDecimal avancoRealizado, BigDecimal avancoPrevisto, BigDecimal spi,
+                                 BigDecimal orcamentoTotal, BigDecimal executado, BigDecimal limiteAlerta,
+                                 boolean todosReais) {
+            return new KpisDto(
+                avancoRealizado, avancoPrevisto, spi,
+                orcamentoTotal, executado, limiteAlerta,
+                todosReais ? FONTE_REAL : FONTE_SIMULADO
+            );
         }
     }
 
