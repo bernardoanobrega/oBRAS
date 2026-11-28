@@ -3,7 +3,7 @@
 **Fase:** 0 · **Commit:** `docs(plano): fechar premissas e adrs`
 **Depende de:** nada · **RF/UC:** todos · **ADR:** ADR-01 a ADR-11
 **Dono:** Thierry · **Revisor:** Cauã · **Data de revisão:** 2026-11-18
-**Fonte canônica:** [`PLANO.md`](../../../PLANO.md), seções 3, 10 e 11
+**Fonte canônica:** [`PLANO.md`](../../PLANO.md), seções 3, 10 e 11
 
 ## 1. Objetivo
 
@@ -38,7 +38,7 @@ O texto completo de cada ADR fica no `PLANO.md` §3. Esta tabela é o índice de
 | ADR-08 — Paralisação não altera status automaticamente | Aceito | Atualização dos diagramas é L03/L04. |
 | ADR-09 — Permissões e mobile desde as primeiras fases | Aceito | ADR-11 registra a exceção explícita para criação sem `obraId`. |
 | ADR-10 — Cortes de escopo do mockup | Aceito | Sem contradição com a seção 10. |
-| [ADR-11 — Criação de obra exige permissão global](../../../PLANO.md#adr-11--criação-de-obra-exige-permissão-global) | Aceito | Exceção ao ADR-09; criador não recebe acesso automático. Pendência residual de permissão global por cargo vai para F6/L51. |
+| [ADR-11 — Criação de obra exige permissão global](../../PLANO.md#adr-11--criação-de-obra-exige-permissão-global) | Aceito | Exceção ao ADR-09; criador não recebe acesso automático. Pendência residual de permissão global por cargo vai para F6/L51. |
 
 ## 5. Premissas
 
@@ -60,7 +60,7 @@ A definição de quem pode criar obra e como o criador ganha acesso foi fechada 
 | Pendência | Bloqueia F1–F4? | Fechamento |
 |---|---|---|
 | Limite de alerta de cronograma/SPI | Não | F4, quando o KPI simulado virar real, ou F5. |
-| Modelo final de medição e vínculo com orçamento | Não | F5. A V5 inicial da Fase 0 fica fora da L01. |
+| Modelo final de medição e vínculo com orçamento | Não | F5. `V5__orcamento.sql` já existe; pendência de modelagem fica fora das migrations do módulo Detalhe de Obra. |
 | Evolução de estoque por canteiro (RF-48) | Não | F5+. |
 | Necessidade de auditoria de `AlocacaoObra` | Não, mas decidir **antes de começar a F2** | Início da F2; padrão provisório: não auditável. |
 | Clima por ocorrência (exigência do stakeholder) | Não | Gatilho formal da seção 7. |

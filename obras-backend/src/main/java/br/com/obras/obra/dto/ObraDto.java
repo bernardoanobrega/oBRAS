@@ -1,7 +1,5 @@
 package br.com.obras.obra.dto;
 
-import br.com.obras.obra.domain.Obra;
-
 import java.time.LocalDate;
 
 public record ObraDto(
@@ -51,24 +49,4 @@ public record ObraDto(
             status, art, responsavelId, null, auditavelId);
     }
 
-    public static ObraDto de(Obra obra) {
-        return de(obra, null);
-    }
-
-    public static ObraDto de(Obra obra, String responsavelNome) {
-        return new ObraDto(
-            obra.getId(),
-            obra.getNome(),
-            obra.getDescricao(),
-            obra.getTipologia().name(),
-            obra.getEndereco(),
-            obra.getInicioPrevisto(),
-            obra.getFimPrevisto(),
-            obra.getStatus().name(),
-            obra.getArt(),
-            obra.getResponsavelId(),
-            responsavelNome,
-            obra.getAuditavelId()
-        );
-    }
 }
