@@ -259,6 +259,6 @@ class PainelObraServiceTest {
     }
 
     private static FotoDto foto(long id, long ocorrenciaId) {
-        return new FotoDto(id, ocorrenciaId, "f" + id + ".jpg", "legenda", HOJE.atTime(9, 5));
+        return new FotoDto(id, ocorrenciaId, "f" + id + ".jpg", "legenda", HOJE.atTime(9, 5), "image/jpeg");
     }
 }

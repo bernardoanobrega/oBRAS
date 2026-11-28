@@ -39,6 +39,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -54,6 +56,7 @@ import java.util.stream.Collectors;
 public class DiarioService {
     private static final Set<String> FORMATOS_FOTO = Set.of("PNG", "JPG");
     private static final String MSG_DUPLICADO = "Já existe registro para o dia";
+    private static final String MSG_FORMATO_FOTO = "Fotos: use PNG ou JPG";
 
     private final RegistroDiarioRepository diarios;
     private final OcorrenciaRepository ocorrencias;
@@ -218,21 +221,29 @@ public class DiarioService {
             throw new RegraNegocioException("Legenda excede 300 caracteres");
         }
         Ocorrencia ocorrencia = obterOcorrencia(obraId, ocorrenciaId);
+        exigirFormatoDeFoto(arquivo);
         ArquivoArmazenado armazenado = storage.armazenar(arquivo);
-        if (!FORMATOS_FOTO.contains(armazenado.formato())) {
-            storage.descartar(armazenado.localizador());
-            throw new RegraNegocioException("Fotos: use PNG ou JPG");
-        }
-        try {
-            Auditavel auditavel = auditoria.criar(AcaoAuditoria.CRIACAO, null);
-            RegistroFotografico foto = RegistroFotografico.criar(
-                auditavel, ocorrencia, armazenado.localizador(), legenda
-            );
-            return mapper.paraDto(fotos.saveAndFlush(foto));
-        } catch (RuntimeException e) {
-            storage.descartar(armazenado.localizador());
-            throw e;
-        }
+        descartarSeTransacaoForDesfeita(armazenado.localizador());
+        Auditavel auditavel = auditoria.criar(AcaoAuditoria.CRIACAO, null);
+        RegistroFotografico foto = RegistroFotografico.criar(
+            auditavel, ocorrencia, armazenado.localizador(), legenda
+        );
+        return mapper.paraDto(fotos.saveAndFlush(foto));
+    }
+
+    /**
+     * O disco não participa da transação do banco: se ela for desfeita, o arquivo já
+     * gravado ficaria órfão. O gancho {@code afterCompletion} roda quando a transação
+     * termina, inclusive se a falha for no commit, depois que este método já retornou,
+     * e apaga o arquivo se o resultado foi rollback. Mesmo padrão do DocumentoService.
+     */
+    private void descartarSeTransacaoForDesfeita(String localizador) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) storage.descartar(localizador);
+            }
+        });
     }
 
     @Transactional(readOnly = true)
@@ -244,6 +255,18 @@ public class DiarioService {
 
     public void excluirFoto(Long obraId, Long fotoId) {
         auditoria.excluir(obterFoto(obraId, fotoId).getAuditavel());
+    }
+
+    /**
+     * Fotos aceitam só PNG/JPG (RNF-10), pela assinatura real. Confere antes de gravar:
+     * nada vai ao disco, e qualquer formato inválido (PDF, arquivo falso) recebe a
+     * mensagem das fotos, não a do storage compartilhado, que é a dos documentos.
+     * Arquivo ausente ou vazio segue para o storage, que responde "Arquivo não informado".
+     */
+    private void exigirFormatoDeFoto(MultipartFile arquivo) {
+        if (arquivo == null || arquivo.isEmpty()) return;
+        boolean ehFoto = storage.formatoReconhecido(arquivo).filter(FORMATOS_FOTO::contains).isPresent();
+        if (!ehFoto) throw new RegraNegocioException(MSG_FORMATO_FOTO);
     }
 
     private RegistroDiario criarDiario(

@@ -79,7 +79,8 @@ public class DiarioMapper {
     }
 
     public FotoDto paraDto(RegistroFotografico f) {
-        return new FotoDto(f.getId(), f.getOcorrencia().getId(), nomeArquivo(f.getArquivo()), f.getLegenda(), f.getDataEnvio());
+        return new FotoDto(f.getId(), f.getOcorrencia().getId(), nomeArquivo(f.getArquivo()), f.getLegenda(),
+            f.getDataEnvio(), mediaType(f.getArquivo()).toString());
     }
 
     public ParalisacaoDto paraDto(Paralisacao p) {
