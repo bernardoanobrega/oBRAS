@@ -1,6 +1,6 @@
 # L50 — Testes de contrato e responsividade da Fase 4
 
-**Fase:** 4 · **Commit:** `test(painel): cobrir contrato e responsividade`  
+**Fase:** 4 · **Commit:** `test(painel): cobrir contrato e responsividade`
 **Status:** Em revisão<br>
 **Depende de:** L41–L49 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-09, ADR-10
 
@@ -10,7 +10,7 @@ Fechar a Fase 4 com testes de contrato entre backend e frontend, permissões e r
 
 ## 2. Escopo
 
-**Inclui:** contrato do `/painel`; testes de UI para dados reais, nulos, permissões, mobile/tablet; smoke de rotas.  
+**Inclui:** contrato do `/painel`; testes de UI para dados reais, nulos, permissões, mobile/tablet; smoke de rotas.
 **Não inclui:** E2E completo (L52), módulos externos.
 
 ## 3. Contrato de teste
@@ -58,10 +58,10 @@ Sem migration.
 ## 9. Critérios de aceite
 
 - [x] Contrato coberto.
-- [ ] Responsividade coberta — pendente de execução E2E com `E2E_LOGIN`/`E2E_SENHA` e screenshots.
+- [ ] Responsividade coberta — `obras-frontend/e2e/l50-responsividade.spec.js` existe (2 testes); pendente execução real com `E2E_LOGIN`/`E2E_SENHA` e screenshots em `docs/evidencias/l50/`.
 - [x] Permissões cobertas.
 - [x] `mvn test`, `npm test`, `npm run build` verdes.
 
 ## 10. Verificação e evidência
 
-Comandos dos três gates: `mvn test`, `npm test -- --run`, `npm run build`. Contagens: backend 477 testes, frontend 271 testes, build OK. Espec responsiva: `obras-frontend/e2e/l50-responsividade.spec.js`. Evidência responsiva pendente: screenshots em `docs/evidencias/l50/` após execução real com `E2E_LOGIN`/`E2E_SENHA`.
+Comandos dos três gates: `mvn test`, `npm test -- --run`, `npm run build`. Contagens antigas: backend 477 testes, frontend 271 testes, build OK — não reconferidas nesta varredura. Contagem estática recontada: backend 436 anotações JUnit em 57 arquivos; frontend 271 testes expandidos em 36 arquivos; E2E 10 em 2 specs. Reexecutar gates antes de fechar o lote. Espec responsiva: `obras-frontend/e2e/l50-responsividade.spec.js`. Evidência responsiva pendente: screenshots em `docs/evidencias/l50/` após execução real com `E2E_LOGIN`/`E2E_SENHA`.

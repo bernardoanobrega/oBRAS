@@ -1,7 +1,7 @@
 # L40 — Testes da Fase 3
 
-**Fase:** 3 · **Commit:** `test(diario): cobrir fase 3`  
-**Status:** Pendente  
+**Fase:** 3 · **Commit:** `test(diario): cobrir fase 3`
+**Status:** Em revisão
 **Depende de:** L26–L39 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-01, ADR-02, ADR-06, ADR-08
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Fechar a Fase 3 com testes de diário, ocorrências, fotos, exclusão, concorrê
 
 ## 2. Escopo
 
-**Inclui:** testes de integração backend; testes de frontend; testes de upload; testes de permissão; testes de concorrência RN-07.  
+**Inclui:** testes de integração backend; testes de frontend; testes de upload; testes de permissão; testes de concorrência RN-07.
 **Não inclui:** painel (Fase 4).
 
 ## 3. Contrato de teste
@@ -58,10 +58,10 @@ Sem migration nova. Testar V4 do zero e sobre V3.
 
 ## 9. Critérios de aceite
 
-- [ ] Backend e frontend verdes.
-- [ ] Concorrência coberta.
-- [ ] Upload/exclusão cobertos.
-- [ ] Permissões cobertas.
+- [x] Backend e frontend verdes.
+- [x] Concorrência coberta.
+- [x] Upload/exclusão cobertos.
+- [x] Permissões cobertas.
 
 ## 10. Verificação e evidência
 
