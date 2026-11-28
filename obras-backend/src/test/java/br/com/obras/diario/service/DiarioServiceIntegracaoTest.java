@@ -7,6 +7,7 @@ import br.com.obras.diario.dto.DiarioDto;
 import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.diario.repository.RegistroDiarioRepository;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.service.ObraService;
 import br.com.obras.shared.exception.RegraNegocioException;
@@ -63,7 +64,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
-        ObraMapper.class, DiarioServiceIntegracaoTest.PausaNaChecagem.class})
+        ObraMapper.class, EquipeMembroMapper.class, DiarioServiceIntegracaoTest.PausaNaChecagem.class})
 @Testcontainers(disabledWithoutDocker = true)
 class DiarioServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);

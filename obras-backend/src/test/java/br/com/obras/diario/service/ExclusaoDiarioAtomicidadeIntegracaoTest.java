@@ -7,6 +7,7 @@ import br.com.obras.diario.domain.Clima;
 import br.com.obras.diario.dto.NovaOcorrenciaDto;
 import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.mapper.DiarioMapper;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.obra.service.ObraService;
 import br.com.obras.shared.port.UsuarioConsultaPort;
@@ -48,7 +49,8 @@ import static org.mockito.Mockito.doAnswer;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class})
+@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+        ObraMapper.class, EquipeMembroMapper.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class ExclusaoDiarioAtomicidadeIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
