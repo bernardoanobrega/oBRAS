@@ -1,7 +1,7 @@
 # L19 — Repository, DTO e mapper de alocação
 
 **Fase:** 2 · **Commit:** `feat(equipe): persistir alocacao`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L18 · **RF/UC:** RF-16 a RF-19; UC05 · **ADR:** ADR-09
 
 ## 1. Objetivo
@@ -16,7 +16,9 @@ Persistir `AlocacaoObra` e expor DTOs de equipe sem vazar entidade.
 ## 3. Contrato
 
 - `AlocacaoObraRepository extends JpaRepository<AlocacaoObra, Long>`.
-- `listarPorObra(obraId)`, `buscarAtiva(obraId, usuarioId)`.
+- `listarPorObra(obraId)`, `findAtivaPorUsuario(obraId, usuarioId)`, `buscarAtiva(obraId, alocacaoId)`.
+
+Nomes canônicos: `findAtivaPorUsuario` para duplicidade/equipe; `buscarAtiva(obraId, alocacaoId)` para encerramento e cargos.
 - `NovaAlocacaoDto { usuarioId, cargoIds[] }`.
 - `AtualizarCargosDto { cargoIds[] }`.
 - `AlocacaoObraDto { id, usuarioId, nomeUsuario, dataInicio, dataFim, cargos[] }`.
@@ -56,10 +58,10 @@ Sem migration.
 
 ## 9. Critérios de aceite
 
-- [ ] Repository e DTOs prontos.
-- [ ] Consulta de ativa correta.
-- [ ] Cargo via port/service.
-- [ ] Entidade não exposta.
+- [x] Repository e DTOs prontos.
+- [x] Consulta de ativa correta.
+- [x] Cargo via port/service.
+- [x] Entidade não exposta.
 
 ## 10. Verificação e evidência
 

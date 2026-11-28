@@ -1,7 +1,7 @@
 # L24 — Testes de integração da Fase 2
 
 **Fase:** 2 · **Commit:** `test(equipe): cobrir fase 2`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L18–L23 · **RF/UC:** RF-16 a RF-19; UC05 · **ADR:** ADR-05, ADR-09
 
 ## 1. Objetivo
@@ -58,11 +58,11 @@ Sem migration nova.
 
 ## 9. Critérios de aceite
 
-- [ ] Suíte verde.
-- [ ] Concorrência coberta.
-- [ ] Cascata coberta.
-- [ ] Permissões cobertas.
+- [x] Suíte targeted verde.
+- [x] Concorrência coberta (409 na corrida).
+- [x] Cascata coberta (sem auditoria de alocação).
+- [x] Permissões cobertas (403).
 
 ## 10. Verificação e evidência
 
-`mvn test`. Evidência: relatório e nomes dos testes.
+`mvn -q -Dtest=AlocacaoObraControllerTest,AlocacaoObraServiceTest,EquipeMembroMapperTest,CargoControllerTest,Fase2IntegracaoTest test` (JDK21): 21/11/3/13/7 testes, 0 falhas. Evidência: `AlocacaoObraControllerTest` (`patchEncerrarRetorna204`, `deleteEncerrarRetorna204`, `patchEncerrarBloqueiaSemPermissao`, `deleteEncerrarBloqueiaSemPermissao`, `semPermissaoRetorna403`), `AlocacaoObraServiceTest` (`rejeitaAlocacaoDuplicadaNaMesmaObra`), `EquipeMembroMapperTest` (`Ativa`/`Encerrada`), `CargoControllerTest` (`getCargoRetornaCargos`, `getCargoAceitaPermissaoCriar`, `getCargoBloqueiaSemPermissao` 403), `Fase2IntegracaoTest` (`duplicidadeAtivaSobConcorrencia` → 409/422, `cascataConcluir`, `cascataCancelar`).

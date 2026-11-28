@@ -13,6 +13,7 @@ const VALIDO = {
   tipologia: 'RESIDENCIAL',
   endereco: 'Rua A, 100',
   descricao: '',
+  art: '',
   inicioPrevisto: '2026-01-10',
   fimPrevisto: '2026-12-20',
 };
@@ -50,6 +51,10 @@ describe('validarObra', () => {
   it('nomeAcimaDoLimiteDoBancoEhRejeitado', () => {
     expect(validarObra({ ...VALIDO, nome: 'x'.repeat(201) }).nome).toBe('Máximo de 200 caracteres.');
   });
+
+  it('artAcimaDoLimiteDoBancoEhRejeitada', () => {
+    expect(validarObra({ ...VALIDO, art: 'x'.repeat(51) }).art).toBe('Máximo de 50 caracteres.');
+  });
 });
 
 describe('paraCorpoObra', () => {
@@ -61,8 +66,8 @@ describe('paraCorpoObra', () => {
   });
 
   it('edicao abre preenchida com o ObraDto', () => {
-    const dto = { ...VALIDO, id: 9, descricao: null, status: 'PLANEJADA' };
-    expect(formularioInicial(dto)).toEqual({ ...VALIDO, descricao: '' });
+    const dto = { ...VALIDO, id: 9, descricao: null, status: 'PLANEJADA', art: '2026/123' };
+    expect(formularioInicial(dto)).toEqual({ ...VALIDO, descricao: '', art: '2026/123' });
   });
 });
 

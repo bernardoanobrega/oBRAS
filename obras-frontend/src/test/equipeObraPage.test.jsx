@@ -99,6 +99,16 @@ describe('EquipeObraPage', () => {
     expect(html).toContain('ART-2026-000123');
   });
 
+  it('artDaObraTemPrecedenciaSobreAResponsavel', () => {
+    useEquipe.mockReturnValue(estado({
+      obra: { ...OBRA, art: 'ART-OBRA' },
+      responsavel: { definido: false, nome: null, naEquipe: false, art: 'ART-RESPONSAVEL' },
+    }));
+    const html = renderPagina();
+    expect(html).toContain('ART-OBRA');
+    expect(html).not.toContain('ART-RESPONSAVEL');
+  });
+
   it('responsavelNaoDefinido', () => {
     expect(renderPagina()).toContain('Não definido');
   });

@@ -1,8 +1,10 @@
 # L01 — Premissas e ADRs fechados
 
 **Fase:** 0 · **Commit:** `docs(plano): fechar premissas e adrs`  
-**Status:** Em andamento  
-**Depende de:** nada · **RF/UC:** todos · **ADR:** ADR-01 a ADR-10
+**Status:** Concluído  
+**Depende de:** nada · **RF/UC:** todos · **ADR:** ADR-01 a ADR-20
+
+**Fonte canônica:** [`docs/plano/L01-premissas-adrs.md`](../L01-premissas-adrs.md)
 
 ## 1. Objetivo
 
@@ -11,21 +13,21 @@ Transformar a seção 11 do `PLANO.md` em decisões explícitas, com dono, impac
 ## 2. Escopo
 
 **Inclui:** premissas adotadas, pendências que não bloqueiam Fases 1–4, status de cada ADR, critério para reabrir decisão.  
-**Não inclui:** implementação, migration, API ou UI.
+**Não inclui:** implementação, migration, API, UI, diagramas (L03/L04) e documento de UCs (L05).
 
 ## 3. Contrato do artefato
 
-- Tabela `ADR | status | decisão | impacto | pendência`.
+- Tabela `ADR | Status | Motivo`.
 - Tabela `premissa | risco | validação`.
 - Lista de pendências com fase de resolução.
-- Marcar ADR-01 a ADR-10 como `aceito`, `aceito com pendência` ou `aberto`.
+- Marcar ADR-01 a ADR-20 como `Aceito`, com notas de fechamento para ADR-03/04/06.
 
 ## 4. Testes primeiro (revisão)
 
-- [ ] Toda premissa da seção 11 aparece com status.
-- [ ] Toda pendência tem fase ou critério de fechamento.
-- [ ] Nenhuma decisão contradiz ADR existente.
-- [ ] RF-67 e clima por ocorrência têm critério formal de mudança.
+- [x] Toda premissa da seção 11 aparece com status.
+- [x] Toda pendência tem fase ou critério de fechamento.
+- [x] Nenhuma decisão contradiz ADR existente.
+- [x] RF-67 e clima por ocorrência têm critério formal de mudança.
 
 ## 5. Implementação
 
@@ -51,11 +53,11 @@ Não aplicável. Alteração apenas documental.
 
 ## 9. Critérios de aceite
 
-- [ ] ADRs com status e impacto.
-- [ ] Premissas com risco e validação.
-- [ ] Pendências classificadas.
-- [ ] `PLANO.md` e docs alinhados.
+- [x] ADRs com status e impacto.
+- [x] Premissas com risco e validação.
+- [x] Pendências classificadas.
+- [x] `PLANO.md` e docs alinhados.
 
 ## 10. Verificação e evidência
 
-Revisão cruzada com `PLANO.md` seções 3, 10 e 11. Evidência: tabela preenchida e link para este lote.
+Revisão cruzada com `PLANO.md` §3, §10 e §11 em 2026-11-28; tabela preenchida no documento canônico.

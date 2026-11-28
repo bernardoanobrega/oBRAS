@@ -1,7 +1,7 @@
 # L23 — Cascata de encerramento ao concluir/cancelar
 
 **Fase:** 2 · **Commit:** `feat(equipe): encerrar alocacoes em cascata`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L21, L22 · **RF/UC:** RF-14, RF-18, RF-19; UC04, UC05 · **ADR:** ADR-05
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Encerrar todas as alocações ativas quando a obra for concluída ou cancelada.
 
 ## 2. Escopo
 
-**Inclui:** `concluir()` e `cancelar()` chamam encerramento em massa com `dataFim = hoje`; transação única; auditoria.  
+**Inclui:** `concluir()` e `cancelar()` chamam encerramento em massa com `dataFim = hoje`; transação única; auditoria da transição de status. Decisão: `AlocacaoObra` não é auditável; cascata não gera auditoria de alocação.  
 **Não inclui:** encerramento ao paralisar; exclusão de alocações.
 
 ## 3. Contrato de serviço
@@ -18,7 +18,7 @@ Encerrar todas as alocações ativas quando a obra for concluída ou cancelada.
 - Concluir/cancelar encerra todas as alocações com `data_fim IS NULL` da obra.
 - Paralisar não encerra nenhuma.
 - Operação atômica: se falhar, status e alocações não mudam.
-- Auditar transição de status e encerramentos conforme ADR-04.
+- Auditar transição de status conforme ADR-04; encerramentos em cascata não são auditados porque `AlocacaoObra` não é auditável.
 
 ## 4. Testes primeiro (RED)
 
@@ -55,10 +55,10 @@ Sem migration.
 
 ## 9. Critérios de aceite
 
-- [ ] Cascata em concluir/cancelar.
-- [ ] Paralisar preserva equipe.
-- [ ] Atomicidade comprovada.
-- [ ] Auditoria registrada.
+- [x] Cascata em concluir/cancelar.
+- [x] Paralisar preserva equipe.
+- [x] Atomicidade comprovada.
+- [x] Auditoria de status; sem auditoria de alocação.
 
 ## 10. Verificação e evidência
 

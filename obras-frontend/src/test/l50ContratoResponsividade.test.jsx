@@ -233,7 +233,11 @@ describe('L50 — contrato e responsividade', () => {
   });
 
   it('painelPlanejadaComEditarOfereceIniciarObra', () => {
-    renderPagina({ painel: painelComNulos, permissoes: TODAS_PERMISSOES });
+    const painelComResponsavel = {
+      ...painelComNulos,
+      obra: { ...painelComNulos.obra, responsavelId: 10, responsavelNome: 'Usuária de teste' },
+    };
+    renderPagina({ painel: painelComResponsavel, permissoes: TODAS_PERMISSOES });
 
     expect(screen.getByText('Iniciar obra')).toBeTruthy();
     expect(screen.queryByText('Paralisar obra')).toBeNull();
