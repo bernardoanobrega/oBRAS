@@ -1,7 +1,7 @@
 # L40 — Testes da Fase 3
 
 **Fase:** 3 · **Commit:** `test(diario): cobrir fase 3`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L26–L39 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-01, ADR-02, ADR-06, ADR-08
 
 ## 1. Objetivo

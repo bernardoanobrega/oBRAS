@@ -1,7 +1,7 @@
 # L45 — Frontend: substituir mock por dados reais
 
 **Fase:** 4 · **Commit:** `feat(painel): consumir dados reais`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L44 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-07
 
 ## 1. Objetivo

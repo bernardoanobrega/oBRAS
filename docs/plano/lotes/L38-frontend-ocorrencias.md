@@ -1,7 +1,7 @@
 # L38 — Frontend: ocorrências e paralisações
 
 **Fase:** 3 · **Commit:** `feat(diario): integrar ocorrencias`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L37 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-08
 
 ## 1. Objetivo

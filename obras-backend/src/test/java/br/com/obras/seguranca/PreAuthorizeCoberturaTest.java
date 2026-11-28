@@ -112,11 +112,13 @@ class PreAuthorizeCoberturaTest {
                 continue;
             }
 
-            String alvo = "'" + linha.modulo() + "','" + linha.acao() + "'";
+            Set<String> esperados = Arrays.stream(linha.acao().split("\\s+ou\\s+"))
+                    .map(acao -> "'" + linha.modulo() + "','" + acao + "'")
+                    .collect(Collectors.toSet());
             Set<String> pares = new HashSet<>();
             Matcher matcher = Pattern.compile("'[^']+'\\s*,\\s*'[^']+'").matcher(expressao);
             while (matcher.find()) pares.add(matcher.group().replaceAll("\\s+", ""));
-            assertEquals(Set.of(alvo), pares,
+            assertEquals(esperados, pares,
                     "Par módulo/ação divergente em " + linha.chave() + ": " + expressao);
             assertEscopo(linha, expressao);
         }

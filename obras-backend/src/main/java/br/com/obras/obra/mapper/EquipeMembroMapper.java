@@ -16,7 +16,8 @@ public class EquipeMembroMapper {
                 .map(Cargo::getNome)
                 .sorted()
                 .toList(),
-            a.getDataInicio()
+            a.getDataInicio(),
+            a.getDataFim() == null ? "Ativa" : "Encerrada"
         );
     }
 }

@@ -46,7 +46,9 @@ class V3_1AuditoriaObraMigrationTest {
                 () -> assertEquals("YES", nullable(conexao, "obra", "responsavel_id")),
                 () -> assertTrue(constraintExiste(conexao, "uk_obra_auditavel", "UNIQUE")),
                 () -> assertTrue(constraintExiste(conexao, "fk_obra_auditavel", "FOREIGN KEY")),
-                () -> assertEquals("auditavel", fkTarget(conexao, "fk_obra_auditavel"))
+                () -> assertEquals("auditavel", fkTarget(conexao, "fk_obra_auditavel")),
+                () -> assertEquals("auditavel_id", fkColuna(conexao, "fk_obra_auditavel")),
+                () -> assertTrue(indiceExiste(conexao, "uk_obra_auditavel"))
             );
         }
     }
@@ -324,6 +326,33 @@ class V3_1AuditoriaObraMigrationTest {
             ps.setString(1, schema);
             ps.setString(2, nome);
             ps.setString(3, tipo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private String fkColuna(Connection conexao, String nome) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement("""
+                SELECT kcu.column_name
+                FROM information_schema.table_constraints tc
+                JOIN information_schema.key_column_usage kcu
+                  ON kcu.constraint_schema = tc.constraint_schema AND kcu.constraint_name = tc.constraint_name
+                WHERE tc.constraint_schema = ? AND tc.constraint_name = ? AND tc.constraint_type = 'FOREIGN KEY'
+                """)) {
+            ps.setString(1, schema);
+            ps.setString(2, nome);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    private boolean indiceExiste(Connection conexao, String nome) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement(
+                "SELECT 1 FROM pg_indexes WHERE schemaname = ? AND indexname = ?")) {
+            ps.setString(1, schema);
+            ps.setString(2, nome);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }

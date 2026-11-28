@@ -1,7 +1,7 @@
 # L47 — Frontend: ações de status e edição de parâmetros
 
 **Fase:** 4 · **Commit:** `feat(painel): implementar acoes da obra`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L46 · **RF/UC:** RF-14, RF-15, RF-18, RF-19; UC04, UC05 · **ADR:** ADR-05, ADR-08
 
 ## 1. Objetivo
@@ -66,4 +66,4 @@ Sem migration. Rollback: remover menu de ações.
 
 ## 10. Verificação e evidência
 
-`npm test` e `npm run build`. Evidência: testes e smoke.
+`npm test` e `npm run build`. Evidência (Lane F): `f4Acoes.test.jsx` cobre `iniciarSemResponsavelExplicaBloqueio`: sem responsável, só `cancelar` e botão `Iniciar obra` desabilitado com texto/título; com responsável, ação habilitada.

@@ -7,6 +7,10 @@ public record EquipeMembroDto(
     Long usuarioId,
     String nome,
     List<String> cargos,
-    LocalDate dataInicio
+    LocalDate dataInicio,
+    String situacao
 ) {
+    public EquipeMembroDto(Long usuarioId, String nome, List<String> cargos, LocalDate dataInicio) {
+        this(usuarioId, nome, cargos, dataInicio, "Ativa");
+    }
 }

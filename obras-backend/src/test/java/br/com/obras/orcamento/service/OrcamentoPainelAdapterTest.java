@@ -4,7 +4,6 @@ import br.com.obras.orcamento.domain.SaudeFinanceira;
 import br.com.obras.orcamento.domain.StatusOrcamento;
 import br.com.obras.orcamento.dto.IndicadorSaudeFinanceiraDto;
 import br.com.obras.orcamento.dto.OrcamentoDto;
-import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.port.OrcamentoPainelPort.Resumo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +41,7 @@ class OrcamentoPainelAdapterTest {
             new IndicadorSaudeFinanceiraDto(bd("12500000.00"), bd("5200000.00"), bd("0.00"),
                 bd("0.00"), bd("41.60"), 0, SaudeFinanceira.SAUDAVEL, false),
             List.of(), List.of());
-        when(orcamentos.buscarPorObra(OBRA_ID)).thenReturn(dto);
+        when(orcamentos.buscarPorObraOpcional(OBRA_ID)).thenReturn(Optional.of(dto));
 
         Resumo resumo = adapter.resumoDaObra(OBRA_ID).orElseThrow();
 
@@ -55,8 +54,7 @@ class OrcamentoPainelAdapterTest {
 
     @Test
     void resumoDaObraSemOrcamentoRetornaVazio() {
-        when(orcamentos.buscarPorObra(OBRA_ID))
-            .thenThrow(new RecursoNaoEncontradoException("Orçamento da obra", OBRA_ID));
+        when(orcamentos.buscarPorObraOpcional(OBRA_ID)).thenReturn(Optional.empty());
 
         Optional<Resumo> resumo = adapter.resumoDaObra(OBRA_ID);
 

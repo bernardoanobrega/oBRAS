@@ -1,8 +1,8 @@
 # L51 — Permissões finas por ação
 
 **Fase:** 6 · **Commit:** `feat(seguranca): refinar permissoes por acao`  
-**Status:** Em revisão  
-**Depende de:** L14, L22, L34, L42 · **RF/UC:** RF-70; UC04, UC05, UC21 · **ADR:** ADR-09
+**Status:** Concluído  
+**Depende de:** L14, L22, L34, L42 · **RF/UC:** RNF-03; UC04, UC05, UC21 · **ADR:** ADR-09, ADR-12
 
 ## 1. Objetivo
 
@@ -63,4 +63,4 @@ Sem migration. Permissões já existem em V1.
 
 ## 10. Verificação e evidência
 
-`mvn test` + revisão da matriz. Matriz canônica: `docs/seguranca/permissoes-detalhe-obra.md`. Auditoria: `PreAuthorizeCoberturaTest` compara matriz, `@PreAuthorize`, rotas, escopo e presença de testes 401/403 por arquivo auditado; `GET /api/obras` é a única rota da matriz sem par módulo/ação, e `GET /api/me/permissoes` fica na allowlist fora da matriz. Evidência: matriz e relatório de testes.
+`mvn test` + revisão da matriz. Matriz canônica: `docs/seguranca/permissoes-detalhe-obra.md`. Auditoria: `PreAuthorizeCoberturaTest` compara matriz, `@PreAuthorize`, rotas, escopo e presença de testes 401/403 por arquivo auditado; `GET /api/obras` é a única rota da matriz sem par módulo/ação, e `GET /api/me/permissoes` fica na allowlist fora da matriz. Evidência (Lane F): acesso por obra = RNF-03 (ADR-12); `GET /api/cargos` aceita `DETALHES_OBRA:CRIAR` e `EDITAR`, e `POST`/`PUT`/`DELETE` de cargos são no-ops aceitos; `PATCH .../encerrar` e `DELETE .../alocacoes/{id}` encerram alocação.

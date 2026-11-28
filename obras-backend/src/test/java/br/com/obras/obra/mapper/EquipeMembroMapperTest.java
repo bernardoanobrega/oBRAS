@@ -36,14 +36,26 @@ class EquipeMembroMapperTest {
         when(alocacao.getDataInicio()).thenReturn(LocalDate.of(2026, 1, 10));
 
         assertEquals(
-            new EquipeMembroDto(10L, "Ana", List.of("Analista", "Engenheiro"), LocalDate.of(2026, 1, 10)),
+            new EquipeMembroDto(10L, "Ana", List.of("Analista", "Engenheiro"),
+                LocalDate.of(2026, 1, 10), "Ativa"),
             mapper.paraDto(alocacao));
+    }
+
+    @Test
+    void mapperMarcaAlocacaoEncerrada() {
+        AlocacaoObra alocacao = mock(AlocacaoObra.class);
+        when(alocacao.getUsuario()).thenReturn(mock(Usuario.class));
+        when(alocacao.getCargos()).thenReturn(Set.of());
+        when(alocacao.getDataInicio()).thenReturn(LocalDate.of(2026, 1, 10));
+        when(alocacao.getDataFim()).thenReturn(LocalDate.of(2026, 2, 1));
+
+        assertEquals("Encerrada", mapper.paraDto(alocacao).situacao());
     }
 
     @Test
     void dtoContinuaComMesmosComponentesDoJson() {
         assertEquals(
-            List.of("usuarioId", "nome", "cargos", "dataInicio"),
+            List.of("usuarioId", "nome", "cargos", "dataInicio", "situacao"),
             Arrays.stream(EquipeMembroDto.class.getRecordComponents()).map(RecordComponent::getName).toList());
     }
 }

@@ -1,8 +1,8 @@
 # L54 — Documentação final do módulo
 
 **Fase:** 6 · **Commit:** `docs(obra): atualizar documentacao final`
-**Status:** Em revisão
-**Depende de:** L53 · **RF/UC:** todos do módulo · **ADR:** ADR-01 a ADR-10
+**Status:** Concluído
+**Depende de:** L53 · **RF/UC:** todos do módulo · **ADR:** ADR-01 a ADR-20
 
 ## 1. Objetivo
 
@@ -60,6 +60,8 @@ Sem migration. Rollback: reverter docs.
 - [x] API/permissões documentadas.
 - [x] Pendências listadas.
 - [x] Links e comandos válidos.
+- [x] ADRs aprovados; matriz/UC/docs alinhados.
+- [x] Aceite de risco do `npm audit` registrado.
 
 ## 10. Verificação e evidência
 
@@ -71,9 +73,9 @@ Revisão final + execução dos comandos documentados. Evidência: links e diff.
 - `obras-frontend/README.md`: rotas e features do painel/diário, modais com `useFocusTrap`, KPI nulo, validação de upload e execução do E2E atualizados.
 - `obras-backend/docs/api/contratos-detalhe-obra.md`: contratos F3/F4 publicados, incluindo `arquivo`/`legenda`, mapeamento de erros e painel nulo.
 - `docs/seguranca/permissoes-detalhe-obra.md`: matriz canônica revisada nas rotas de diário/ocorrência/foto.
-- `docs/plano/lotes/L52-e2e-usabilidade.md`: suíte real com 8 testes verdes, dependências instaladas com aprovação e evidência registrada; status `Em revisão`.
-- `docs/plano/lotes/L53-acessibilidade.md`: testes SSR e DOM de labels/aria/foco/teclado verdes; status `Em revisão`.
-- `PLANO.md` publicado na raiz a partir da versão canônica em `../PLANO.md`; `CONTEXTO-PROXIMA-SESSAO.md` segue pendente.
+- `docs/plano/lotes/L52-e2e-usabilidade.md`: suíte real 10/10, dependências instaladas com aprovação e screenshots registrados; status `Concluído`.
+- `docs/plano/lotes/L53-acessibilidade.md`: testes SSR e DOM de labels/aria/foco/teclado verdes, auditoria do dono Thierry e gate 281; status `Concluído`.
+- `PLANO.md` publicado na raiz a partir da versão canônica em `../PLANO.md`; matriz, UCs e docs do módulo alinhados.
 - Sem credenciais reais documentadas; E2E lê `E2E_LOGIN`/`E2E_SENHA` do ambiente. Sem promessa de Fase 5.
-- Evidência registrada: E2E de fluxo `8 passed (23.1s)`; suíte E2E completa = 10 testes; regressão anterior `mvn -q test` exit 0, `npm test -- --run` 34 arquivos/252 testes, `npm run build` exit 0, `git diff --check` exit 0. Contagem estática recontada: 36 arquivos/271 testes unitários.
-- Pendências reais: auditoria dos donos, log da suíte E2E completa, screenshots manuais em `docs/evidencias/l50/` e triagem de `npm audit` (`8 vulnerabilities: 5 moderate, 1 high, 2 critical`; `--omit=dev`: 2 moderate). Lote está `Em revisão`.
+- Gate final: backend 509 testes, 0 falhas, 0 errors, 10 skipped (JDK21); frontend 36 arquivos/281 testes, 0 falhas; `npm run build` OK; E2E 10/10. ADR-01 a ADR-20 aprovados.
+- Aceite de risco do `npm audit`: 8 vulnerabilidades (5 moderate, 1 high, 2 critical); sem major upgrade agora; triagem registrada. Lote `Concluído`.
