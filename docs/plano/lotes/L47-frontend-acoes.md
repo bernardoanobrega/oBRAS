@@ -67,3 +67,7 @@ Sem migration. Rollback: remover menu de ações.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke.
+
+## 11. Nota do dono do módulo (2026-11-28, Cauã)
+
+Na auditoria do L44, o "Nova Ocorrência" do `ObraAcoesMenu` deixou de ser `<Link>` para `/diario` e virou botão com `onNovaOcorrencia`: a `DetalheObraPage` abre a ocorrência rápida no próprio painel e recarrega ao salvar. Permissão inalterada (`DETALHES_OBRA:CRIAR` da obra). Detalhes em `L44-frontend-integrar-shell.md`, seção 11.

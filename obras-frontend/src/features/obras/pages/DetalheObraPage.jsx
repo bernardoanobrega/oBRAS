@@ -11,6 +11,9 @@ import {
   adaptarOcorrenciasPainel,
 } from '../adapters/adaptarSecoesPainel.js';
 import { paraHeader } from '../api/adaptadores.js';
+import { criarOcorrenciaRapida } from '../api/diarioApi.js';
+import { dataIsoDeHoje } from '../adapters/diarioF3.js';
+import OcorrenciaRapidaModal from '../components/diario/OcorrenciaRapidaModal.jsx';
 import { usePainelObra } from '../hooks/usePainelObra.js';
 import EditarParametrosModal from '../components/EditarParametrosModal.jsx';
 import ObraAcoesMenu from '../components/ObraAcoesMenu.jsx';
@@ -33,6 +36,7 @@ export default function DetalheObraPage() {
   const { obraId } = useParams();
   const { painel, carregando, erro, recarregar } = usePainelObra(obraId);
   const [editando, setEditando] = useState(false);
+  const [novaOcorrencia, setNovaOcorrencia] = useState(false);
 
   const casca = 'space-y-6 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
 
@@ -73,6 +77,7 @@ export default function DetalheObraPage() {
             obraId={obraId}
             onAcao={recarregar}
             onEditar={() => setEditando(true)}
+            onNovaOcorrencia={() => setNovaOcorrencia(true)}
           />
         }
       />
@@ -107,6 +112,19 @@ export default function DetalheObraPage() {
         </div>
         <MuralFotos obraId={obraId} fotos={fotos} />
       </div>
+
+      {/* O modal só pergunta o clima se não houver diário de hoje: o painel informa a data do diário que conhece. */}
+      <OcorrenciaRapidaModal
+        aberto={novaOcorrencia}
+        data={dataIsoDeHoje()}
+        resumos={painel?.clima?.data ? [{ data: painel.clima.data }] : []}
+        onFechar={() => setNovaOcorrencia(false)}
+        onSalvar={(payload) => criarOcorrenciaRapida(obraId, payload)}
+        onSalvo={() => {
+          setNovaOcorrencia(false);
+          recarregar();
+        }}
+      />
 
       <EditarParametrosModal
         aberto={editando}

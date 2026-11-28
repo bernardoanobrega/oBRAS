@@ -68,3 +68,8 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke em viewport mobile.
+
+## 11. Correção antecipada (2026-11-28, Cauã — revisão manual, antes da auditoria)
+
+- **Bug: "Novo diário" editava o diário selecionado.** `useDiarioF3.salvarDiario` decidia criar/editar pelo diário selecionado na lista, não pelo modal: com um diário selecionado, o segundo "Novo diário" sobrescrevia o primeiro (e o "Editar diário" de um card podia editar outro). Agora recebe o alvo do modal (`salvarDiario(formulario, alvo)`). Testes `novoDiarioCriaMesmoComOutroSelecionado` e `editarUsaODiarioDoModalENaoOSelecionado` (`src/test/diarioSalvar.test.jsx`), que falham na versão anterior.
+- **Pendente para a auditoria:** a página tem `h1` próprio além do título do `AppShell` (ver L44, D2).

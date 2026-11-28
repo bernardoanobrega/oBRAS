@@ -8,12 +8,17 @@ vi.mock('../shared/auth/usePermissao.js', () => ({ usePermissao: vi.fn() }));
 vi.mock('../features/obras/hooks/usePainelObra.js', () => ({ usePainelObra: vi.fn() }));
 vi.mock('../features/obras/api/diarioApi.js', async (importOriginal) => {
   const atual = await importOriginal();
-  return { ...atual, buscarFotoBlob: vi.fn().mockResolvedValue(new Blob()) };
+  return {
+    ...atual,
+    buscarFotoBlob: vi.fn().mockResolvedValue(new Blob()),
+    criarOcorrenciaRapida: vi.fn().mockResolvedValue({ id: 50 }),
+  };
 });
 
 import { useAuth } from '../shared/auth/useAuth.js';
 import { usePermissao } from '../shared/auth/usePermissao.js';
 import { usePainelObra } from '../features/obras/hooks/usePainelObra.js';
+import { criarOcorrenciaRapida } from '../features/obras/api/diarioApi.js';
 import { adaptarPainel } from '../features/obras/adapters/adaptarPainel.js';
 import { adaptarOcorrenciasPainel } from '../features/obras/adapters/adaptarSecoesPainel.js';
 import AppShell from '../shared/components/layout/AppShell.jsx';
@@ -179,10 +184,33 @@ describe('L50 — contrato e responsividade', () => {
 
     expect(screen.getByText('Gerenciar equipe')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Editar Parâmetros' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Nova Ocorrência' })).toBeTruthy();
+    // auditoria L44/L47: é botão (abre a ocorrência rápida no painel), não link para o Diário
+    expect(screen.getByRole('button', { name: 'Nova Ocorrência' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Paralisar obra' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Concluir obra' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancelar obra' })).toBeTruthy();
+  });
+
+  it('novaOcorrenciaAbreFormularioNoPainel', async () => {
+    const recarregar = vi.fn();
+    renderPagina({ hook: { recarregar } });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nova Ocorrência' }));
+    // abriu o formulário ali mesmo: o painel continua na tela, sem ir para o Diário
+    const dialogo = screen.getByRole('dialog', { name: 'Nova ocorrência' });
+    expect(screen.getByRole('heading', { level: 2, name: 'Obra de teste' })).toBeTruthy();
+
+    const clima = dialogo.querySelector('#rapida-clima');
+    if (clima) await userEvent.selectOptions(clima, clima.querySelectorAll('option')[1].value);
+    await userEvent.type(dialogo.querySelector('#rapida-descricao'), 'Chuva parou a concretagem');
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar ocorrência' }));
+
+    expect(criarOcorrenciaRapida).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ categoria: 'OUTRO', descricao: 'Chuva parou a concretagem' }),
+    );
+    expect(recarregar).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Nova ocorrência' })).toBeNull();
   });
 
   it('painelRenderizaNulos', () => {
