@@ -25,6 +25,7 @@ export default function EquipeResumo({ equipe }) {
               <tr>
                 <th className="py-2 font-normal">PROFISSIONAL</th>
                 <th className="font-normal">CARGO</th>
+                <th className="font-normal">SITUAÇÃO</th>
                 <th />
               </tr>
             </thead>
@@ -40,6 +41,7 @@ export default function EquipeResumo({ equipe }) {
                   <td>
                     <Badge tom={p.tom}>{p.cargo}</Badge>
                   </td>
+                  <td className="text-texto">{p.situacao ?? 'Ativa'}</td>
                   <td>
                     <div className="flex justify-end gap-2">
                       <IconButton icon={Phone} label={`Ligar para ${p.nome}`} />

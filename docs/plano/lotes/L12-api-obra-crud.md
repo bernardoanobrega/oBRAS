@@ -1,7 +1,7 @@
 # L12 — API CRUD de Obra
 
 **Fase:** 1 · **Commit:** `feat(obra): expor crud de obra`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L11 · **RF/UC:** RF-14, RF-15; UC04 · **ADR:** ADR-04, ADR-05
 
 ## 1. Objetivo
@@ -28,9 +28,10 @@ Expor os endpoints de criação, listagem, busca e edição de obra com validaç
 
 - `postCriaObraRetorna201`.
 - `postSemNomeRetorna400ComCampo`.
-- `getListaRetorna200`.
+- `getListaFiltradaRetornaSomenteObraDoUsuario`.
 - `getInexistenteRetorna404`.
 - `putAtualizaRetorna200`.
+- `putComStatusRetorna400`.
 - `semTokenRetorna401`.
 - `semPermissaoRetorna403`.
 - `erroSegueFormatoApiError`.
@@ -60,14 +61,14 @@ Sem migration.
 
 ## 9. Critérios de aceite
 
-- [ ] Rotas conforme contrato.
-- [ ] 201/200/400/401/403/404 cobertos.
-- [ ] DTOs validados.
-- [ ] Erros padronizados.
+- [x] Rotas conforme contrato.
+- [x] 201/200/400/401/403/404 cobertos.
+- [x] DTOs validados.
+- [x] Erros padronizados.
 
 ## 10. Verificação e evidência
 
-`mvn test` com MockMvc/Testcontainers. Evidência: testes de controller.
+`mvn test` com MockMvc/Testcontainers. Evidência: `ObraControllerTest` — `postCriaObraRetorna201`, `postSemNomeRetorna400ComCampo`, `getListaFiltradaRetornaSomenteObraDoUsuario`, `getInexistenteRetorna404`, `putAtualizaRetorna200`, `putComStatusRetorna400`, `semTokenRecebe401`, `semPermissaoRetorna403`, `erroSegueFormatoApiError`.
 
 ## 11. Auditoria do código (Cauã, 2026-11-25)
 

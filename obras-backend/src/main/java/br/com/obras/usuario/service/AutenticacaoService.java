@@ -6,6 +6,7 @@ import br.com.obras.usuario.domain.Usuario;
 import br.com.obras.usuario.dto.LoginRequest;
 import br.com.obras.usuario.dto.TokenResponse;
 import br.com.obras.usuario.dto.UsuarioDto;
+import br.com.obras.usuario.mapper.UsuarioMapper;
 import br.com.obras.usuario.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,11 +17,14 @@ public class AutenticacaoService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final UsuarioMapper mapper;
 
-    public AutenticacaoService(UsuarioRepository usuarios, PasswordEncoder encoder, JwtService jwt) {
+    public AutenticacaoService(UsuarioRepository usuarios, PasswordEncoder encoder,
+                               JwtService jwt, UsuarioMapper mapper) {
         this.usuarios = usuarios;
         this.encoder = encoder;
         this.jwt = jwt;
+        this.mapper = mapper;
     }
 
     /** RF-27. Mensagem única para login inexistente, senha errada ou usuário inativo. */
@@ -31,6 +35,6 @@ public class AutenticacaoService {
             throw new CredenciaisInvalidasException();
         }
         String token = jwt.gerar(u.getId(), u.getCredencial().getLogin());
-        return new TokenResponse(token, "Bearer", jwt.getExpiracaoSegundos(), UsuarioDto.de(u));
+        return new TokenResponse(token, "Bearer", jwt.getExpiracaoSegundos(), mapper.paraDto(u));
     }
 }

@@ -12,15 +12,15 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 ## Índice
 | ADR | Título | Status | Data |
 |---|---|---|---|
-| [ADR-12](./ADR-12-rf70-modulo-usuarios.md) | RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03 | Proposto (Cauã), aguarda Thierry | 2026-11-23 |
+| [ADR-12](./ADR-12-rf70-modulo-usuarios.md) | RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03 | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-23 |
 | [ADR-13](./ADR-13-painel-agrega-modulos.md) | Painel da obra (RF-73) agrega dados de outros módulos via ports | Aceito (Thierry e Cauã, 2026-11-27) | 2026-11-23 |
-| [ADR-14](./ADR-14-categoria-padrao-ocorrencia-rapida.md) | Ocorrência rápida: categoria opcional com padrão `OUTRO` | Proposto (Cauã), aguarda Thierry | 2026-11-24 |
-| [ADR-15](./ADR-15-v5-integridade-obra-diario.md) | V5: integridade entre obras no diário e exclusão física em cascata | Proposto (Cauã), aguarda Thierry | 2026-11-24 |
-| [ADR-16](./ADR-16-mapper-entidade-dto.md) | Conversão entidade → DTO em classe mapper | Proposto (Cauã), aguarda Thierry | 2026-11-25 |
-| [ADR-17](./ADR-17-diario-expoe-nomes.md) | DTOs do diário expõem nome da equipe presente e do autor | Proposto (Cauã), aguarda Thierry | 2026-11-25 |
-| [ADR-18](./ADR-18-ocorrencia-mesmo-dia-diario.md) | Ocorrência sempre no mesmo dia do diário | Proposto (Cauã), aguarda Thierry | 2026-11-25 |
-| [ADR-19](./ADR-19-corrida-ocorrencia-rapida.md) | Ocorrência rápida em corrida: vincular ao diário já criado | Proposto (Cauã), aguarda Thierry | 2026-11-26 |
-| [ADR-20](./ADR-20-art-texto-na-obra.md) | ART do responsável técnico como texto na obra, sem vínculo com o usuário | Proposto (Cauã), aguarda Thierry | 2026-11-26 |
+| [ADR-14](./ADR-14-categoria-padrao-ocorrencia-rapida.md) | Ocorrência rápida: categoria opcional com padrão `OUTRO` | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-24 |
+| [ADR-15](./ADR-15-v5-integridade-obra-diario.md) | V5_1: integridade entre obras no diário e exclusão física em cascata | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-24 |
+| [ADR-16](./ADR-16-mapper-entidade-dto.md) | Conversão entidade → DTO em classe mapper | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-25 |
+| [ADR-17](./ADR-17-diario-expoe-nomes.md) | DTOs do diário expõem nome da equipe presente e do autor | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-25 |
+| [ADR-18](./ADR-18-ocorrencia-mesmo-dia-diario.md) | Ocorrência sempre no mesmo dia do diário | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-25 |
+| [ADR-19](./ADR-19-corrida-ocorrencia-rapida.md) | Ocorrência rápida em corrida: vincular ao diário já criado | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-26 |
+| [ADR-20](./ADR-20-art-texto-na-obra.md) | ART do responsável técnico como texto na obra, sem vínculo com o usuário | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-26 |
 
 ## Confirmações (sem ADR novo)
 | Data | Item | Decisão |

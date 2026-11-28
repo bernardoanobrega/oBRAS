@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Serviço público do módulo Orçamento (UC10). Outros módulos, como Compras, lançam custos
@@ -55,6 +56,11 @@ public class OrcamentoService {
     @Transactional(readOnly = true)
     public OrcamentoDto buscarPorObra(Long obraId) {
         return OrcamentoDto.de(obterPorObra(obraId));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<OrcamentoDto> buscarPorObraOpcional(Long obraId) {
+        return orcamentos.findByObraId(obraId).map(OrcamentoDto::de);
     }
 
     /** Orçamentos das obras em que o usuário pode visualizar o módulo Orçamento. */

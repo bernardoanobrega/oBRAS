@@ -1,7 +1,7 @@
 # L35 — Upload e download de fotos
 
 **Fase:** 3 · **Commit:** `feat(diario): implementar upload de fotos`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L34 · **RF/UC:** RF-64 a RF-68; UC21 · **RNF:** RNF-10 · **ADR:** ADR-02
 
 ## 1. Objetivo

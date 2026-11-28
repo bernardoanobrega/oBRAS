@@ -61,6 +61,16 @@ class CargoControllerTest {
     }
 
     @Test
+    void getCargoAceitaPermissaoCriar() throws Exception {
+        when(perm.podeGlobal("DETALHES_OBRA", "CRIAR")).thenReturn(true);
+        when(perm.podeEmAlgumaObra("DETALHES_OBRA", "CRIAR")).thenReturn(true);
+        when(cargos.listar()).thenReturn(List.of());
+
+        mvc.perform(get(BASE).with(usuarioLogado()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void getCargoBloqueiaSemPermissao() throws Exception {
         mvc.perform(get(BASE).with(usuarioLogado()))
                 .andExpect(status().isForbidden());

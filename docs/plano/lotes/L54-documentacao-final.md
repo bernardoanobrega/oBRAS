@@ -1,8 +1,8 @@
 # L54 — Documentação final do módulo
 
-**Fase:** 6 · **Commit:** `docs(obra): atualizar documentacao final`  
-**Status:** Em revisão
-**Depende de:** L53 · **RF/UC:** todos do módulo · **ADR:** ADR-01 a ADR-10
+**Fase:** 6 · **Commit:** `docs(obra): atualizar documentacao final`
+**Status:** Concluído
+**Depende de:** L53 · **RF/UC:** todos do módulo · **ADR:** ADR-01 a ADR-20
 
 ## 1. Objetivo
 
@@ -10,7 +10,7 @@ Fechar a documentação do módulo Detalhe de Obra com estado real, decisões, r
 
 ## 2. Escopo
 
-**Inclui:** README do backend/frontend; matriz de permissões; contratos de API; migrations; ADRs; pendências; instruções de execução e teste.  
+**Inclui:** README do backend/frontend; matriz de permissões; contratos de API; migrations; ADRs; pendências; instruções de execução e teste.
 **Não inclui:** documentação de módulos externos.
 
 ## 3. Contrato do artefato
@@ -60,6 +60,8 @@ Sem migration. Rollback: reverter docs.
 - [x] API/permissões documentadas.
 - [x] Pendências listadas.
 - [x] Links e comandos válidos.
+- [x] ADRs aprovados; matriz/UC/docs alinhados.
+- [x] Aceite de risco do `npm audit` registrado.
 
 ## 10. Verificação e evidência
 
@@ -67,13 +69,13 @@ Revisão final + execução dos comandos documentados. Evidência: links e diff.
 
 ## 11. Estado verificado
 
-- `obras-backend/README.md`: módulos, `V4`/`V4_1`, rotas de diário/foto/painel e links internos atualizados.
+- `obras-backend/README.md`: módulos, `V3`/`V3_1`, `V4` único (diário/ocorrências/paralisiações/fotos), `V5_1` integridade, rotas de diário/foto/painel e links internos atualizados.
 - `obras-frontend/README.md`: rotas e features do painel/diário, modais com `useFocusTrap`, KPI nulo, validação de upload e execução do E2E atualizados.
 - `obras-backend/docs/api/contratos-detalhe-obra.md`: contratos F3/F4 publicados, incluindo `arquivo`/`legenda`, mapeamento de erros e painel nulo.
 - `docs/seguranca/permissoes-detalhe-obra.md`: matriz canônica revisada nas rotas de diário/ocorrência/foto.
-- `docs/plano/lotes/L52-e2e-usabilidade.md`: suíte real com 8 testes verdes, dependências instaladas com aprovação e evidência registrada; status `Em revisão`.
-- `docs/plano/lotes/L53-acessibilidade.md`: testes SSR e DOM de labels/aria/foco/teclado verdes; status `Em revisão`.
-- `PLANO.md` não existe neste repositório; item de atualização fica como pendência registrada.
+- `docs/plano/lotes/L52-e2e-usabilidade.md`: suíte real 10/10, dependências instaladas com aprovação e screenshots registrados; status `Concluído`.
+- `docs/plano/lotes/L53-acessibilidade.md`: testes SSR e DOM de labels/aria/foco/teclado verdes, auditoria do dono Thierry e gate 281; status `Concluído`.
+- `PLANO.md` publicado na raiz a partir da versão canônica em `../PLANO.md`; matriz, UCs e docs do módulo alinhados.
 - Sem credenciais reais documentadas; E2E lê `E2E_LOGIN`/`E2E_SENHA` do ambiente. Sem promessa de Fase 5.
-- Evidência: E2E 8/8 em 23.1s; `mvn -q test` exit 0; `npm test -- --run` 34 arquivos/252 testes verdes; `npm run build` exit 0; `git diff --check` exit 0.
-- Pendências reais: auditoria dos donos, screenshots manuais de responsividade e triagem de `npm audit` (`8 vulnerabilities: 5 moderate, 1 high, 2 critical`). Lote está `Em revisão`.
+- Gate final: backend 509 testes, 0 falhas, 0 errors, 10 skipped (JDK21); frontend 36 arquivos/281 testes, 0 falhas; `npm run build` OK; E2E 10/10. ADR-01 a ADR-20 aprovados.
+- Aceite de risco do `npm audit`: 8 vulnerabilidades (5 moderate, 1 high, 2 critical); sem major upgrade agora; triagem registrada. Lote `Concluído`.

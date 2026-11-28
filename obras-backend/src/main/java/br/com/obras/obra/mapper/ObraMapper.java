@@ -10,11 +10,24 @@ import org.springframework.stereotype.Component;
 public class ObraMapper {
 
     public ObraDto paraDto(Obra obra) {
-        return ObraDto.de(obra);
+        return paraDto(obra, null);
     }
 
     public ObraDto paraDto(Obra obra, String responsavelNome) {
-        return ObraDto.de(obra, responsavelNome);
+        return new ObraDto(
+            obra.getId(),
+            obra.getNome(),
+            obra.getDescricao(),
+            obra.getTipologia().name(),
+            obra.getEndereco(),
+            obra.getInicioPrevisto(),
+            obra.getFimPrevisto(),
+            obra.getStatus().name(),
+            obra.getArt(),
+            obra.getResponsavelId(),
+            responsavelNome,
+            obra.getAuditavelId()
+        );
     }
 
     public Obra paraEntidade(NovaObraDto dto, Auditavel auditavel) {

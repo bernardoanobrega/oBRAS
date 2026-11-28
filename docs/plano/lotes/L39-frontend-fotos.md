@@ -1,7 +1,7 @@
 # L39 — Frontend: ocorrência rápida, upload e mural
 
-**Fase:** 3 · **Commit:** `feat(diario): integrar fotos e mural`  
-**Status:** Pendente  
+**Fase:** 3 · **Commit:** `feat(diario): integrar fotos e mural`
+**Status:** Concluído
 **Depende de:** L38 · **RF/UC:** RF-64 a RF-68; UC21 · **RNF:** RNF-10 · **ADR:** ADR-02
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Implementar o botão de anexar registro fotográfico, upload e mural somente com
 
 ## 2. Escopo
 
-**Inclui:** modal de ocorrência rápida, campo de clima quando não houver diário, upload JPG/PNG, legenda, mural de fotos, estados de UI.  
+**Inclui:** modal de ocorrência rápida, campo de clima quando não houver diário, upload JPG/PNG, legenda, mural de fotos, estados de UI.
 **Não inclui:** foto avulsa; PDF; exportação de relatório.
 
 ## 3. Contrato UI
@@ -60,11 +60,11 @@ Sem migration. Rollback: remover botão/mural.
 
 ## 9. Critérios de aceite
 
-- [ ] Ocorrência rápida funcional.
-- [ ] Upload validado.
-- [ ] Mural correto.
-- [ ] Clima condicional.
-- [ ] `npm test`/`npm run build` verdes.
+- [x] Ocorrência rápida funcional.
+- [x] Upload validado.
+- [x] Mural correto.
+- [x] Clima condicional.
+- [x] `npm test`/`npm run build` verdes.
 
 ## 10. Verificação e evidência
 

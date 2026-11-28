@@ -41,15 +41,22 @@ export default function DiarioDetalhe({
     );
   }
 
+  const nomesEquipe = dados.equipePresente
+    .map((membro) => membro.nome)
+    .filter((nome) => nome && nome !== '—');
+
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
           <h2 className="text-sm font-semibold text-texto">Registro de {dados.data}</h2>
           <p className="mt-1 text-xs text-texto-fraco">{dados.descricao}</p>
+          {nomesEquipe.length > 0 && (
+            <p className="mt-1 text-xs text-texto-fraco">Presentes: {nomesEquipe.join(', ')}</p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tom="neutral">{dados.equipePresenteIds.length} na equipe</Badge>
+          <Badge tom="neutral">{dados.equipePresente.length} na equipe</Badge>
           <Can modulo="DETALHES_OBRA" acao="EDITAR" obraId={obraId}>
             <Button type="button" variante="secundario" onClick={() => onEditar?.(diario)}>Editar diário</Button>
           </Can>

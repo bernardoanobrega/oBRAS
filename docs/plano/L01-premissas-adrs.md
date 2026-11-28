@@ -1,9 +1,9 @@
 # L01 — Premissas e ADRs fechados
 
 **Fase:** 0 · **Commit:** `docs(plano): fechar premissas e adrs`
-**Depende de:** nada · **RF/UC:** todos · **ADR:** ADR-01 a ADR-11
+**Depende de:** nada · **RF/UC:** todos · **ADR:** ADR-01 a ADR-20
 **Dono:** Thierry · **Revisor:** Cauã · **Data de revisão:** 2026-11-18
-**Fonte canônica:** [`PLANO.md`](../../../PLANO.md), seções 3, 10 e 11
+**Fonte canônica:** [`PLANO.md`](../../PLANO.md), seções 3, 10 e 11
 
 ## 1. Objetivo
 
@@ -24,21 +24,30 @@ Transformar a seção 11 do `PLANO.md` em decisões explícitas, com dono, impac
 
 ## 4. Status dos ADRs
 
-O texto completo de cada ADR fica no `PLANO.md` §3. Esta tabela é o índice de status; não duplica decisão.
+O texto de ADR-01 a ADR-11 fica no `PLANO.md` §3; de ADR-12 em diante, em `docs/adr/`. Esta tabela é o índice de status.
 
 | ADR | Status | Motivo |
 |---|---|---|
 | ADR-01 — Clima único por dia | Aceito | Critério de reabertura para RF-67 na seção 7. |
 | ADR-02 — Foto sempre vinculada a ocorrência | Aceito | — |
-| ADR-03 — Documento de Requisitos é fonte canônica de UCs | Aceito com pendência | Apêndice A ainda tem “nomes propostos”; reescrita/matriz é L02 (Cauã). |
-| ADR-04 — `Obra` auditável | Aceito com pendência | Composição via `auditavel_id` decidida. Falta decidir se `AlocacaoObra` é auditável antes da F2. |
+| ADR-03 — Documento de Requisitos é fonte canônica de UCs | Aceito | Documento de UCs do módulo publicado no L05; matriz em `docs/requisitos/matriz-detalhe-obra.md`. |
+| ADR-04 — `Obra` auditável | Aceito | Composição via `auditavel_id`; `AlocacaoObra` não auditável (decisão 2026-11-28). |
 | ADR-05 — Responsável técnico opcional em `PLANEJADA` | Aceito | Dívida de código registrada na seção 8. |
-| ADR-06 — RN-07 garantida no banco | Aceito com pendência | Texto admite trigger **ou** serviço; escolher o mecanismo ao desenhar a V4 (F3). |
+| ADR-06 — RN-07 garantida no banco | Aceito | Mecanismo fechado na V4: constraint no banco (`uk_registro_diario_obra_data_ativo`). |
 | ADR-07 — Mão de obra sem controle de ponto | Aceito | — |
 | ADR-08 — Paralisação não altera status automaticamente | Aceito | Atualização dos diagramas é L03/L04. |
 | ADR-09 — Permissões e mobile desde as primeiras fases | Aceito | ADR-11 registra a exceção explícita para criação sem `obraId`. |
 | ADR-10 — Cortes de escopo do mockup | Aceito | Sem contradição com a seção 10. |
-| [ADR-11 — Criação de obra exige permissão global](../../../PLANO.md#adr-11--criação-de-obra-exige-permissão-global) | Aceito | Exceção ao ADR-09; criador não recebe acesso automático. Pendência residual de permissão global por cargo vai para F6/L51. |
+| [ADR-11 — Criação de obra exige permissão global](../../PLANO.md#adr-11--criação-de-obra-exige-permissão-global) | Aceito | Exceção ao ADR-09; criador não recebe acesso automático. Pendência residual de permissão global por cargo vai para F6/L51. |
+| [ADR-12 — RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03](../adr/ADR-12-rf70-modulo-usuarios.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-13 — Painel da obra agrega dados de outros módulos via ports](../adr/ADR-13-painel-agrega-modulos.md) | Aceito | Aprovado em 2026-11-27; inalterado. |
+| [ADR-14 — Ocorrência rápida: categoria opcional com padrão `OUTRO`](../adr/ADR-14-categoria-padrao-ocorrencia-rapida.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-15 — V5_1: integridade entre obras no diário e exclusão física em cascata](../adr/ADR-15-v5-integridade-obra-diario.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-16 — Conversão entidade → DTO em classe mapper](../adr/ADR-16-mapper-entidade-dto.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-17 — DTOs do diário expõem nome da equipe presente e do autor](../adr/ADR-17-diario-expoe-nomes.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-18 — Ocorrência sempre no mesmo dia do diário](../adr/ADR-18-ocorrencia-mesmo-dia-diario.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-19 — Ocorrência rápida em corrida: vincular ao diário já criado](../adr/ADR-19-corrida-ocorrencia-rapida.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-20 — ART do responsável técnico como texto na obra](../adr/ADR-20-art-texto-na-obra.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
 
 ## 5. Premissas
 
@@ -60,9 +69,9 @@ A definição de quem pode criar obra e como o criador ganha acesso foi fechada 
 | Pendência | Bloqueia F1–F4? | Fechamento |
 |---|---|---|
 | Limite de alerta de cronograma/SPI | Não | F4, quando o KPI simulado virar real, ou F5. |
-| Modelo final de medição e vínculo com orçamento | Não | F5. A V5 inicial da Fase 0 fica fora da L01. |
+| Modelo final de medição e vínculo com orçamento | Não | F5. `V5__orcamento.sql` já existe; pendência de modelagem fica fora das migrations do módulo Detalhe de Obra. |
 | Evolução de estoque por canteiro (RF-48) | Não | F5+. |
-| Necessidade de auditoria de `AlocacaoObra` | Não, mas decidir **antes de começar a F2** | Início da F2; padrão provisório: não auditável. |
+| Necessidade de auditoria de `AlocacaoObra` | Não — fechada em 2026-11-28 | Decisão: não auditável. |
 | Clima por ocorrência (exigência do stakeholder) | Não | Gatilho formal da seção 7. |
 | Permissão global por cargo para criação de obra | Não | F6/L51. Hoje a concessão de `DETALHES_OBRA:CRIAR` é individual/global por usuário. |
 
@@ -71,7 +80,7 @@ A definição de quem pode criar obra e como o criador ganha acesso foi fechada 
 ### RF-67 / clima por ocorrência
 
 - **Gatilho:** exigência escrita do stakeholder ou alteração do texto do RF-67 no Documento de Requisitos.
-- **Resultado:** ADR novo que substitui o ADR-01 (próximo número livre; ADR-12 no estado atual).
+- **Resultado:** ADR novo que substitui o ADR-01 (próximo número livre, acima de ADR-20).
 - **Impacto pré-mapeado:** V4 (`clima` sai de `registro_diario`), ADR-02 (ocorrência rápida), painel, enum de clima e diagramas.
 
 ### Permissão global por cargo
@@ -108,14 +117,14 @@ Vale o critério da seção 3: ADR novo, com motivo, impacto e referência ao AD
 - [x] Premissas com risco e validação.
 - [x] Pendências classificadas.
 - [x] `PLANO.md` e documentos alinhados.
-- [ ] Revisão cruzada com Cauã.
-- [ ] Commit único e status `Concluído`.
+- [x] Revisão cruzada com Cauã.
+- [x] Commit único e status `Concluído`.
 
 ## 11. Evidência
 
 - Este documento: `docs/plano/L01-premissas-adrs.md`.
 - `PLANO.md`: ADR-11 na §3, autorização de criação na §4.5, contrato na §6.1, §2 corrigida, §11 atualizada e cabeçalho na versão 3.
-- Lote: `/home/costa/Estudos/ENG-SOFT/lotes/L01-premissas-adrs.md` aponta para este documento.
+- Lote: `docs/plano/lotes/L01-premissas-adrs.md` aponta para este documento.
 - Lote documental: sem `mvn test` ou `npm test`; a verificação é revisão cruzada contra `PLANO.md` §3, §10 e §11.
 
 ## 12. Fora da L01

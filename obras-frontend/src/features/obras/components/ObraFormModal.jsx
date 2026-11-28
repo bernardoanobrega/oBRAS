@@ -14,7 +14,7 @@ export const TIPOLOGIAS = [
 ];
 
 // Mesmos limites das colunas da tabela obra (V2).
-const LIMITES = { nome: 200, endereco: 300, descricao: 1000 };
+const LIMITES = { nome: 200, endereco: 300, descricao: 1000, art: 50 };
 
 const CLASSE_CAMPO = `w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none ${FOCO}`;
 
@@ -25,6 +25,7 @@ export function formularioInicial(obra) {
     tipologia: obra?.tipologia ?? '',
     endereco: obra?.endereco ?? '',
     descricao: obra?.descricao ?? '',
+    art: obra?.art ?? '',
     inicioPrevisto: obra?.inicioPrevisto ?? '',
     fimPrevisto: obra?.fimPrevisto ?? '',
   };
@@ -51,6 +52,10 @@ export function validarObra(form) {
     erros.descricao = `Máximo de ${LIMITES.descricao} caracteres.`;
   }
 
+  if ((form.art ?? '').trim().length > LIMITES.art) {
+    erros.art = `Máximo de ${LIMITES.art} caracteres.`;
+  }
+
   if (!preenchido(form.inicioPrevisto)) erros.inicioPrevisto = 'Informe o início previsto.';
   if (!preenchido(form.fimPrevisto)) erros.fimPrevisto = 'Informe o fim previsto.';
 
@@ -70,6 +75,7 @@ export function paraCorpoObra(form) {
     tipologia: form.tipologia,
     endereco: form.endereco.trim(),
     descricao: descricao === '' ? null : descricao,
+    art: (form.art ?? '').trim() || null,
     inicioPrevisto: form.inicioPrevisto,
     fimPrevisto: form.fimPrevisto,
   };
@@ -122,6 +128,10 @@ export function ObraFormulario({ form, erros = {}, erroGeral = null, enviando = 
           <input type="date" {...props('fimPrevisto')} className={`${classeCampo(erros.fimPrevisto)} [color-scheme:dark]`} />
         </Campo>
       </div>
+
+      <Campo rotulo="ART" nome="art" erro={erros.art}>
+        <input {...props('art')} maxLength={LIMITES.art} className={classeCampo(erros.art)} />
+      </Campo>
 
       <Campo rotulo="Descrição" nome="descricao" erro={erros.descricao}>
         <textarea {...props('descricao')} rows={3} maxLength={LIMITES.descricao}
