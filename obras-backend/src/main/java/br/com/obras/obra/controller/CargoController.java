@@ -24,7 +24,9 @@ public class CargoController {
 
     @GetMapping
     @PreAuthorize("@perm.podeGlobal('DETALHES_OBRA', 'EDITAR') or " +
-                  "@perm.podeEmAlgumaObra('DETALHES_OBRA', 'EDITAR')")
+                  "@perm.podeEmAlgumaObra('DETALHES_OBRA', 'EDITAR') or " +
+                  "@perm.podeGlobal('DETALHES_OBRA', 'CRIAR') or " +
+                  "@perm.podeEmAlgumaObra('DETALHES_OBRA', 'CRIAR')")
     public List<CargoDto> listar() {
         return cargos.listar().stream().map(CargoDto::de).toList();
     }

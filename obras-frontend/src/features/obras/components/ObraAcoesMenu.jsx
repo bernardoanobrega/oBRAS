@@ -36,9 +36,18 @@ export function mensagemErroAcao(acao, erro) {
   return `${ROTULOS_ACAO[acao] ?? 'Ação'} não pôde ser concluída. ${detalhe}`;
 }
 
-export function acoesDisponiveis(status) {
+function temResponsavel(responsavelId, responsavel) {
+  if (responsavel && typeof responsavel === 'object') {
+    if ('definido' in responsavel) return Boolean(responsavel.definido);
+    return Boolean(responsavel.id ?? responsavel.usuarioId ?? responsavel.nome);
+  }
+  return Boolean(responsavel ?? (responsavelId != null && responsavelId !== ''));
+}
+
+export function acoesDisponiveis(status, { responsavelId, responsavel } = {}) {
   const atual = String(status ?? '').toUpperCase();
-  if (atual === 'PLANEJADA') return ['iniciar', 'cancelar'];
+  const comResponsavel = temResponsavel(responsavelId, responsavel);
+  if (atual === 'PLANEJADA') return comResponsavel ? ['iniciar', 'cancelar'] : ['cancelar'];
   if (atual === 'EM_ANDAMENTO') return ['paralisar', 'concluir', 'cancelar'];
   if (atual === 'PARALISADA') return ['retomar', 'cancelar'];
   return [];
@@ -47,7 +56,11 @@ export function acoesDisponiveis(status) {
 export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, onAcao, onEditar }) {
   const [erro, setErro] = useState(null);
   const id = obra?.id ?? obraId;
-  const acoes = acoesDisponiveis(obra?.status);
+  const acoes = acoesDisponiveis(obra?.status, {
+    responsavelId: obra?.responsavelId,
+    responsavel: obra?.responsavel,
+  });
+  const inicioBloqueado = String(obra?.status ?? '').toUpperCase() === 'PLANEJADA' && !acoes.includes('iniciar');
 
   async function agir(acao) {
     if (!confirmarAcao(acao, confirmar)) return;
@@ -76,6 +89,15 @@ export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, o
             {ROTULOS_ACAO[acao]}
           </Button>
         ))}
+        {inicioBloqueado && (
+          <Button
+            variante="secundario"
+            disabled
+            title="Defina o responsável técnico antes de iniciar a obra."
+          >
+            Iniciar obra (responsável técnico obrigatório)
+          </Button>
+        )}
       </Can>
       <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={id}>
         <Link to={`/obras/${id}/diario`} className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}>

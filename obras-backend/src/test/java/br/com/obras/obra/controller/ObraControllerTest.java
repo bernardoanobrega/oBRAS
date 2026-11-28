@@ -6,6 +6,7 @@ import br.com.obras.obra.dto.ObraDto;
 import br.com.obras.obra.service.ObraService;
 import br.com.obras.shared.exception.GlobalExceptionHandler;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
+import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.security.JwtService;
 import br.com.obras.shared.security.PermissaoEvaluator;
 import br.com.obras.shared.security.SecurityConfig;
@@ -31,6 +32,8 @@ import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -94,11 +97,18 @@ class ObraControllerTest {
     }
 
     @Test
-    void getListaRetorna200() throws Exception {
+    void getListaFiltradaRetornaSomenteObraDoUsuario() throws Exception {
         when(service.listar()).thenReturn(List.of(dto()));
-        mvc.perform(get(BASE).with(usuarioLogado()))
+        when(perm.pode(8L, "DETALHES_OBRA", "VISUALIZAR")).thenReturn(false);
+
+        mvc.perform(get(BASE).with(usuarioLogado(10L, "ana")))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].id").value(OBRA_ID));
+            .andExpect(jsonPath("$[0].id").value(OBRA_ID))
+            .andExpect(jsonPath("$[1]").doesNotExist());
+
+        mvc.perform(get(BASE + "/8").with(usuarioLogado(20L, "joao")))
+            .andExpect(status().isForbidden());
+        verify(service, never()).buscar(8L);
     }
 
     @Test
@@ -124,6 +134,19 @@ class ObraControllerTest {
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.nome").value("Residencial Aurora"));
+    }
+
+    @Test
+    void putComStatusRetorna400() throws Exception {
+        when(perm.pode(OBRA_ID, "DETALHES_OBRA", "EDITAR")).thenReturn(true);
+
+        mvc.perform(put(BASE + "/" + OBRA_ID).with(usuarioLogado())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ATUALIZAR.replace("\"status\":null", "\"status\":\"EM_ANDAMENTO\"")))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.campos[0].campo").value("status"));
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -174,6 +197,92 @@ class ObraControllerTest {
         verifyNoInteractions(service);
     }
 
+    @Test
+    void definirResponsavelRetorna200() throws Exception {
+        permitirEdicao();
+        when(service.definirResponsavel(OBRA_ID, 10L)).thenReturn(dto());
+
+        mvc.perform(put(BASE + "/" + OBRA_ID + "/responsavel").with(usuarioLogado())
+                .contentType(MediaType.APPLICATION_JSON).content(RESPONSAVEL))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(OBRA_ID));
+    }
+
+    @Test
+    void definirResponsavelInativoRetorna422() throws Exception {
+        permitirEdicao();
+        when(service.definirResponsavel(OBRA_ID, 10L))
+            .thenThrow(new RegraNegocioException("Responsável deve ser um usuário ativo"));
+
+        mvc.perform(put(BASE + "/" + OBRA_ID + "/responsavel").with(usuarioLogado())
+                .contentType(MediaType.APPLICATION_JSON).content(RESPONSAVEL))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.status").value(422));
+    }
+
+    @Test
+    void iniciarRetorna200() throws Exception {
+        permitirEdicao();
+        when(service.iniciar(OBRA_ID)).thenReturn(dto());
+
+        mvc.perform(post(BASE + "/" + OBRA_ID + "/iniciar").with(usuarioLogado()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(OBRA_ID));
+    }
+
+    @Test
+    void iniciarSemResponsavelRetorna422() throws Exception {
+        permitirEdicao();
+        when(service.iniciar(OBRA_ID))
+            .thenThrow(new RegraNegocioException("A obra exige um responsável para ser iniciada"));
+
+        mvc.perform(post(BASE + "/" + OBRA_ID + "/iniciar").with(usuarioLogado()))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.status").value(422));
+    }
+
+    @Test
+    void concluirRetorna200() throws Exception {
+        permitirEdicao();
+        when(service.concluir(OBRA_ID)).thenReturn(dto());
+
+        mvc.perform(post(BASE + "/" + OBRA_ID + "/concluir").with(usuarioLogado()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(OBRA_ID));
+    }
+
+    @Test
+    void concluirDePlanejadaRetorna422() throws Exception {
+        permitirEdicao();
+        when(service.concluir(OBRA_ID))
+            .thenThrow(new RegraNegocioException("Transição de status inválida"));
+
+        mvc.perform(post(BASE + "/" + OBRA_ID + "/concluir").with(usuarioLogado()))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.status").value(422));
+    }
+
+    @Test
+    void cancelarRetorna200() throws Exception {
+        permitirEdicao();
+        when(service.cancelar(OBRA_ID)).thenReturn(dto());
+
+        mvc.perform(post(BASE + "/" + OBRA_ID + "/cancelar").with(usuarioLogado()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(OBRA_ID));
+    }
+
+    @Test
+    void cancelarDeConcluidaRetorna422() throws Exception {
+        permitirEdicao();
+        when(service.cancelar(OBRA_ID))
+            .thenThrow(new RegraNegocioException("Obra concluída ou cancelada não pode ser alterada"));
+
+        mvc.perform(post(BASE + "/" + OBRA_ID + "/cancelar").with(usuarioLogado()))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.status").value(422));
+    }
+
     @ParameterizedTest(name = "{0} sem EDITAR → 403")
     @MethodSource("rotasDeEdicao")
     void edicaoSemPermissaoRetorna403(String nome, MockHttpServletRequestBuilder requisicao) throws Exception {
@@ -218,6 +327,10 @@ class ObraControllerTest {
             .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
+    private void permitirEdicao() {
+        when(perm.pode(OBRA_ID, "DETALHES_OBRA", "EDITAR")).thenReturn(true);
+    }
+
     private static ObraDto dto() {
         return new ObraDto(OBRA_ID, "Residencial Aurora", "Bloco A", "RESIDENCIAL",
             "Rua Central, 10", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31),
@@ -225,7 +338,11 @@ class ObraControllerTest {
     }
 
     private static RequestPostProcessor usuarioLogado() {
+        return usuarioLogado(10L, "ana");
+    }
+
+    private static RequestPostProcessor usuarioLogado(Long id, String nome) {
         return authentication(new UsernamePasswordAuthenticationToken(
-            new UsuarioAutenticado(10L, "ana"), null, List.of()));
+            new UsuarioAutenticado(id, nome), null, List.of()));
     }
 }

@@ -137,12 +137,12 @@ Fixtures via SQL: `usuario`, `auditavel`, `obra`, `alocacao_obra`, `registro_dia
 - Saída do `mvn test` completo sem falhas.
 - `grep -rn "Repository" obras-backend/src/main/java/br/com/obras/obra/dto/PainelObraDto.java obras-backend/src/main/java/br/com/obras/obra/service/PainelObraService.java` vazio.
 - Exemplo de JSON do DTO, incluindo `clima{data:null, condicao:null}` sem diário e `fonte` nunca `null`.
-- APIs consumidas de L31–L36 listadas; ressalva de L33–L36 em revisão registrada.
+- APIs consumidas de L31–L36 listadas; L33–L36 concluídos na tabela mestra.
 - ADR-13 marcado `Aceito` no índice e no arquivo.
 
 ## 10. Riscos e ressalvas
 
-- L33–L36 seguem `Em revisão` na divisão de tarefas; aceitos com ressalva mediante pré-gate dos testes de diário.
+- L33–L36 concluídos na divisão de tarefas; pré-gate dos testes de diário verde.
 - Bean `Clock` entra no contexto de todos os testes; suíte completa é obrigatória.
 - `ADR-18`, `ADR-19` e `ADR-20` são novos no pull; não alteram o contrato do painel.
 - `OrcamentoPort` e `MaterialPort` novos não entram no L41; KPI permanece `SIMULADO`.

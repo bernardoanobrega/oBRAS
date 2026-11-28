@@ -1,7 +1,7 @@
 # L43 — Frontend: mover DetalheObra para a feature
 
 **Fase:** 4 · **Commit:** `refactor(painel): mover detalhe de obra`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L42 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-10  
 **Contexto completo da próxima sessão:** [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md)
 

@@ -37,6 +37,7 @@ export function adaptarEquipePainel(equipe = []) {
       cargos,
       cargo: cargos.length ? cargos.join(' / ') : '—',
       dataInicio: membro.dataInicio ?? null,
+      situacao: membro.situacao ?? 'Ativa',
       tom: membro.tom ?? tomEquipe(membro.usuarioId),
     };
   });

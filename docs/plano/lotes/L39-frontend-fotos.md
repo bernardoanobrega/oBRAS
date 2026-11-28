@@ -1,7 +1,7 @@
 # L39 — Frontend: ocorrência rápida, upload e mural
 
 **Fase:** 3 · **Commit:** `feat(diario): integrar fotos e mural`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L38 · **RF/UC:** RF-64 a RF-68; UC21 · **RNF:** RNF-10 · **ADR:** ADR-02
 
 ## 1. Objetivo

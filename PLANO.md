@@ -3,7 +3,7 @@
 **Versão:** 3  
 **Status:** plano executável; premissas e pendências formalizadas na L01 (`docs/plano/L01-premissas-adrs.md`); ADR-11 na seção 3  
 **Fonte canônica de requisitos:** `oBRAS - Documento de Requisitos.docx` (mais atualizado)  
-**Documento de casos de uso:** desatualizado; será remapeado para 21 UCs  
+**Documento de casos de uso:** remapeado em `docs/requisitos/casos-uso-detalhe-obra.md`; 22 UCs canônicas, 4 UCs do módulo detalhadas  
 **Base de código:** `/home/costa/Estudos/ENG-SOFT/oBRAS`
 
 ---
@@ -84,10 +84,10 @@ Medições, revisões de projeto e avanço físico dependem de outros módulos e
 
 ### ADR-03 — Documento de Requisitos é a fonte canônica de UCs
 
-- O documento de requisitos usa 21 UCs; o documento de casos de uso usa 13.
+- O documento de requisitos usa 22 UCs; o documento de casos de uso detalha 4 UCs do módulo.
 - Não é offset uniforme: são listas com granularidade diferente.
 - A lista canônica será a do documento de requisitos.
-- O documento de casos de uso será reescrito/remapeado para 21 UCs.
+- O documento de casos de uso foi remapeado para as 22 UCs canônicas.
 - Toda implementação deve citar RF e UC canônicos.
 - Mapa RF→UC proposto no Apêndice A.
 
@@ -398,7 +398,7 @@ KPIs de orçamento usam `percentual_limite_alerta` quando o módulo existir. Lim
 ### Fase 0 — Decisões e modelagem
 
 - Fechar premissas da seção 11.
-- Escolher e documentar a lista canônica de 21 UCs.
+- Escolher e documentar a lista canônica de 22 UCs.
 - Modelar medições.
 - Atualizar diagramas:
   - `Obra` auditável;
@@ -572,9 +572,9 @@ A definição de quem pode criar obra e como o criador ganha acesso foi fechada 
 
 ## Apêndice A — Mapa RF → UC canônico
 
-Lista canônica: documento de requisitos (21 UCs). Nomes propostos; o documento de casos de uso deve ser reescrito para refletir esta lista.
+Lista canônica: documento de requisitos (22 UCs). Nomes canônicos; casos de uso do módulo em [`docs/requisitos/casos-uso-detalhe-obra.md`](docs/requisitos/casos-uso-detalhe-obra.md).
 
-| UC | Nome proposto | RFs |
+| UC | Nome canônico | RFs |
 |---|---|---|
 | UC01 | Gerenciar usuários | RF-00 a RF-03, RF-69, RF-70 |
 | UC02 | Gerenciar perfis e permissões | RF-04, RF-05, RF-69 |
@@ -596,7 +596,8 @@ Lista canônica: documento de requisitos (21 UCs). Nomes propostos; o documento 
 | UC18 | Vincular documentos à obra | RF-59 |
 | UC19 | Consultar documentos e projetos | RF-62, RF-63, RF-71 |
 | UC20 | Gerenciar revisões de documentos | RF-60 a RF-62 |
-| UC21 | Registrar diário e ocorrências | RF-64 a RF-68, RF-73 |
+| UC21 | Registrar diário e ocorrências | RF-64 a RF-68 |
+| UC22 | Visualizar painel da obra | RF-73 |
 
 Observação: RFs podem aparecer em mais de um UC quando o requisito é transversal. A matriz final deve ser mantida junto ao documento de requisitos.
 
@@ -613,4 +614,4 @@ Observação: RFs podem aparecer em mais de um UC quando o requisito é transver
 - `RegistroDiario`: clima único/dia; sem turno, temperatura ou sync.
 - Diagrama de atividades: pedir categoria no ramo de paralisação; criar diário com clima no fluxo de ocorrência rápida.
 - Diagrama de estados: responsável opcional em `PLANEJADA`; manter `paralisar()` manual.
-- Documento de casos de uso: expandir para 21 UCs ou substituir por matriz RF→UC.
+- Documento de casos de uso: remapeado para 22 UCs e matriz RF→UC canônica.

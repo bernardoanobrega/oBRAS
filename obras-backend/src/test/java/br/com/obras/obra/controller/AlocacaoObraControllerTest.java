@@ -33,6 +33,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -151,6 +152,22 @@ class AlocacaoObraControllerTest {
     }
 
     @Test
+    void deleteEncerrarRetorna204() throws Exception {
+        when(perm.pode(OBRA_ID, "DETALHES_OBRA", "EDITAR")).thenReturn(true);
+
+        mvc.perform(delete(BASE + "/" + ALOCACAO_ID).with(usuarioLogado()))
+                .andExpect(status().isNoContent());
+        verify(service).encerrar(OBRA_ID, ALOCACAO_ID);
+    }
+
+    @Test
+    void deleteEncerrarBloqueiaSemPermissao() throws Exception {
+        mvc.perform(delete(BASE + "/" + ALOCACAO_ID).with(usuarioLogado()))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void putCargosAtualiza() throws Exception {
         when(perm.pode(OBRA_ID, "DETALHES_OBRA", "EDITAR")).thenReturn(true);
         when(service.atualizarCargos(eq(OBRA_ID), eq(ALOCACAO_ID), any())).thenReturn(dto());
@@ -203,6 +220,7 @@ class AlocacaoObraControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"usuarioId\":10,\"cargoIds\":[20]}")),
             Arguments.of("PATCH /encerrar", patch(BASE + "/" + ALOCACAO_ID + "/encerrar")),
+            Arguments.of("DELETE /{alocacaoId}", delete(BASE + "/" + ALOCACAO_ID)),
             Arguments.of("PUT /cargos", put(BASE + "/" + ALOCACAO_ID + "/cargos")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"cargoIds\":[20]}"))

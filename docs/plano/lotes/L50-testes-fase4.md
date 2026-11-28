@@ -1,7 +1,7 @@
 # L50 — Testes de contrato e responsividade da Fase 4
 
 **Fase:** 4 · **Commit:** `test(painel): cobrir contrato e responsividade`
-**Status:** Em revisão<br>
+**Status:** Concluído
 **Depende de:** L41–L49 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-09, ADR-10
 
 ## 1. Objetivo
@@ -58,10 +58,10 @@ Sem migration.
 ## 9. Critérios de aceite
 
 - [x] Contrato coberto.
-- [ ] Responsividade coberta — `obras-frontend/e2e/l50-responsividade.spec.js` existe (2 testes); pendente execução real com `E2E_LOGIN`/`E2E_SENHA` e screenshots em `docs/evidencias/l50/`.
+- [x] Responsividade coberta — `obras-frontend/e2e/l50-responsividade.spec.js` (2 testes); E2E real 10/10 com `E2E_LOGIN`/`E2E_SENHA`.
 - [x] Permissões cobertas.
-- [x] `mvn test`, `npm test`, `npm run build` verdes.
+- [x] Gates finais verdes: backend 508 testes/0 falhas/0 errors/10 skipped (JDK21), frontend 36 arquivos/281 testes/0 falhas, `npm run build` OK.
 
 ## 10. Verificação e evidência
 
-Comandos dos três gates: `mvn test`, `npm test -- --run`, `npm run build`. Contagens antigas: backend 477 testes, frontend 271 testes, build OK — não reconferidas nesta varredura. Contagem estática recontada: backend 436 anotações JUnit em 57 arquivos; frontend 271 testes expandidos em 36 arquivos; E2E 10 em 2 specs. Reexecutar gates antes de fechar o lote. Espec responsiva: `obras-frontend/e2e/l50-responsividade.spec.js`. Evidência responsiva pendente: screenshots em `docs/evidencias/l50/` após execução real com `E2E_LOGIN`/`E2E_SENHA`.
+Comandos dos três gates: `mvn test`, `npm test -- --run`, `npm run build`. Gates finais: backend 508 testes, 0 falhas, 0 errors, 10 skipped (JDK21); frontend 36 arquivos/281 testes, 0 falhas; `npm run build` OK. E2E real: 10/10 com `E2E_LOGIN`/`E2E_SENHA`. Espec responsiva: `obras-frontend/e2e/l50-responsividade.spec.js`. Evidência responsiva: `docs/evidencias/l50/mobile-resumo.png` e `docs/evidencias/l50/tablet-resumo.png`.

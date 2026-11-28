@@ -1,7 +1,7 @@
 # L48 — Frontend: equipe, ocorrências e mural no painel
 
 **Fase:** 4 · **Commit:** `feat(painel): integrar equipe e ocorrencias`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L47 · **RF/UC:** RF-16 a RF-19, RF-64 a RF-68; UC05, UC21 · **ADR:** ADR-02, ADR-07
 
 ## 1. Objetivo
@@ -65,4 +65,4 @@ Sem migration. Rollback: remover seções.
 
 ## 10. Verificação e evidência
 
-`npm test` e `npm run build`. Evidência: testes e smoke.
+`npm test` e `npm run build`. Evidência (Lane F): `equipeResumo.test.jsx` e `detalheObra.test.jsx` cobrem coluna `SITUAÇÃO`, valor da API e fallback `p.situacao ?? 'Ativa'`.

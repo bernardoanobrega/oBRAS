@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -53,6 +54,12 @@ public class AlocacaoObraController {
     public ResponseEntity<Void> encerrar(@PathVariable Long obraId, @PathVariable Long alocacaoId) {
         service.encerrar(obraId, alocacaoId);
         return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{alocacaoId}")
+    @PreAuthorize("@perm.pode(#obraId, 'DETALHES_OBRA', 'EDITAR')")
+    public ResponseEntity<Void> encerrarViaDelete(@PathVariable Long obraId, @PathVariable Long alocacaoId) {
+        return encerrar(obraId, alocacaoId);
     }
 
     @PutMapping("/{alocacaoId}/cargos")

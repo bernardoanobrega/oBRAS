@@ -1,7 +1,7 @@
 # L53 — Acessibilidade e responsividade
 
 **Fase:** 6 · **Commit:** `feat(ui): revisar acessibilidade e responsividade`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L52 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-09, ADR-10
 
 ## 1. Objetivo
@@ -63,10 +63,11 @@ Sem migration. Rollback: reverter CSS/componentes.
 - [x] Responsividade.
 - [x] Sem overflow.
 - [x] Testes/build verdes.
+- [x] Auditoria do dono Thierry com gate 281.
 
 ## 10. Verificação e evidência
 
-`npm test -- --run`, `npm run build` e suíte E2E + inspeção manual. Evidência: testes DOM/SSR, checklist e relatório E2E; screenshots manuais ainda não registrados.
+`npm test -- --run`, `npm run build` e suíte E2E + inspeção manual. Evidência: testes DOM/SSR, checklist, gate 36/281 e screenshots em `docs/evidencias/l50/`.
 
 ## 11. Estado verificado
 
@@ -77,5 +78,5 @@ Sem migration. Rollback: reverter CSS/componentes.
 - Testes SSR verdes: `camposTemLabelAssociado` e `botoesDeIconeTemAriaLabel` em `src/test/l53Acessibilidade.test.jsx`.
 - Dependências `jsdom`, `@testing-library/react` e `@testing-library/user-event` instaladas após aprovação; `vite.config.js` usa `environmentMatchGlobs` para executar somente o teste DOM em `jsdom`, preservando `environment: 'node'` no restante.
 - Testes DOM verdes em `src/test/l53AcessibilidadeDom.test.jsx`: `modalFechaComEsc`, `focoVoltaAoBotaoAposFechar` e `navegacaoPorTabFunciona`.
-- `npm test -- --run`: registro anterior 34 arquivos/252 testes verdes; contagem estática recontada 36 arquivos/271 testes; `npm run build` exit 0; suíte E2E = 8 fluxo + 2 responsividade = 10 testes.
-- Lote está `Em revisão`: falta auditoria do dono e screenshots manuais de responsividade em `docs/evidencias/l50/`.
+- `npm test -- --run`: 36 arquivos/281 testes, 0 falhas; `npm run build` OK; suíte E2E = 10/10.
+- Auditoria do dono Thierry concluída com base em `src/test/l53Acessibilidade.test.jsx` e `src/test/l53AcessibilidadeDom.test.jsx` (foco, `Esc`, aria, contraste) + gate 281; lote `Concluído`.

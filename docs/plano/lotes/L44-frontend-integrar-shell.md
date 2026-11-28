@@ -1,7 +1,7 @@
 # L44 — Frontend: integrar shell, router, http e permissão
 
 **Fase:** 4 · **Commit:** `feat(painel): integrar detalhe ao app`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L43 · **RF/UC:** RF-70, RF-73; UC04, UC05, UC21 · **ADR:** ADR-09  
 **Contexto completo da próxima sessão:** [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md)
 

@@ -42,7 +42,6 @@ import static org.mockito.Mockito.when;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AlocacaoObraServiceTest {
     private static final long OBRA_ID = 1L;
-    private static final long OUTRA_OBRA_ID = 2L;
     private static final long USUARIO_ID = 10L;
     private static final long CARGO_ID = 20L;
 
@@ -130,13 +129,14 @@ class AlocacaoObraServiceTest {
     }
 
     @Test
-    void alocacaoNaoAceitaUsuarioDeOutraObra() {
-        when(alocacoes.findAtivaPorUsuario(OUTRA_OBRA_ID, USUARIO_ID))
+    void rejeitaAlocacaoDuplicadaNaMesmaObra() {
+        when(alocacoes.findAtivaPorUsuario(OBRA_ID, USUARIO_ID))
                 .thenReturn(Optional.of(mock(AlocacaoObra.class)));
 
-        AlocacaoObraDto dto = service.alocar(OBRA_ID, nova(Set.of(CARGO_ID)));
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> service.alocar(OBRA_ID, nova(Set.of(CARGO_ID))));
 
-        assertEquals("Ana", dto.nome());
+        assertEquals("Usuário já possui alocação ativa nesta obra", erro.getMessage());
     }
 
     @Test

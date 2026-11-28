@@ -459,6 +459,8 @@ describe('componentes extraídos', () => {
     const html = renderToStaticMarkup(<EquipeResumo equipe={EQUIPE} />);
     expect(html).toContain(EQUIPE[0].nome);
     expect(html).toContain(EQUIPE[0].cargo);
+    expect(html).toContain('SITUAÇÃO');
+    expect(html).toContain('Ativa');
     expect(html).not.toContain('CREA');
     expect(html).not.toContain('FRENTE DE TRABALHO');
   });

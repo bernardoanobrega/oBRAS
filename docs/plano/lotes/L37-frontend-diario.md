@@ -1,7 +1,7 @@
 # L37 — Frontend: DiarioPage mobile-first
 
 **Fase:** 3 · **Commit:** `feat(diario): integrar tela de diario`
-**Status:** Em revisão
+**Status:** Concluído
 **Depende de:** L34, L36 · **RF/UC:** RF-64 a RF-68; UC21 · **ADR:** ADR-01, ADR-09
 
 ## 1. Objetivo

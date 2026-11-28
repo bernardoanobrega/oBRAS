@@ -19,8 +19,9 @@ Fonte canônica do módulo Detalhe de Obra. Toda alteração de `@PreAuthorize` 
 | POST | `/api/obras/{obraId}/alocacoes` | DETALHES_OBRA | CRIAR | Obra | `@perm.pode(#obraId, ...)`; L22 |
 | PUT | `/api/obras/{obraId}/alocacoes/{alocacaoId}/cargos` | DETALHES_OBRA | EDITAR | Obra | `@perm.pode(#obraId, ...)`; L22 |
 | PATCH | `/api/obras/{obraId}/alocacoes/{alocacaoId}/encerrar` | DETALHES_OBRA | EDITAR | Obra | `@perm.pode(#obraId, ...)`; L22 |
+| DELETE | `/api/obras/{obraId}/alocacoes/{alocacaoId}` | DETALHES_OBRA | EDITAR | Obra | Alias de PATCH; `@perm.pode(#obraId, ...)`; L22 |
 | GET | `/api/obras/{obraId}/alocacoes/candidatos` | DETALHES_OBRA | CRIAR | Obra | `@perm.pode(#obraId, ...)`; L25 |
-| GET | `/api/cargos` | DETALHES_OBRA | EDITAR | Global ou alguma obra | `podeGlobal` ou `podeEmAlgumaObra`; L51 |
+| GET | `/api/cargos` | DETALHES_OBRA | EDITAR ou CRIAR | Global ou alguma obra | `podeGlobal` ou `podeEmAlgumaObra`; L22 |
 | POST | `/api/cargos` | DETALHES_OBRA | EDITAR | Global ou alguma obra | No-op explícito do L22; L51 |
 | PUT | `/api/cargos/{id}` | DETALHES_OBRA | EDITAR | Global ou alguma obra | No-op explícito do L22; L51 |
 | DELETE | `/api/cargos/{id}` | DETALHES_OBRA | EDITAR | Global ou alguma obra | No-op explícito do L22; L51 |
@@ -62,4 +63,4 @@ Fonte canônica do módulo Detalhe de Obra. Toda alteração de `@PreAuthorize` 
 - Rota com `{obraId}` usa `@perm.pode(#obraId, modulo, acao)`; `podeGlobal` não substitui escopo de obra.
 - Rota global usa `podeGlobal` ou `podeEmAlgumaObra` conforme a política da matriz.
 - `GET /api/obras` é a única rota da matriz sem par módulo/ação: `isAuthenticated()` + filtro no service.
-- `CargoController` expõe no-ops para POST/PUT/DELETE; política atual usa `EDITAR` em escopo global/alguma obra.
+- `CargoController` expõe no-ops para POST/PUT/DELETE com `EDITAR`; GET aceita `EDITAR` ou `CRIAR` em escopo global/alguma obra.

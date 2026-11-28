@@ -1,7 +1,7 @@
 # L14 — Autorização e filtro de lista de obras
 
 **Fase:** 1 · **Commit:** `feat(obra): autorizar e filtrar obras`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L12, L13 · **RF/UC:** RF-70, RF-73; UC04, UC05 · **ADR:** ADR-09
 
 ## 1. Objetivo
@@ -56,11 +56,11 @@ Sem migration.
 
 ## 9. Critérios de aceite
 
-- [ ] Todos os endpoints protegidos.
-- [ ] Lista filtrada corretamente.
-- [ ] Isolamento entre obras comprovado.
-- [ ] Testes 401/403 verdes.
+- [x] Todos os endpoints protegidos.
+- [x] Lista filtrada corretamente.
+- [x] Isolamento entre obras comprovado.
+- [x] Testes 401/403 verdes.
 
 ## 10. Verificação e evidência
 
-`mvn test` com usuários e alocações reais. Evidência: matriz de acesso.
+`mvn test` com usuários e alocações reais. Evidência: `ObraControllerTest.getListaFiltradaRetornaSomenteObraDoUsuario` (MockMvc, 200 filtrado + 403 para obra de outro usuário), `ObraServiceTest.listaIsolaObrasDeDoisUsuarios` (dois usuários/obras), `ObraServiceTest.usuarioComPermissaoGlobalVeTodasAsObras`, `ObraServiceTest.usuarioInativoRecebe403`, `ObraFase1IntegracaoTest.listaFiltraPorAlocacao` e `obraDeOutroUsuarioNaoAcessivel`.
