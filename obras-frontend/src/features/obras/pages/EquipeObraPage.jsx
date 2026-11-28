@@ -34,7 +34,7 @@ export async function encerrarComConfirmacao(alocacao, { confirmar = window.conf
   return true;
 }
 
-function ResponsavelTecnico({ responsavel }) {
+function ResponsavelTecnico({ responsavel, art }) {
   return (
     <section className={`${CARD} flex flex-wrap items-center gap-x-8 gap-y-3 p-5`}>
       <div>
@@ -50,7 +50,7 @@ function ResponsavelTecnico({ responsavel }) {
       </div>
       <div>
         <p className="text-xs text-texto-fraco">ART da obra</p>
-        <p className="text-sm font-medium text-texto">{responsavel?.art ?? '—'}</p>
+        <p className="text-sm font-medium text-texto">{art ?? responsavel?.art ?? '—'}</p>
       </div>
     </section>
   );
@@ -110,7 +110,7 @@ export default function EquipeObraPage() {
         </Can>
       </header>
 
-      <ResponsavelTecnico responsavel={responsavel} />
+      <ResponsavelTecnico responsavel={responsavel} art={obra?.art} />
 
       {erroAcao && (
         <p role="alert" className="rounded-lg border border-perigo/40 bg-perigo-fundo p-2 text-sm text-perigo">{erroAcao}</p>
