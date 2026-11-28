@@ -33,13 +33,13 @@ class V3_1AuditoriaObraMigrationTest {
 
     @Test
     void versaoV31Aplicada() throws SQLException {
-        setup(null);
+        setup("3.1");
         assertTrue(versoesAplicadas().contains("3.1"));
     }
 
     @Test
     void colunaAuditavelIdExisteComConstraints() throws SQLException {
-        setup(null);
+        setup("3.1");
         try (Connection conexao = connection()) {
             assertAll(
                 () -> assertEquals("NO", nullable(conexao, "obra", "auditavel_id")),
@@ -62,7 +62,7 @@ class V3_1AuditoriaObraMigrationTest {
             obraA = insertObraV2(conexao, usuarioId, "Obra A");
             obraB = insertObraV2(conexao, usuarioId, "Obra B");
         }
-        migrate(null);
+        migrate("3.1");
 
         try (Connection conexao = connection()) {
             long auditavelA = auditavelDaObra(conexao, obraA);
@@ -78,7 +78,7 @@ class V3_1AuditoriaObraMigrationTest {
 
     @Test
     void obraAceitaResponsavelNuloAposMigration() throws SQLException {
-        setup(null);
+        setup("3.1");
         long obraId;
         try (Connection conexao = connection()) {
             obraId = insertObraAtual(conexao, null);
@@ -90,7 +90,7 @@ class V3_1AuditoriaObraMigrationTest {
 
     @Test
     void obraNaoAceitaAuditavelDuplicado() throws SQLException {
-        setup(null);
+        setup("3.1");
         try (Connection conexao = connection()) {
             long auditavelId = insertAuditavel(conexao);
             long obraA = insertObraComAuditavel(conexao, "Obra A", auditavelId);
@@ -120,7 +120,7 @@ class V3_1AuditoriaObraMigrationTest {
             obraId = insertObraV2(conexao, usuarioId, "Obra existente");
         }
 
-        migrate(null);
+        migrate("3.1");
 
         try (Connection conexao = connection()) {
             long responsavel = responsavelDaObra(conexao, obraId);

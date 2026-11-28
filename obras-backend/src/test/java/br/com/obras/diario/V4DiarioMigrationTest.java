@@ -223,7 +223,7 @@ class V4DiarioMigrationTest {
 
     private void setup() throws SQLException {
         schema = freshSchema();
-        migrate(null);
+        migrate("4");
     }
 
     private void setupComDependencias() throws SQLException {
