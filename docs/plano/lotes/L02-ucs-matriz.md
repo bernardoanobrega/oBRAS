@@ -11,7 +11,7 @@ Fixar somente os UCs e RFs que o módulo Detalhe de Obra consome, com matriz RF�
 ## 2. Escopo
 
 **Inclui:** UC04 (cadastrar/configurar obras), UC05 (equipe/responsável), UC21 (diário/ocorrências); RF-14 a RF-19, RF-64 a RF-68, RF-70, RF-73.  
-**Não inclui:** lista global de 21 UCs, UC03, UC06, UC07, UC08–UC20. Esses pertencem a outros módulos e não geram lote neste conjunto.
+**Não inclui:** lista global de 22 UCs, UC03, UC06, UC07, UC08–UC20; UC22 foi registrado em `L05`/documento de casos de uso. Esses UCs pertencem a outros módulos e não geram lote neste conjunto.
 
 ## 3. Contrato do artefato
 

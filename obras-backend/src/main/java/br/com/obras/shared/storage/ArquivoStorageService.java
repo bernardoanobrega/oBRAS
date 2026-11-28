@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -67,7 +68,13 @@ public class ArquivoStorageService {
         } catch (IOException ignored) { /* melhor esforço */ }
     }
 
-    private String detectarFormato(MultipartFile f) {
+    /**
+     * Formato pela assinatura real (magic bytes), sem gravar nada: "PDF", "PNG", "JPG"
+     * ou vazio se não for nenhum deles. Para o módulo que aceita só parte desses
+     * formatos (ex.: fotos do diário, só PNG/JPG) recusar antes de gravar, com a
+     * mensagem da própria regra.
+     */
+    public Optional<String> formatoReconhecido(MultipartFile f) {
         byte[] h = new byte[8];
         int lidos;
         try (InputStream in = f.getInputStream()) {
@@ -75,9 +82,14 @@ public class ArquivoStorageService {
         } catch (IOException e) {
             throw new RegraNegocioException("Não foi possível ler o arquivo");
         }
-        if (lidos >= 4 && h[0] == '%' && h[1] == 'P' && h[2] == 'D' && h[3] == 'F') return "PDF";
-        if (lidos >= 4 && (h[0] & 0xFF) == 0x89 && h[1] == 'P' && h[2] == 'N' && h[3] == 'G') return "PNG";
-        if (lidos >= 3 && (h[0] & 0xFF) == 0xFF && (h[1] & 0xFF) == 0xD8 && (h[2] & 0xFF) == 0xFF) return "JPG";
-        throw new RegraNegocioException("Formato não permitido. Use PDF, PNG ou JPG");
+        if (lidos >= 4 && h[0] == '%' && h[1] == 'P' && h[2] == 'D' && h[3] == 'F') return Optional.of("PDF");
+        if (lidos >= 4 && (h[0] & 0xFF) == 0x89 && h[1] == 'P' && h[2] == 'N' && h[3] == 'G') return Optional.of("PNG");
+        if (lidos >= 3 && (h[0] & 0xFF) == 0xFF && (h[1] & 0xFF) == 0xD8 && (h[2] & 0xFF) == 0xFF) return Optional.of("JPG");
+        return Optional.empty();
+    }
+
+    private String detectarFormato(MultipartFile f) {
+        return formatoReconhecido(f)
+                .orElseThrow(() -> new RegraNegocioException("Formato não permitido. Use PDF, PNG ou JPG"));
     }
 }

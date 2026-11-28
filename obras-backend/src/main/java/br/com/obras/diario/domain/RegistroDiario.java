@@ -1,8 +1,6 @@
 package br.com.obras.diario.domain;
 
 import br.com.obras.auditoria.domain.Auditavel;
-import br.com.obras.obra.domain.AlocacaoObra;
-import br.com.obras.obra.domain.Obra;
 import br.com.obras.shared.exception.RegraNegocioException;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -26,9 +24,9 @@ public class RegistroDiario {
     @JoinColumn(name = "id")
     private Auditavel auditavel;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "obra_id", nullable = false)
-    private Obra obra;
+    /** Obra de outro módulo: só o id (ADR-21). A FK continua no banco. */
+    @Column(name = "obra_id", nullable = false)
+    private Long obraId;
 
     @Column(name = "data", nullable = false)
     private LocalDate data;
@@ -43,21 +41,19 @@ public class RegistroDiario {
     @Column(name = "excluido", nullable = false)
     private boolean excluido;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "registro_diario_equipe",
-        joinColumns = @JoinColumn(name = "registro_diario_id"),
-        inverseJoinColumns = @JoinColumn(name = "alocacao_obra_id")
-    )
-    private Set<AlocacaoObra> equipePresente = new HashSet<>();
+    /** Alocações (módulo obra) presentes no dia: só os ids, na mesma tabela de junção (ADR-21). */
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "registro_diario_equipe", joinColumns = @JoinColumn(name = "registro_diario_id"))
+    @Column(name = "alocacao_obra_id", nullable = false)
+    private Set<Long> equipePresenteIds = new HashSet<>();
 
     public static RegistroDiario criar(
         Auditavel auditavel,
-        Obra obra,
+        Long obraId,
         LocalDate data,
         Clima clima,
         String descricao,
-        Collection<AlocacaoObra> equipePresente
+        Collection<Long> equipePresenteIds
     ) {
         if (data == null) {
             throw new RegraNegocioException("Data do diário é obrigatória");
@@ -65,21 +61,21 @@ public class RegistroDiario {
         exigirClima(clima);
         RegistroDiario d = new RegistroDiario();
         d.auditavel = auditavel;
-        d.obra = obra;
+        d.obraId = obraId;
         d.data = data;
         d.clima = clima;
         d.descricao = descricao;
         d.excluido = false;
-        d.equipePresente.addAll(equipePresente);
+        d.equipePresenteIds.addAll(equipePresenteIds);
         return d;
     }
 
-    public void editar(Clima clima, String descricao, Collection<AlocacaoObra> equipePresente) {
+    public void editar(Clima clima, String descricao, Collection<Long> equipePresenteIds) {
         exigirClima(clima);
         this.clima = clima;
         this.descricao = descricao;
-        this.equipePresente.clear();
-        this.equipePresente.addAll(equipePresente);
+        this.equipePresenteIds.clear();
+        this.equipePresenteIds.addAll(equipePresenteIds);
     }
 
     public void excluirLogico() {

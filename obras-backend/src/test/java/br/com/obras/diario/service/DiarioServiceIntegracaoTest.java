@@ -7,7 +7,12 @@ import br.com.obras.diario.dto.DiarioDto;
 import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.diario.repository.RegistroDiarioRepository;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
+import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
 import br.com.obras.obra.service.ObraService;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.UsuarioAutenticado;
@@ -16,13 +21,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -60,8 +65,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
-        DiarioServiceIntegracaoTest.PausaNaChecagem.class})
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+        ObraMapper.class, EquipeMembroMapper.class, DiarioServiceIntegracaoTest.PausaNaChecagem.class})
 @Testcontainers(disabledWithoutDocker = true)
 class DiarioServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -191,7 +197,7 @@ class DiarioServiceIntegracaoTest {
      */
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void duplicidadeSobConcorrenciaRetorna422() throws Exception {
+    void umDiarioPorDiaSobConcorrencia() throws Exception {
         PausaNaChecagem.barreira = new CyclicBarrier(2);
 
         TransactionTemplate transacao = new TransactionTemplate(transacoes);
@@ -223,6 +229,32 @@ class DiarioServiceIntegracaoTest {
                         () -> "deve ser 422 (RegraNegocioException), veio: " + erros.get(0)),
                 () -> assertEquals(MSG_DUPLICADO, erros.get(0).getMessage()),
                 () -> assertEquals(1L, contar("SELECT count(*) FROM registro_diario WHERE obra_id = ?", obraA))
+        );
+    }
+
+    @Test
+    void excluirDiarioNaoRemoveLinhaFisicamente() {
+        DiarioDto criado = service.criar(obraA, novo(DIA, Set.of()));
+
+        service.excluir(obraA, criado.id());
+
+        assertAll(
+                () -> assertEquals(1L, contar("SELECT count(*) FROM registro_diario WHERE id = ?", criado.id())),
+                () -> assertTrue(booleano("SELECT excluido FROM registro_diario WHERE id = ?", criado.id())),
+                () -> assertTrue(booleano("SELECT excluido FROM auditavel WHERE id = ?", criado.id()))
+        );
+    }
+
+    @Test
+    void diarioExcluidoNaoApareceNaLista() {
+        DiarioDto criado = service.criar(obraA, novo(DIA, Set.of()));
+        assertEquals(1, service.listar(obraA).size());
+
+        service.excluir(obraA, criado.id());
+
+        assertAll(
+                () -> assertTrue(service.listar(obraA).isEmpty()),
+                () -> assertEquals(1L, contar("SELECT count(*) FROM registro_diario WHERE id = ?", criado.id()))
         );
     }
 
@@ -320,5 +352,9 @@ class DiarioServiceIntegracaoTest {
 
     private long contar(String sql, Object... parametros) {
         return jdbc.queryForObject(sql, Long.class, parametros);
+    }
+
+    private boolean booleano(String sql, Object... parametros) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(sql, Boolean.class, parametros));
     }
 }

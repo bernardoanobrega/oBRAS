@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Testcontainers(disabledWithoutDocker = true)
@@ -32,20 +33,22 @@ class V3_1AuditoriaObraMigrationTest {
 
     @Test
     void versaoV31Aplicada() throws SQLException {
-        setup(null);
+        setup("3.1");
         assertTrue(versoesAplicadas().contains("3.1"));
     }
 
     @Test
     void colunaAuditavelIdExisteComConstraints() throws SQLException {
-        setup(null);
+        setup("3.1");
         try (Connection conexao = connection()) {
             assertAll(
                 () -> assertEquals("NO", nullable(conexao, "obra", "auditavel_id")),
                 () -> assertEquals("YES", nullable(conexao, "obra", "responsavel_id")),
                 () -> assertTrue(constraintExiste(conexao, "uk_obra_auditavel", "UNIQUE")),
                 () -> assertTrue(constraintExiste(conexao, "fk_obra_auditavel", "FOREIGN KEY")),
-                () -> assertEquals("auditavel", fkTarget(conexao, "fk_obra_auditavel"))
+                () -> assertEquals("auditavel", fkTarget(conexao, "fk_obra_auditavel")),
+                () -> assertEquals("auditavel_id", fkColuna(conexao, "fk_obra_auditavel")),
+                () -> assertTrue(indiceExiste(conexao, "uk_obra_auditavel"))
             );
         }
     }
@@ -61,7 +64,7 @@ class V3_1AuditoriaObraMigrationTest {
             obraA = insertObraV2(conexao, usuarioId, "Obra A");
             obraB = insertObraV2(conexao, usuarioId, "Obra B");
         }
-        migrate(null);
+        migrate("3.1");
 
         try (Connection conexao = connection()) {
             long auditavelA = auditavelDaObra(conexao, obraA);
@@ -77,13 +80,59 @@ class V3_1AuditoriaObraMigrationTest {
 
     @Test
     void obraAceitaResponsavelNuloAposMigration() throws SQLException {
-        setup(null);
+        setup("3.1");
         long obraId;
         try (Connection conexao = connection()) {
             obraId = insertObraAtual(conexao, null);
         }
         try (Connection conexao = connection()) {
             assertTrue(responsavelNulo(conexao, obraId));
+        }
+    }
+
+    @Test
+    void obraNaoAceitaAuditavelDuplicado() throws SQLException {
+        setup("3.1");
+        try (Connection conexao = connection()) {
+            long auditavelId = insertAuditavel(conexao);
+            long obraA = insertObraComAuditavel(conexao, "Obra A", auditavelId);
+
+            SQLException violacao = assertThrows(SQLException.class,
+                    () -> insertObraComAuditavel(conexao, "Obra B", auditavelId));
+
+            String mensagem = violacao.getMessage() == null ? "" : violacao.getMessage();
+            assertAll(
+                    () -> assertTrue(obraA > 0),
+                    () -> assertTrue(
+                            "23505".equals(violacao.getSQLState()) || mensagem.contains("uk_obra_auditavel"),
+                            "esperava violação de UNIQUE em uk_obra_auditavel, veio: "
+                                    + violacao.getSQLState() + " / " + mensagem),
+                    () -> assertEquals(1L, contarObrasPorAuditavel(conexao, auditavelId))
+            );
+        }
+    }
+
+    @Test
+    void obraExistenteMantemResponsavel() throws SQLException {
+        setup("2");
+        long usuarioId;
+        long obraId;
+        try (Connection conexao = connection()) {
+            usuarioId = insertUsuario(conexao);
+            obraId = insertObraV2(conexao, usuarioId, "Obra existente");
+        }
+
+        migrate("3.1");
+
+        try (Connection conexao = connection()) {
+            long responsavel = responsavelDaObra(conexao, obraId);
+            long auditavelId = auditavelDaObra(conexao, obraId);
+            assertAll(
+                    () -> assertEquals(usuarioId, responsavel),
+                    () -> assertFalse(responsavelNulo(conexao, obraId)),
+                    () -> assertTrue(auditavelId > 0),
+                    () -> assertFalse(excluido(conexao, auditavelId))
+            );
         }
     }
 
@@ -178,6 +227,44 @@ class V3_1AuditoriaObraMigrationTest {
         }
     }
 
+    private long insertObraComAuditavel(Connection conexao, String nome, long auditavelId) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement("""
+                INSERT INTO obra (nome, tipologia, endereco, inicio_previsto, fim_previsto, status,
+                                  responsavel_id, auditavel_id)
+                VALUES (?, 'RESIDENCIAL', 'Rua X', DATE '2026-01-01', DATE '2026-12-31', 'PLANEJADA', NULL, ?)
+                RETURNING id
+                """)) {
+            ps.setString(1, nome);
+            ps.setLong(2, auditavelId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getLong(1);
+            }
+        }
+    }
+
+    private long contarObrasPorAuditavel(Connection conexao, long auditavelId) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement(
+                "SELECT count(*) FROM obra WHERE auditavel_id = ?")) {
+            ps.setLong(1, auditavelId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getLong(1);
+            }
+        }
+    }
+
+    private long responsavelDaObra(Connection conexao, long obraId) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement(
+                "SELECT responsavel_id FROM obra WHERE id = ?")) {
+            ps.setLong(1, obraId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getLong(1);
+            }
+        }
+    }
+
     private long auditavelDaObra(Connection conexao, long obraId) throws SQLException {
         try (PreparedStatement ps = conexao.prepareStatement("SELECT auditavel_id FROM obra WHERE id = ?")) {
             ps.setLong(1, obraId);
@@ -239,6 +326,33 @@ class V3_1AuditoriaObraMigrationTest {
             ps.setString(1, schema);
             ps.setString(2, nome);
             ps.setString(3, tipo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private String fkColuna(Connection conexao, String nome) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement("""
+                SELECT kcu.column_name
+                FROM information_schema.table_constraints tc
+                JOIN information_schema.key_column_usage kcu
+                  ON kcu.constraint_schema = tc.constraint_schema AND kcu.constraint_name = tc.constraint_name
+                WHERE tc.constraint_schema = ? AND tc.constraint_name = ? AND tc.constraint_type = 'FOREIGN KEY'
+                """)) {
+            ps.setString(1, schema);
+            ps.setString(2, nome);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    private boolean indiceExiste(Connection conexao, String nome) throws SQLException {
+        try (PreparedStatement ps = conexao.prepareStatement(
+                "SELECT 1 FROM pg_indexes WHERE schemaname = ? AND indexname = ?")) {
+            ps.setString(1, schema);
+            ps.setString(2, nome);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }

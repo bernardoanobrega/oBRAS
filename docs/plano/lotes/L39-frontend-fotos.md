@@ -1,7 +1,7 @@
 # L39 — Frontend: ocorrência rápida, upload e mural
 
-**Fase:** 3 · **Commit:** `feat(diario): integrar fotos e mural`  
-**Status:** Pendente  
+**Fase:** 3 · **Commit:** `feat(diario): integrar fotos e mural`
+**Status:** Concluído
 **Depende de:** L38 · **RF/UC:** RF-64 a RF-68; UC21 · **RNF:** RNF-10 · **ADR:** ADR-02
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Implementar o botão de anexar registro fotográfico, upload e mural somente com
 
 ## 2. Escopo
 
-**Inclui:** modal de ocorrência rápida, campo de clima quando não houver diário, upload JPG/PNG, legenda, mural de fotos, estados de UI.  
+**Inclui:** modal de ocorrência rápida, campo de clima quando não houver diário, upload JPG/PNG, legenda, mural de fotos, estados de UI.
 **Não inclui:** foto avulsa; PDF; exportação de relatório.
 
 ## 3. Contrato UI
@@ -60,12 +60,16 @@ Sem migration. Rollback: remover botão/mural.
 
 ## 9. Critérios de aceite
 
-- [ ] Ocorrência rápida funcional.
-- [ ] Upload validado.
-- [ ] Mural correto.
-- [ ] Clima condicional.
-- [ ] `npm test`/`npm run build` verdes.
+- [x] Ocorrência rápida funcional.
+- [x] Upload validado.
+- [x] Mural correto.
+- [x] Clima condicional.
+- [x] `npm test`/`npm run build` verdes.
 
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke com upload real.
+
+## 11. Decisão antecipada (2026-11-28, Cauã — revisão manual, antes da auditoria)
+
+**Um só botão "Nova ocorrência" no Diário.** Havia dois botões "Ocorrência rápida" (cabeçalho e "Registro do dia") fazendo a mesma coisa. Ficou só o de baixo, chamado "Nova ocorrência" e adaptativo: com diário selecionado abre a ocorrência completa (L38); sem diário abre a rápida (L33), que cria o diário de hoje. O título do modal da rápida também virou "Nova ocorrência": "rápida" é o caminho interno, não um conceito para o usuário. Testes `umSoNovaOcorrenciaComDiarioSelecionado` e `umSoNovaOcorrenciaSemDiario` (`src/test/f3Markup.test.jsx`).
