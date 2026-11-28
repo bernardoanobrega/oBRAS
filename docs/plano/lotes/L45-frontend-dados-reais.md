@@ -1,7 +1,7 @@
 # L45 — Frontend: substituir mock por dados reais
 
-**Fase:** 4 · **Commit:** `feat(painel): consumir dados reais`  
-**Status:** Em andamento  
+**Fase:** 4 · **Commit:** `feat(painel): consumir dados reais`
+**Status:** Em revisão
 **Depende de:** L44 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-07
 
 ## 1. Objetivo
@@ -10,7 +10,7 @@ Consumir o endpoint `/painel` e as APIs de obra/equipe/diário, removendo consta
 
 ## 2. Escopo
 
-**Inclui:** `painelApi.js`, estados loading/erro/vazio, dados de obra, clima, equipe, mão de obra, ocorrências e fotos.  
+**Inclui:** `painelApi.js`, estados loading/erro/vazio, dados de obra, clima, equipe, mão de obra, ocorrências e fotos.
 **Não inclui:** ações de escrita (L47), KPIs reais de orçamento/cronograma.
 
 ## 3. Contrato UI
@@ -59,11 +59,11 @@ Sem migration. Rollback: restaurar constantes mock.
 
 ## 9. Critérios de aceite
 
-- [ ] Painel consome API.
-- [ ] Sem constantes mockadas.
-- [ ] Estados de UI.
-- [ ] KPIs nulos explícitos.
-- [ ] Testes/build verdes.
+- [x] Painel consome API.
+- [x] Sem constantes mockadas.
+- [x] Estados de UI.
+- [x] KPIs nulos explícitos.
+- [x] Testes/build verdes.
 
 ## 10. Verificação e evidência
 

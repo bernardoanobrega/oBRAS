@@ -1,5 +1,7 @@
 # L41 — Plano de execução (serviço agregador do painel)
 
+> Plano histórico. Implementação já concluída; ver `L41-service-painel.md`, `L42-api-painel.md` e tabela mestra.
+
 **Lote:** [L41](./L41-service-painel.md) · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-13 · **Responsável:** Thierry
 **Branch:** `feat/painel-obra` · **HEAD após pull:** `54c4c69` · **Commit alvo:** `feat(painel): agregar dados da obra`
 

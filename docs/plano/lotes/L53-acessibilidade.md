@@ -1,6 +1,6 @@
 # L53 — Acessibilidade e responsividade
 
-**Fase:** 6 · **Commit:** `feat(ui): revisar acessibilidade e responsividade`  
+**Fase:** 6 · **Commit:** `feat(ui): revisar acessibilidade e responsividade`
 **Status:** Em revisão
 **Depende de:** L52 · **RF/UC:** RF-73; UC04, UC05, UC21 · **ADR:** ADR-09, ADR-10
 
@@ -10,7 +10,7 @@ Garantir que o módulo Detalhe de Obra seja utilizável em celular/tablet e aces
 
 ## 2. Escopo
 
-**Inclui:** navegação por teclado, foco visível, labels, contraste, aria em modais, responsividade de lista/formulário/mural, ausência de overflow.  
+**Inclui:** navegação por teclado, foco visível, labels, contraste, aria em modais, responsividade de lista/formulário/mural, ausência de overflow.
 **Não inclui:** auditoria WCAG completa do sistema inteiro.
 
 ## 3. Contrato de UI
@@ -77,5 +77,5 @@ Sem migration. Rollback: reverter CSS/componentes.
 - Testes SSR verdes: `camposTemLabelAssociado` e `botoesDeIconeTemAriaLabel` em `src/test/l53Acessibilidade.test.jsx`.
 - Dependências `jsdom`, `@testing-library/react` e `@testing-library/user-event` instaladas após aprovação; `vite.config.js` usa `environmentMatchGlobs` para executar somente o teste DOM em `jsdom`, preservando `environment: 'node'` no restante.
 - Testes DOM verdes em `src/test/l53AcessibilidadeDom.test.jsx`: `modalFechaComEsc`, `focoVoltaAoBotaoAposFechar` e `navegacaoPorTabFunciona`.
-- `npm test -- --run`: 34 arquivos/252 testes verdes; `npm run build` exit 0; suíte E2E 8/8.
-- Lote está `Em revisão`: falta auditoria do dono e screenshots manuais de responsividade.
+- `npm test -- --run`: registro anterior 34 arquivos/252 testes verdes; contagem estática recontada 36 arquivos/271 testes; `npm run build` exit 0; suíte E2E = 8 fluxo + 2 responsividade = 10 testes.
+- Lote está `Em revisão`: falta auditoria do dono e screenshots manuais de responsividade em `docs/evidencias/l50/`.
