@@ -153,8 +153,13 @@ function renderShell() {
 describe('DetalheObraPage', () => {
   it('detalheObraRenderizaSemErro', () => {
     const html = renderPagina();
-    expect(html).toContain('Detalhe de Obra');
     expect(html).toContain(OBRA.nome);
+    expect(html).toContain('aria-labelledby="titulo-obra"');
+    expect(html).toContain('class="obra-topo"');
+    expect(html).toContain('class="acoes"');
+    expect(html).toContain('Indicadores <b>da Obra</b>');
+    expect(html).toContain('Equipe <b>e Evidências</b>');
+    expect(html).toContain('class="valor"');
   });
 
   it('carregaPainelERenderizaObra', () => {
@@ -191,12 +196,16 @@ describe('DetalheObraPage', () => {
     expect(html).toContain('Tentar novamente');
   });
 
-  it('linkEquipeRespeitaPermissao', () => {
+  it('botaoGerenciarEquipeFicaNoCardERespeitaPermissao', () => {
     usePermissao.mockReturnValue({ pode: () => false, carregando: false });
     expect(renderPagina()).not.toContain('Gerenciar equipe');
 
     usePermissao.mockReturnValue({ pode: () => true, carregando: false });
-    expect(renderPagina()).toContain('Gerenciar equipe');
+    const html = renderPagina();
+    const card = html.match(/<section[^>]*aria-labelledby="t-equipe"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(card).toContain('Equipe técnica e responsáveis');
+    expect(card).toContain('Gerenciar equipe');
+    expect(card).toContain('btn-pill-solido');
   });
 
   it('painelRespeitaPermissao', () => {
@@ -209,6 +218,9 @@ describe('DetalheObraPage', () => {
     const com = renderPagina();
     expect(com).toContain('Editar Parâmetros');
     expect(com).toContain('Nova Ocorrência');
+    expect(com).toContain('Ver cronograma');
+    expect(com).toContain('Ver orçamento');
+    expect(com).toContain('link-seta');
   });
 
   it('layoutMobileSemOverflow', () => {
@@ -264,7 +276,13 @@ describe('DetalheObraPage', () => {
     usePermissao.mockReturnValue({ pode: () => true, carregando: false });
     const html = renderShell();
     expect(html).toContain(OBRA.nome);
-    expect(html).toContain('Obra #1');
+    expect(html).toContain('Detalhe de <b class="font-bold">Obra</b>');
+    expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
+    expect(html.match(/Obra #1/g)).toHaveLength(1);
+    expect(html).toContain('Você está em:');
+    expect(html).toContain('aria-label="Trilha de navegação"');
+    expect(html).toContain('btn-pill');
+    expect(html).toContain('Paralisar obra');
     expect(html).not.toContain('MENU PRINCIPAL');
   });
 

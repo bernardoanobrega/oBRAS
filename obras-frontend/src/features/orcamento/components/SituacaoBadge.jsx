@@ -3,7 +3,7 @@ import { situacao } from '../utils/orcamento.js';
 
 const COR_PONTO = {
   verde: 'bg-sucesso',
-  amarelo: 'bg-brand',
+  amarelo: 'bg-acento',
   vermelho: 'bg-perigo-forte',
   azul: 'bg-info',
   cinza: 'bg-neutro',

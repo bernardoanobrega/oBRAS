@@ -12,40 +12,40 @@ export default function ObraHeader({ obra, pode, acoes }) {
   ];
 
   return (
-    <section className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+    <div className="obra-topo">
       <div>
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-xl font-semibold text-texto">{obra.nome}</h2>
+          <h2 id="titulo-obra" className="text-texto">{obra.nome}</h2>
           <Badge tom={obra.statusTom ?? 'green'} dot>
             {obra.status}
           </Badge>
         </div>
-        <dl className="mt-2 flex max-w-xl flex-wrap gap-x-4 gap-y-1 text-xs text-texto-fraco">
+        <dl className="meta">
           {campos.map(([k, v]) => (
             <div key={k} className="flex gap-1.5">
               <dt>{k}</dt>
-              <dd className="font-medium text-texto">{v}</dd>
+              <dd><b>{v}</b></dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="acoes">
         {acoes ?? (
           <>
             {pode('DETALHES_OBRA', 'EDITAR') && (
-              <button type="button" className={BOTAO_SECUNDARIO}>
-                <SlidersHorizontal size={13} /> Editar Parâmetros
+              <button type="button" className={`${BOTAO_SECUNDARIO} min-h-[44px] md:min-h-[36px]`}>
+                <SlidersHorizontal size={14} /> Editar Parâmetros
               </button>
             )}
             {pode('DETALHES_OBRA', 'CRIAR') && (
-              <button type="button" className={BOTAO_PRIMARIO}>
-                <Plus size={13} /> Nova Ocorrência
+              <button type="button" className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}>
+                <Plus size={14} /> Nova Ocorrência
               </button>
             )}
           </>
         )}
       </div>
-    </section>
+    </div>
   );
 }

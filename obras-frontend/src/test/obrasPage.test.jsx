@@ -84,6 +84,8 @@ describe('ObrasPage', () => {
     expect(comDados).toContain('Edifício Horizon');
     expect(comDados).toContain('Residencial');
     expect(comDados).toContain('/obras/1/resumo');
+    expect(comDados).toContain('aria-label="Abrir obra Edifício Horizon"');
+    expect(comDados).toContain('tabindex="0"');
   });
 
   it('listaVaziaMostraEmptyState', () => {

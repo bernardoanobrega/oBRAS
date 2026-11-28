@@ -12,7 +12,7 @@ const quantidade = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 });
 
 const COR_DESVIO_POR_SAUDE = {
   SAUDAVEL: 'text-sucesso',
-  ATENCAO: 'text-brand-claro',
+  ATENCAO: 'text-acento-escuro',
   CRITICA: 'text-perigo',
 };
 

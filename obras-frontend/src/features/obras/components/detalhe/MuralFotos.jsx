@@ -6,10 +6,12 @@ export default function MuralFotos({ obraId, fotos = [] }) {
   const itens = Array.isArray(fotos) ? fotos : [];
 
   return (
-    <section className={`${CARD} p-5`}>
+    <section className={`${CARD} p-5`} aria-labelledby="t-mural">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-texto">Mural de evidências fotográficas</h3>
+          <h3 id="t-mural" className="text-sm font-semibold text-texto">
+            Mural de evidências fotográficas
+          </h3>
           <p className="text-xs text-texto-fraco">{itens.length} registros de ocorrências</p>
         </div>
       </header>

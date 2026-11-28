@@ -113,7 +113,7 @@ export default function FornecedoresPage() {
             <button
               type="button"
               onClick={() => abrirCadastro(null)}
-              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fundo transition hover:bg-brand-claro"
+              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contraste transition hover:bg-brand-claro"
             >
               <Plus size={16} /> Novo Fornecedor
             </button>
@@ -212,7 +212,7 @@ export default function FornecedoresPage() {
                     <button
                       type="button"
                       onClick={() => desativar(f)}
-                      className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-2 text-xs font-semibold text-fundo hover:bg-brand-claro"
+                      className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-2 text-xs font-semibold text-brand-contraste hover:bg-brand-claro"
                     >
                       Desativar
                     </button>
@@ -221,7 +221,7 @@ export default function FornecedoresPage() {
                   <button
                     type="button"
                     onClick={() => abrirCadastro(f)}
-                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-2 text-xs font-semibold text-fundo hover:bg-brand-claro"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-2 text-xs font-semibold text-brand-contraste hover:bg-brand-claro"
                   >
                     <Plus size={13} /> Editar
                   </button>

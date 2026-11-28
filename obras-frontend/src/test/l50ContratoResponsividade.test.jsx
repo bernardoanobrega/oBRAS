@@ -177,7 +177,7 @@ describe('L50 — contrato e responsividade', () => {
     expect(container.textContent).toContain('SIMULADO');
     expect(container.textContent).toContain('Paralisação');
 
-    expect(screen.getByText('Gerenciar equipe')).toBeTruthy();
+    expect(screen.getAllByText('Gerenciar equipe').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Editar Parâmetros' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Nova Ocorrência' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Paralisar obra' })).toBeTruthy();
@@ -218,7 +218,7 @@ describe('L50 — contrato e responsividade', () => {
       renderPagina({ permissoes: caso.permissoes });
 
       for (const texto of caso.esperados) {
-        expect(screen.getByText(texto), `${caso.rotulo}: ${texto}`).toBeTruthy();
+        expect(screen.getAllByText(texto).length, `${caso.rotulo}: ${texto}`).toBeGreaterThan(0);
       }
       for (const texto of proibidos) {
         expect(screen.queryByText(texto), `${caso.rotulo}: ${texto}`).toBeNull();
