@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adaptarDiario, adaptarListaDiarios } from '../adapters/adaptadoresDiario.js';
+import { dataIsoDeHoje } from '../adapters/diarioF3.js';
 import { payloadAlterarDiario, payloadNovoDiario } from '../adapters/validarDiario.js';
 import { payloadOcorrencia, payloadOcorrenciaRapida } from '../adapters/validarOcorrencia.js';
 
@@ -54,8 +55,9 @@ describe('contrato real do backend F3', () => {
   });
 
   it('ocorrência rápida usa categoria padrão OUTRO', () => {
-    expect(payloadOcorrenciaRapida({ data: '2026-11-27', descricao: 'Fenda' })).toEqual({
-      data: '2026-11-27',
+    const data = dataIsoDeHoje();
+    expect(payloadOcorrenciaRapida({ data, descricao: 'Fenda' })).toEqual({
+      data,
       descricao: 'Fenda',
       categoria: 'OUTRO',
     });

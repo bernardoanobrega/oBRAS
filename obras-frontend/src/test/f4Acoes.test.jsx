@@ -25,6 +25,7 @@ const form = {
   tipologia: 'RESIDENCIAL',
   endereco: 'Rua Augusta, 1000',
   descricao: 'Obra de teste',
+  art: '',
   inicioPrevisto: '2026-02-01',
   fimPrevisto: '2027-11-30',
 };
@@ -41,8 +42,9 @@ describe('ações L47', () => {
   it('editarParametrosAtualizaObra', async () => {
     const salvar = vi.fn().mockResolvedValue({ id: 7 });
     const corpo = await salvarParametros(7, form, salvar);
-    expect(salvar).toHaveBeenCalledWith(7, form);
+    expect(salvar).toHaveBeenCalledWith(7, { ...form, art: null });
     expect(corpo.nome).toBe('Edifício Horizon Prime');
+    expect(corpo.art).toBeNull();
     expect(corpo).not.toHaveProperty('status');
   });
 

@@ -57,7 +57,7 @@ const DIARIO_REAL = {
   data: '2026-11-18',
   clima: 'ENSOLARADO',
   descricao: 'Diário real da obra',
-  equipePresenteIds: [7],
+  equipePresente: [{ alocacaoId: 7, usuarioId: 70, nome: 'Ana' }],
   ocorrencias: [
     {
       id: 4,
@@ -65,7 +65,7 @@ const DIARIO_REAL = {
       categoria: 'LOGISTICA',
       descricao: 'Ocorrência real da obra',
       dataHora: '2026-11-18T10:30:00',
-      autorUsuarioId: 1,
+      autor: { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
       paralisacao: null,
       fotos: [{ id: 6, ocorrenciaId: 4, nomeArquivo: 'foto.png', legenda: 'Foto real da obra', dataEnvio: null }],
     },
