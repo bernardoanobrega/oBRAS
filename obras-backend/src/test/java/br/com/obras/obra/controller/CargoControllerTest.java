@@ -1,12 +1,12 @@
 package br.com.obras.obra.controller;
 
+import br.com.obras.shared.port.CargoResumo;
 import br.com.obras.shared.exception.GlobalExceptionHandler;
 import br.com.obras.shared.port.CargoConsultaPort;
 import br.com.obras.shared.security.JwtService;
 import br.com.obras.shared.security.PermissaoEvaluator;
 import br.com.obras.shared.security.SecurityConfig;
 import br.com.obras.shared.security.UsuarioAutenticado;
-import br.com.obras.usuario.domain.Cargo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -50,9 +50,7 @@ class CargoControllerTest {
     @Test
     void getCargoRetornaCargos() throws Exception {
         permissao();
-        Cargo cargo = new Cargo("Engenheiro", null);
-        ReflectionTestUtils.setField(cargo, "id", 20L);
-        when(cargos.listar()).thenReturn(List.of(cargo));
+        when(cargos.listar()).thenReturn(List.of(new CargoResumo(20L, "Engenheiro")));
 
         mvc.perform(get(BASE).with(usuarioLogado()))
                 .andExpect(status().isOk())

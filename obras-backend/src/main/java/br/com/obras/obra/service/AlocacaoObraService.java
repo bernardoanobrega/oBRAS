@@ -10,9 +10,8 @@ import br.com.obras.obra.repository.AlocacaoObraRepository;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.port.CargoConsultaPort;
+import br.com.obras.shared.port.CargoResumo;
 import br.com.obras.shared.port.UsuarioConsultaPort;
-import br.com.obras.usuario.domain.Cargo;
-import br.com.obras.usuario.domain.Usuario;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,41 +28,36 @@ public class AlocacaoObraService {
     private final UsuarioConsultaPort usuarios;
     private final CargoConsultaPort cargos;
     private final AlocacaoObraMapper mapper;
+    private final EquipeDados equipeDados;
 
     public AlocacaoObraService(ObraService obras, AlocacaoObraRepository alocacoes,
                                UsuarioConsultaPort usuarios, CargoConsultaPort cargos,
-                               AlocacaoObraMapper mapper) {
+                               AlocacaoObraMapper mapper, EquipeDados equipeDados) {
         this.obras = obras;
         this.alocacoes = alocacoes;
         this.usuarios = usuarios;
         this.cargos = cargos;
         this.mapper = mapper;
+        this.equipeDados = equipeDados;
     }
 
     @Transactional
     public AlocacaoObraDto alocar(Long obraId, NovaAlocacaoDto dto) {
         Obra obra = obras.obterEntidade(obraId);
-        Usuario usuario = usuarios.buscarEntidade(dto.usuarioId())
-                .filter(Usuario::estaAtivo)
-                .orElseThrow(() -> new RegraNegocioException("Usuário inexistente ou inativo"));
-
+        if (!usuarios.estaAtivo(dto.usuarioId())) {
+            throw new RegraNegocioException("Usuário inexistente ou inativo");
+        }
         if (alocacoes.findAtivaPorUsuario(obraId, dto.usuarioId()).isPresent()) {
             throw new RegraNegocioException("Usuário já possui alocação ativa nesta obra");
         }
-
         Set<Long> ids = new HashSet<>(dto.cargoIds());
         if (ids.isEmpty()) {
             throw new RegraNegocioException("A alocação exige ao menos um cargo");
         }
-        List<Cargo> encontrados = cargos.buscarPorIds(ids);
-        Set<Long> encontradosIds = encontrados.stream().map(Cargo::getId).collect(Collectors.toSet());
-        if (!encontradosIds.equals(ids)) {
-            throw new RecursoNaoEncontradoException("Cargo", ids.stream()
-                    .filter(id -> !encontradosIds.contains(id)).toList());
-        }
+        exigirCargosExistentes(ids);
 
-        AlocacaoObra nova = AlocacaoObra.criar(obra, usuario, LocalDate.now(), new HashSet<>(encontrados));
-        return mapper.paraDto(alocacoes.saveAndFlush(nova));
+        AlocacaoObra nova = AlocacaoObra.criar(obra, dto.usuarioId(), LocalDate.now(), ids);
+        return paraDto(alocacoes.saveAndFlush(nova));
     }
 
     @Transactional
@@ -83,28 +77,43 @@ public class AlocacaoObraService {
         }
         AlocacaoObra alocacao = alocacoes.buscarAtiva(obraId, alocacaoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Alocação ativa da obra", alocacaoId));
-        List<Cargo> encontrados = cargos.buscarPorIds(cargoIds);
-        Set<Long> encontradosIds = encontrados.stream().map(Cargo::getId).collect(Collectors.toSet());
-        if (!encontradosIds.equals(cargoIds)) {
-            throw new RecursoNaoEncontradoException("Cargo", cargoIds.stream()
-                    .filter(id -> !encontradosIds.contains(id)).toList());
-        }
-        alocacao.substituirCargos(new HashSet<>(encontrados));
-        return mapper.paraDto(alocacoes.save(alocacao));
+        exigirCargosExistentes(cargoIds);
+        alocacao.substituirCargos(new HashSet<>(cargoIds));
+        return paraDto(alocacoes.save(alocacao));
     }
 
     @Transactional(readOnly = true)
     public List<AlocacaoObraDto> listar(Long obraId) {
         obras.obterEntidade(obraId);
-        return alocacoes.listarPorObra(obraId).stream().map(mapper::paraDto).toList();
+        List<AlocacaoObra> lista = alocacoes.listarPorObra(obraId);
+        EquipeDados.Dados dados = equipeDados.de(lista);
+        return lista.stream()
+                .map(a -> mapper.paraDto(a, dados.nome(a), dados.cargosDe(a)))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<UsuarioCandidatoDto> candidatos(Long obraId) {
         obras.obterEntidade(obraId);
+        Set<Long> jaAlocados = alocacoes.usuarioIdsAtivos(obraId);   // uma consulta, não uma por usuário
         return usuarios.listarAtivos().stream()
-                .filter(usuario -> alocacoes.findAtivaPorUsuario(obraId, usuario.getId()).isEmpty())
-                .map(usuario -> new UsuarioCandidatoDto(usuario.getId(), usuario.getNome()))
+                .filter(usuario -> !jaAlocados.contains(usuario.id()))
+                .map(usuario -> new UsuarioCandidatoDto(usuario.id(), usuario.nome()))
                 .toList();
+    }
+
+    private void exigirCargosExistentes(Set<Long> ids) {
+        Set<Long> encontrados = cargos.buscarPorIds(ids).stream()
+                .map(CargoResumo::id)
+                .collect(Collectors.toSet());
+        if (!encontrados.equals(ids)) {
+            throw new RecursoNaoEncontradoException("Cargo", ids.stream()
+                    .filter(id -> !encontrados.contains(id)).toList());
+        }
+    }
+
+    private AlocacaoObraDto paraDto(AlocacaoObra alocacao) {
+        EquipeDados.Dados dados = equipeDados.de(List.of(alocacao));
+        return mapper.paraDto(alocacao, dados.nome(alocacao), dados.cargosDe(alocacao));
     }
 }

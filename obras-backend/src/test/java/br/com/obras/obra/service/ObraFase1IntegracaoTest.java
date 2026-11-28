@@ -6,7 +6,9 @@ import br.com.obras.obra.domain.Tipologia;
 import br.com.obras.obra.dto.NovaObraDto;
 import br.com.obras.obra.dto.ObraDto;
 import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
 import br.com.obras.shared.exception.RegraNegocioException;
+import br.com.obras.shared.port.CargoConsultaPort;
 import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AcaoPermissao;
 import br.com.obras.shared.security.AutorizacaoPort;
@@ -47,12 +49,13 @@ import static org.mockito.Mockito.when;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({ObraService.class, ObraMapper.class, AuditoriaService.class, PermissaoEvaluator.class})
+@Import({EquipeDados.class, ObraService.class, ObraMapper.class, AuditoriaService.class, PermissaoEvaluator.class})
 class ObraFase1IntegracaoTest extends AbstractPostgresIntegrationTest {
     @Autowired private ObraService service;
     @Autowired private PermissaoEvaluator permissao;
     @Autowired private JdbcTemplate jdbc;
     @MockBean private UsuarioConsultaPort usuarios;
+    @MockBean private CargoConsultaPort cargos;
     @MockBean private AutorizacaoPort autorizacao;
 
     private long usuario;

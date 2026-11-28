@@ -2,15 +2,15 @@ package br.com.obras.obra.mapper;
 
 import br.com.obras.obra.domain.AlocacaoObra;
 import br.com.obras.obra.dto.AlocacaoObraDto;
-import br.com.obras.usuario.domain.Cargo;
-import br.com.obras.usuario.domain.Usuario;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.shared.port.CargoResumo;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,11 +18,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AlocacaoObraMapperTest {
     private final AlocacaoObraMapper mapper = new AlocacaoObraMapper();
 
+    /**
+     * ADR-21: a alocação guarda só os ids; nome e cargos chegam resolvidos em lote
+     * (EquipeDados.Dados), e os cargos saem ordenados por nome, como antes.
+     */
     @Test
     void mapperIncluiCargosENomeDoUsuario() {
-        AlocacaoObraDto dto = mapper.paraDto(alocacao());
+        AlocacaoObra alocacao = alocacao();
+        EquipeDados.Dados dados = new EquipeDados.Dados(
+                Map.of(10L, "Ana"),
+                Map.of(2L, new CargoResumo(2L, "Engenheiro"), 1L, new CargoResumo(1L, "Analista")));
+
+        AlocacaoObraDto dto = mapper.paraDto(alocacao, dados.nome(alocacao), dados.cargosDe(alocacao));
 
         assertAll(
+                () -> assertEquals(10L, dto.usuarioId()),
                 () -> assertEquals("Ana", dto.nome()),
                 () -> assertEquals("Ana", dto.nomeUsuario()),
                 () -> assertEquals(List.of(1L, 2L), dto.cargos().stream().map(c -> c.id()).toList()),
@@ -33,20 +43,11 @@ class AlocacaoObraMapperTest {
     }
 
     private AlocacaoObra alocacao() {
-        Usuario usuario = new Usuario();
-        ReflectionTestUtils.setField(usuario, "id", 10L);
-        ReflectionTestUtils.setField(usuario, "nome", "Ana");
-
-        Cargo engenheiro = new Cargo("Engenheiro", null);
-        ReflectionTestUtils.setField(engenheiro, "id", 2L);
-        Cargo analista = new Cargo("Analista", null);
-        ReflectionTestUtils.setField(analista, "id", 1L);
-
         AlocacaoObra alocacao = new AlocacaoObra();
         ReflectionTestUtils.setField(alocacao, "id", 100L);
-        ReflectionTestUtils.setField(alocacao, "usuario", usuario);
+        ReflectionTestUtils.setField(alocacao, "usuarioId", 10L);
         ReflectionTestUtils.setField(alocacao, "dataInicio", LocalDate.of(2026, 1, 10));
-        ReflectionTestUtils.setField(alocacao, "cargos", new HashSet<>(Arrays.asList(engenheiro, analista)));
+        ReflectionTestUtils.setField(alocacao, "cargoIds", new java.util.HashSet<>(Set.of(2L, 1L)));
         return alocacao;
     }
 }

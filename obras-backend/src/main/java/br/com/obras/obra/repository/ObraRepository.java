@@ -34,7 +34,7 @@ public interface ObraRepository extends JpaRepository<Obra, Long> {
         join Auditavel auditavel on auditavel.id = o.auditavelId
         join AlocacaoObra alocacao on alocacao.obra.id = o.id
         where auditavel.excluido = false
-          and alocacao.usuario.id = :usuarioId
+          and alocacao.usuarioId = :usuarioId
           and alocacao.dataFim is null
         order by o.nome asc
     """)

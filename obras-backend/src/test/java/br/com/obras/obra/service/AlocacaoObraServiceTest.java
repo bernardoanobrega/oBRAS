@@ -9,22 +9,20 @@ import br.com.obras.obra.repository.AlocacaoObraRepository;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.port.CargoConsultaPort;
+import br.com.obras.shared.port.CargoResumo;
 import br.com.obras.shared.port.UsuarioConsultaPort;
-import br.com.obras.usuario.domain.Cargo;
-import br.com.obras.usuario.domain.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -50,26 +48,24 @@ class AlocacaoObraServiceTest {
     @Mock private AlocacaoObraRepository alocacoes;
     @Mock private UsuarioConsultaPort usuarios;
     @Mock private CargoConsultaPort cargos;
-    @Mock private AlocacaoObraMapper mapper;
-    @InjectMocks private AlocacaoObraService service;
+    private AlocacaoObraService service;
 
     private final Obra obra = mock(Obra.class);
-    private Usuario usuario;
-    private Cargo cargo;
+    // ADR-21: a alocação guarda ids; nome e cargos vêm dos ports (mockados aqui)
+    private final Long usuario = USUARIO_ID;
+    private final Long cargo = CARGO_ID;
 
     @BeforeEach
     void setup() {
-        usuario = Usuario.cadastrar("Ana", "ana", "hash");
-        ReflectionTestUtils.setField(usuario, "id", USUARIO_ID);
-        cargo = new Cargo("Engenheiro", null);
-        ReflectionTestUtils.setField(cargo, "id", CARGO_ID);
+        service = new AlocacaoObraService(obras, alocacoes, usuarios, cargos,
+                new AlocacaoObraMapper(), new EquipeDados(usuarios, cargos));
 
         when(obras.obterEntidade(anyLong())).thenReturn(obra);
-        when(usuarios.buscarEntidade(USUARIO_ID)).thenReturn(Optional.of(usuario));
+        when(usuarios.estaAtivo(USUARIO_ID)).thenReturn(true);
+        when(usuarios.nomes(anySet())).thenReturn(Map.of(USUARIO_ID, "Ana"));
         when(alocacoes.findAtivaPorUsuario(anyLong(), anyLong())).thenReturn(Optional.empty());
-        when(cargos.buscarPorIds(anySet())).thenReturn(List.of(cargo));
+        when(cargos.buscarPorIds(anySet())).thenReturn(List.of(new CargoResumo(CARGO_ID, "Engenheiro")));
         when(alocacoes.saveAndFlush(any())).thenAnswer(invocacao -> invocacao.getArgument(0));
-        when(mapper.paraDto(any())).thenAnswer(invocacao -> AlocacaoObraDto.de(invocacao.getArgument(0)));
     }
 
     @Test
@@ -85,7 +81,7 @@ class AlocacaoObraServiceTest {
 
     @Test
     void rejeitaUsuarioInativo() {
-        usuario.desativar();
+        when(usuarios.estaAtivo(USUARIO_ID)).thenReturn(false);
 
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
                 () -> service.alocar(OBRA_ID, nova(Set.of(CARGO_ID))));

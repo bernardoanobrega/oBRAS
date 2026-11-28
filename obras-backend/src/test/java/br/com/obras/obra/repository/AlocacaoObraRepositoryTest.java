@@ -2,7 +2,6 @@ package br.com.obras.obra.repository;
 
 import br.com.obras.obra.domain.AlocacaoObra;
 import jakarta.persistence.EntityManager;
-import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +51,7 @@ class AlocacaoObraRepositoryTest {
     }
 
     @Test
-    void ativasPorIdsJaTrazemUsuarioCarregado() {
+    void ativasPorIdsTrazemOsIdsDosUsuarios() {
         long a1 = alocacao(obra, ana);
         long a2 = alocacao(obra, bruno);
         em.clear(); // garante que nada vem do cache da sessão: tudo sai da consulta
@@ -61,8 +60,9 @@ class AlocacaoObraRepositoryTest {
 
         assertAll(
                 () -> assertEquals(2, lista.size()),
-                () -> assertTrue(lista.stream().allMatch(a -> Hibernate.isInitialized(a.getUsuario())),
-                        "usuário deve vir carregado, não como proxy vazio")
+                () -> assertEquals(Set.of(ana, bruno),
+                        lista.stream().map(AlocacaoObra::getUsuarioId).collect(java.util.stream.Collectors.toSet()),
+                        "ADR-21: só o id do usuário; o nome vem em lote pelo UsuarioConsultaPort")
         );
     }
 
@@ -81,15 +81,14 @@ class AlocacaoObraRepositoryTest {
     }
 
     @Test
-    void ativaPorUsuarioJaTrazUsuarioCarregado() {
+    void ativaPorUsuarioFiltraPelaObra() {
         alocacao(obra, bruno);
         em.clear();
 
         AlocacaoObra autor = alocacoes.findAtivaPorUsuario(obra, bruno).orElseThrow();
 
         assertAll(
-                () -> assertTrue(Hibernate.isInitialized(autor.getUsuario())),
-                () -> assertEquals("Bruno", autor.getUsuario().getNome()),
+                () -> assertEquals(Long.valueOf(bruno), autor.getUsuarioId()),
                 () -> assertTrue(alocacoes.findAtivaPorUsuario(outraObra, bruno).isEmpty(), "outra obra")
         );
     }
