@@ -1,8 +1,6 @@
 package br.com.obras.obra.domain;
 
 import br.com.obras.shared.exception.RegraNegocioException;
-import br.com.obras.usuario.domain.Cargo;
-import br.com.obras.usuario.domain.Usuario;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,9 +24,9 @@ public class AlocacaoObra {
     @JoinColumn(name = "obra_id", nullable = false)
     private Obra obra;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+    /** Usuário de outro módulo: só o id (ADR-21). A FK continua no banco. */
+    @Column(name = "usuario_id", nullable = false)
+    private Long usuarioId;
 
     @Column(name = "data_inicio", nullable = false)
     private LocalDate dataInicio;
@@ -36,28 +34,26 @@ public class AlocacaoObra {
     @Column(name = "data_fim")
     private LocalDate dataFim;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "alocacao_obra_cargo",
-        joinColumns = @JoinColumn(name = "alocacao_obra_id"),
-        inverseJoinColumns = @JoinColumn(name = "cargo_id")
-    )
-    private Set<Cargo> cargos = new HashSet<>();
+    /** Cargos de outro módulo: só os ids, na mesma tabela de junção (ADR-21). */
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "alocacao_obra_cargo", joinColumns = @JoinColumn(name = "alocacao_obra_id"))
+    @Column(name = "cargo_id", nullable = false)
+    private Set<Long> cargoIds = new HashSet<>();
 
-    public static AlocacaoObra criar(Obra obra, Usuario usuario, LocalDate dataInicio, Set<Cargo> cargos) {
-        validar(obra, usuario, dataInicio, null, cargos);
+    public static AlocacaoObra criar(Obra obra, Long usuarioId, LocalDate dataInicio, Set<Long> cargoIds) {
+        validar(obra, usuarioId, dataInicio, null, cargoIds);
         AlocacaoObra alocacao = new AlocacaoObra();
         alocacao.obra = obra;
-        alocacao.usuario = usuario;
+        alocacao.usuarioId = usuarioId;
         alocacao.dataInicio = dataInicio;
-        alocacao.cargos.addAll(cargos);
+        alocacao.cargoIds.addAll(cargoIds);
         return alocacao;
     }
 
-    public static AlocacaoObra criarEncerrada(Obra obra, Usuario usuario, LocalDate dataInicio,
-                                              LocalDate dataFim, Set<Cargo> cargos) {
-        validar(obra, usuario, dataInicio, dataFim, cargos);
-        AlocacaoObra alocacao = criar(obra, usuario, dataInicio, cargos);
+    public static AlocacaoObra criarEncerrada(Obra obra, Long usuarioId, LocalDate dataInicio,
+                                              LocalDate dataFim, Set<Long> cargoIds) {
+        validar(obra, usuarioId, dataInicio, dataFim, cargoIds);
+        AlocacaoObra alocacao = criar(obra, usuarioId, dataInicio, cargoIds);
         alocacao.dataFim = dataFim;
         return alocacao;
     }
@@ -76,17 +72,20 @@ public class AlocacaoObra {
         this.dataFim = dataFim;
     }
 
-    public void substituirCargos(Set<Cargo> cargos) {
-        if (cargos == null || cargos.isEmpty()) {
+    public void substituirCargos(Set<Long> cargoIds) {
+        if (cargoIds == null || cargoIds.isEmpty()) {
             throw new RegraNegocioException("A alocação exige ao menos um cargo");
         }
-        this.cargos.clear();
-        this.cargos.addAll(cargos);
+        if (cargoIds.stream().anyMatch(Objects::isNull)) {
+            throw new RegraNegocioException("A alocação contém cargo inválido");
+        }
+        this.cargoIds.clear();
+        this.cargoIds.addAll(cargoIds);
     }
 
-    private static void validar(Obra obra, Usuario usuario, LocalDate inicio,
-                                LocalDate fim, Set<Cargo> cargos) {
-        if (obra == null || usuario == null) {
+    private static void validar(Obra obra, Long usuarioId, LocalDate inicio,
+                                LocalDate fim, Set<Long> cargos) {
+        if (obra == null || usuarioId == null) {
             throw new RegraNegocioException("A alocação exige obra e usuário");
         }
         if (inicio == null) {

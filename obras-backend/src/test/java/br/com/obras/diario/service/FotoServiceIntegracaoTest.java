@@ -1,9 +1,5 @@
 package br.com.obras.diario.service;
 
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.PlatformTransactionManager;
 import br.com.obras.auditoria.service.AuditoriaService;
 import br.com.obras.diario.FotoFixtures;
 import br.com.obras.diario.domain.CategoriaOcorrencia;
@@ -12,10 +8,12 @@ import br.com.obras.diario.dto.NovaOcorrenciaDto;
 import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
 import br.com.obras.obra.service.ObraService;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
-import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.UsuarioAutenticado;
 import br.com.obras.shared.storage.ArquivoStorageService;
@@ -35,6 +33,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -58,7 +60,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
         ObraMapper.class, ArquivoStorageService.class})
 class FotoServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -80,7 +83,6 @@ class FotoServiceIntegracaoTest {
     @Autowired private EntityManager em;
     @Autowired private PlatformTransactionManager transacoes;
     @MockBean private AutorizacaoPort autorizacao;
-    @MockBean private UsuarioConsultaPort usuarios;
 
     private long usuario;
     private long obraA;

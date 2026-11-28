@@ -7,7 +7,9 @@ import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.diario.service.DiarioService;
 import br.com.obras.obra.dto.PainelObraDto;
 import br.com.obras.obra.mapper.ObraMapper;
-import br.com.obras.shared.port.UsuarioConsultaPort;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.storage.ArquivoStorageService;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({PainelObraService.class, DiarioService.class, DiarioMapper.class, AuditoriaService.class,
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        PainelObraService.class, DiarioService.class, DiarioMapper.class, AuditoriaService.class,
         ObraService.class, ObraMapper.class, PainelObraServiceIntegracaoTest.RelogioFixo.class})
 @Testcontainers
 class PainelObraServiceIntegracaoTest {
@@ -61,7 +64,6 @@ class PainelObraServiceIntegracaoTest {
     @Autowired private JdbcTemplate jdbc;
     @MockBean private ArquivoStorageService storage;
     @MockBean private AutorizacaoPort autorizacao;
-    @MockBean private UsuarioConsultaPort usuarios;
 
     private long obraA;
     private long obraB;

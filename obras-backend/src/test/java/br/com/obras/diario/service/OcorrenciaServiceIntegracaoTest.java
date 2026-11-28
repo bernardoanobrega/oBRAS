@@ -10,10 +10,12 @@ import br.com.obras.diario.dto.OcorrenciaDto;
 import br.com.obras.diario.dto.ParalisacaoDto;
 import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
 import br.com.obras.obra.service.ObraService;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
-import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.UsuarioAutenticado;
 import br.com.obras.shared.storage.ArquivoStorageService;
@@ -57,7 +59,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class})
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class})
 @Testcontainers(disabledWithoutDocker = true)
 class OcorrenciaServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -72,7 +75,6 @@ class OcorrenciaServiceIntegracaoTest {
     @Autowired private EntityManager em;
     @MockBean private ArquivoStorageService storage;
     @MockBean private AutorizacaoPort autorizacao;
-    @MockBean private UsuarioConsultaPort usuarios;
 
     private final Validator validador = Validation.buildDefaultValidatorFactory().getValidator();
 

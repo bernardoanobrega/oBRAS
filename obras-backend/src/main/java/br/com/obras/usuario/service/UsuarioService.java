@@ -3,6 +3,7 @@ package br.com.obras.usuario.service;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.port.UsuarioConsultaPort;
+import br.com.obras.shared.port.UsuarioResumo;
 import br.com.obras.usuario.domain.Permissao;
 import br.com.obras.usuario.domain.Usuario;
 import br.com.obras.usuario.dto.AtualizarUsuarioDto;
@@ -17,7 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UsuarioService implements UsuarioConsultaPort {
@@ -86,14 +90,19 @@ public class UsuarioService implements UsuarioConsultaPort {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Usuario> buscarEntidade(Long usuarioId) {
-        return usuarios.findById(usuarioId);
+    public Map<Long, String> nomes(Set<Long> usuarioIds) {
+        if (usuarioIds == null || usuarioIds.isEmpty()) return Map.of();
+        return usuarios.findAllById(usuarioIds).stream()
+                .collect(Collectors.toMap(Usuario::getId, Usuario::getNome));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Usuario> listarAtivos() {
-        return usuarios.findAll().stream().filter(Usuario::estaAtivo).toList();
+    public List<UsuarioResumo> listarAtivos() {
+        return usuarios.findAll().stream()
+                .filter(Usuario::estaAtivo)
+                .map(u -> new UsuarioResumo(u.getId(), u.getNome()))
+                .toList();
     }
 
     private Usuario obter(Long id) {

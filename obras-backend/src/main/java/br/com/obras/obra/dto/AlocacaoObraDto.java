@@ -1,10 +1,9 @@
 package br.com.obras.obra.dto;
 
 import br.com.obras.obra.domain.AlocacaoObra;
-import br.com.obras.usuario.domain.Cargo;
+import br.com.obras.shared.port.CargoResumo;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
 
 public record AlocacaoObraDto(
@@ -16,13 +15,10 @@ public record AlocacaoObraDto(
         LocalDate dataFim,
         List<CargoDto> cargos
 ) {
-    public static AlocacaoObraDto de(AlocacaoObra alocacao) {
-        String nome = alocacao.getUsuario().getNome();
-        List<CargoDto> cargos = alocacao.getCargos().stream()
-                .sorted(Comparator.comparing(Cargo::getNome))
-                .map(CargoDto::de)
-                .toList();
-        return new AlocacaoObraDto(alocacao.getId(), alocacao.getUsuario().getId(),
-                nome, nome, alocacao.getDataInicio(), alocacao.getDataFim(), cargos);
+    /** Nome e cargos vêm resolvidos pelo service (ADR-21: a alocação só tem os ids). */
+    public static AlocacaoObraDto de(AlocacaoObra alocacao, String nome, List<CargoResumo> cargos) {
+        return new AlocacaoObraDto(alocacao.getId(), alocacao.getUsuarioId(),
+                nome, nome, alocacao.getDataInicio(), alocacao.getDataFim(),
+                cargos.stream().map(CargoDto::de).toList());
     }
 }

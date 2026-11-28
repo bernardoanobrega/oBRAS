@@ -1,23 +1,19 @@
 package br.com.obras.shared.port;
 
-import br.com.obras.usuario.domain.Usuario;
-
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
+/** Consultas a usuários para outros módulos. Implementada pelo módulo usuario (ADR-22: só records). */
 public interface UsuarioConsultaPort {
 
     boolean estaAtivo(Long usuarioId);
 
-    default Optional<String> nome(Long usuarioId) {
-        return Optional.empty();
-    }
+    Optional<String> nome(Long usuarioId);
 
-    default Optional<Usuario> buscarEntidade(Long usuarioId) {
-        return Optional.empty();
-    }
+    /** Nomes em lote (uma consulta), por id. Ids inexistentes ficam fora do mapa. */
+    Map<Long, String> nomes(Set<Long> usuarioIds);
 
-    default List<Usuario> listarAtivos() {
-        return List.of();
-    }
+    List<UsuarioResumo> listarAtivos();
 }

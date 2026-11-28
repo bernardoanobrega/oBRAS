@@ -25,11 +25,10 @@ import br.com.obras.diario.repository.OcorrenciaRepository;
 import br.com.obras.diario.repository.ParalisacaoRepository;
 import br.com.obras.diario.repository.RegistroDiarioRepository;
 import br.com.obras.diario.repository.RegistroFotograficoRepository;
-import br.com.obras.obra.domain.AlocacaoObra;
-import br.com.obras.obra.domain.Obra;
-import br.com.obras.obra.service.ObraService;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
+import br.com.obras.shared.port.AlocacaoResumo;
+import br.com.obras.shared.port.ObraEquipePort;
 import br.com.obras.shared.security.CurrentUser;
 import br.com.obras.shared.storage.ArquivoArmazenado;
 import br.com.obras.shared.storage.ArquivoStorageService;
@@ -46,6 +45,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -62,7 +62,8 @@ public class DiarioService {
     private final OcorrenciaRepository ocorrencias;
     private final ParalisacaoRepository paralisacoes;
     private final RegistroFotograficoRepository fotos;
-    private final ObraService obras;
+    /** Obra e equipe vêm do módulo obra por port, sem importá-lo (ADR-21/22). */
+    private final ObraEquipePort obras;
     private final AuditoriaService auditoria;
     private final ArquivoStorageService storage;
     private final DiarioMapper mapper;
@@ -73,7 +74,7 @@ public class DiarioService {
         OcorrenciaRepository ocorrencias,
         ParalisacaoRepository paralisacoes,
         RegistroFotograficoRepository fotos,
-        ObraService obras,
+        ObraEquipePort obras,
         AuditoriaService auditoria,
         ArquivoStorageService storage,
         DiarioMapper mapper,
@@ -92,7 +93,7 @@ public class DiarioService {
 
     @Transactional(readOnly = true)
     public List<DiarioResumoDto> listar(Long obraId) {
-        obras.obterEntidade(obraId);
+        obras.exigirObra(obraId);
         List<RegistroDiario> lista = diarios.listarPorObra(obraId);
         if (lista.isEmpty()) return List.of();
 
@@ -111,7 +112,7 @@ public class DiarioService {
         RegistroDiario diario = criarDiario(
             obraId, dto.data(), dto.clima(), dto.descricao(), dto.equipePresenteIds()
         );
-        return mapper.paraDto(diario, List.of(), List.of());
+        return mapper.paraDto(diario, List.of(), List.of(), pessoasDe(diario, List.of()));
     }
 
     @Transactional(readOnly = true)
@@ -171,7 +172,8 @@ public class DiarioService {
 
         auditoria.registrar(ocorrencia.getAuditavel(), AcaoAuditoria.EDICAO, null);
         Ocorrencia salva = ocorrencias.saveAndFlush(ocorrencia);
-        return mapper.paraDto(salva, fotos.listarPorOcorrencia(salva.getId()));
+        return mapper.paraDto(salva, fotos.listarPorOcorrencia(salva.getId()),
+            obras.resumos(List.of(salva.getAlocacaoObraId())));
     }
 
     /** Exclusão lógica da ocorrência e das fotos dela, cada uma auditada (L36). */
@@ -201,7 +203,7 @@ public class DiarioService {
     }
 
     private OcorrenciaDto tentarOcorrenciaRapida(Long obraId, NovaOcorrenciaRapidaDto dto) {
-        obras.obterEntidade(obraId);
+        obras.exigirObra(obraId);
         RegistroDiario diario = diarios.buscarAtivoPorData(obraId, dto.data()).orElse(null);
         if (diario == null) {
             if (dto.clima() == null) {
@@ -276,13 +278,13 @@ public class DiarioService {
         String descricao,
         Set<Long> equipeIds
     ) {
-        Obra obra = obras.obterEntidade(obraId);
+        obras.exigirObra(obraId);
         if (diarios.buscarAtivoPorData(obraId, data).isPresent()) {
             throw new DiarioDuplicadoException();
         }
-        List<AlocacaoObra> equipe = validarEquipe(obraId, equipeIds);
+        Set<Long> equipe = validarEquipe(obraId, equipeIds);
         Auditavel auditavel = auditoria.criar(AcaoAuditoria.CRIACAO, null);
-        RegistroDiario diario = RegistroDiario.criar(auditavel, obra, data, clima, descricao, equipe);
+        RegistroDiario diario = RegistroDiario.criar(auditavel, obraId, data, clima, descricao, equipe);
         try {
             return diarios.saveAndFlush(diario);
         } catch (DataIntegrityViolationException e) {
@@ -300,10 +302,11 @@ public class DiarioService {
         LocalDateTime dataHora,
         ParalisacaoDto paralisacao
     ) {
-        Long obraId = diario.getObra().getId();
-        AlocacaoObra autor = obterAutor(obraId);
+        AlocacaoResumo autor = obterAutor(diario.getObraId());
         Auditavel auditavel = auditoria.criar(AcaoAuditoria.CRIACAO, null);
-        Ocorrencia ocorrencia = Ocorrencia.criar(auditavel, diario, autor, dataHora, categoria, descricao);
+        Ocorrencia ocorrencia = Ocorrencia.criar(
+            auditavel, diario, autor.alocacaoId(), dataHora, categoria, descricao
+        );
         ocorrencia = ocorrencias.saveAndFlush(ocorrencia);
         if (paralisacao != null) {
             Paralisacao criada = paralisacoes.saveAndFlush(Paralisacao.criar(
@@ -311,19 +314,20 @@ public class DiarioService {
             ));
             ocorrencia.definirParalisacao(criada);
         }
-        return mapper.paraDto(ocorrencia, List.of()); // recém-criada: ainda sem fotos
+        // recém-criada: ainda sem fotos; o autor já veio resolvido
+        return mapper.paraDto(ocorrencia, List.of(), Map.of(autor.alocacaoId(), autor));
     }
 
-    private List<AlocacaoObra> validarEquipe(Long obraId, Set<Long> ids) {
-        if (ids.isEmpty()) return List.of();
-        List<AlocacaoObra> encontradas = obras.alocacoesAtivasPorIds(obraId, ids);
+    private Set<Long> validarEquipe(Long obraId, Set<Long> ids) {
+        if (ids.isEmpty()) return Set.of();
+        List<AlocacaoResumo> encontradas = obras.alocacoesAtivasPorIds(obraId, ids);
         if (encontradas.size() != ids.size()) {
             throw new RegraNegocioException("Equipe presente contém alocação inválida ou inativa");
         }
-        return encontradas;
+        return ids;
     }
 
-    private AlocacaoObra obterAutor(Long obraId) {
+    private AlocacaoResumo obterAutor(Long obraId) {
         return obras.alocacaoAtiva(obraId, CurrentUser.id())
             .orElseThrow(() -> new RegraNegocioException(
                 "Usuário autenticado não está alocado ativamente na obra"
@@ -345,13 +349,20 @@ public class DiarioService {
             .orElseThrow(() -> new RecursoNaoEncontradoException("RegistroFotografico", fotoId));
     }
 
-    /**  de Detalhe do diário: 1 consulta ocorrências (com autor) + 1 de fotos ativas. */
+    /**
+     * Detalhe do diário: 1 consulta de ocorrências + 1 de fotos ativas + 1 busca em lote
+     * dos nomes da equipe presente e dos autores (ADR-21), sem N+1.
+     */
     private DiarioDto montarDiario(RegistroDiario diario) {
-        return mapper.paraDto(
-            diario,
-            ocorrencias.listarPorDiario(diario.getId()),
-            fotos.listarPorDiario(diario.getId())
-        );
+        List<Ocorrencia> lista = ocorrencias.listarPorDiario(diario.getId());
+        return mapper.paraDto(diario, lista, fotos.listarPorDiario(diario.getId()), pessoasDe(diario, lista));
+    }
+
+    /** Nomes da equipe presente e dos autores das ocorrências, numa só chamada ao módulo obra. */
+    private Map<Long, AlocacaoResumo> pessoasDe(RegistroDiario diario, List<Ocorrencia> lista) {
+        Set<Long> ids = new HashSet<>(diario.getEquipePresenteIds());
+        lista.forEach(o -> ids.add(o.getAlocacaoObraId()));
+        return obras.resumos(ids);
     }
 
     private boolean mensagemContem(Throwable erro, String trecho) {
