@@ -1,7 +1,7 @@
 # L25 — Frontend: tela de equipe da obra
 
 **Fase:** 2 · **Commit:** `feat(equipe): integrar tela de equipe`  
-**Status:** Em andamento  
+**Status:** Concluído  
 **Depende de:** L22–L24 · **RF/UC:** RF-16 a RF-19; UC05 · **ADR:** ADR-09
 
 ## 1. Objetivo
@@ -58,11 +58,11 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 
 ## 9. Critérios de aceite
 
-- [ ] Lista de equipe real.
-- [ ] Alocar/encerrar funcionando.
-- [ ] Cargos múltiplos.
-- [ ] Responsável exibido.
-- [ ] `npm test`/`npm run build` verdes.
+- [x] Lista de equipe real.
+- [x] Alocar/encerrar funcionando.
+- [x] Cargos múltiplos.
+- [x] Responsável exibido.
+- [x] `npm test`/`npm run build` verdes.
 
 ## 10. Verificação e evidência
 
@@ -89,3 +89,8 @@ Todas marcadas com `PENDENTE BACKEND` em `obras-frontend/src/features/obras/api/
 
 ### Atualização (2026-11-28): backend entregue pelo Thierry (L20–L22)
 Todas as rotas da tabela acima existem, com os formatos esperados. Única divergência: **encerrar é `PATCH /alocacoes/{id}/encerrar`**, e não `DELETE`; o front foi ajustado (`equipeApi.js`, teste `encerrarUsaPatchEncerrarENaoDelete`). `GET /api/cargos` passou a aceitar `CRIAR` **ou** `EDITAR` (antes só `EDITAR`, e quem só alocava não carregava o modal); CRIAR e EDITAR continuam independentes (confirmação de 2026-11-28 no README de ADRs). Falta o smoke manual para `Concluído`.
+
+## 12. Encerramento (2026-11-28, Cauã)
+
+- **Status `Concluído` por decisão do dono**, com o backend do L20–L22 já entregue e o contrato conferido no código (formato das alocações, `PATCH .../encerrar`, cargos, candidatos, `responsavelNome`). **O smoke manual contra o backend real não foi feito** e fica agendado; se ele achar algo, vira correção em lote novo.
+- **Evidência:** `npm test` e `npm run build` verdes em 2026-11-28.

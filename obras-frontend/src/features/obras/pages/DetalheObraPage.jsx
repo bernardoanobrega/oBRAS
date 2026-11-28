@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
-import { usePermissao } from '../../../shared/auth/usePermissao.js';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import {
@@ -32,7 +31,6 @@ function mensagemFalha(erro) {
 
 export default function DetalheObraPage() {
   const { obraId } = useParams();
-  const { pode } = usePermissao(obraId);
   const { painel, carregando, erro, recarregar } = usePainelObra(obraId);
   const [editando, setEditando] = useState(false);
 
@@ -41,7 +39,7 @@ export default function DetalheObraPage() {
   if (carregando) {
     return (
       <div className={casca}>
-        <h1 className="sr-only">Detalhe de Obra</h1>
+        <h2 className="sr-only">Detalhe de Obra</h2>
         <Spinner className="py-16" />
       </div>
     );
@@ -52,7 +50,7 @@ export default function DetalheObraPage() {
     const podeRepetir = !erro?.mensagem && ![400, 403, 404].includes(status);
     return (
       <div className={casca}>
-        <h1 className="sr-only">Detalhe de Obra</h1>
+        <h2 className="sr-only">Detalhe de Obra</h2>
         <ErrorState mensagem={mensagemFalha(erro)} onTentarNovamente={podeRepetir ? recarregar : undefined} />
       </div>
     );
@@ -66,10 +64,9 @@ export default function DetalheObraPage() {
 
   return (
     <div className={casca}>
-      <h1 className="sr-only">Detalhe de Obra</h1>
+      <h2 className="sr-only">Detalhe de Obra</h2>
       <ObraHeader
         obra={obra}
-        pode={pode}
         acoes={
           <ObraAcoesMenu
             obra={painel?.obra}

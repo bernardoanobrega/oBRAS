@@ -13,7 +13,8 @@ export default function ObraLayout() {
 
   return (
     <div>
-      <h1 className="mb-3 text-xl font-semibold">Obra #{obraId}</h1>
+      {/* h2: o h1 da tela é o título do AppShell (auditoria L44, um h1 por página) */}
+      <h2 className="mb-3 text-xl font-semibold">Obra #{obraId}</h2>
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-borda" aria-label="Abas da obra">
         {abas.map((a) => (
           <NavLink
