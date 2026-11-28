@@ -72,7 +72,7 @@
 | L40 | Testes da Fase 3 | 3 | Cauã | L26–L39 | 8 | Em revisão |
 | L41 | Serviço agregador do painel | 4 | Thierry | L31–L36 | 11 | Concluído |
 | L42 | API do painel e contrato | 4 | Thierry | L41 | 7 | Concluído |
-| L43 | Frontend: mover DetalheObra para a feature | 4 | Cauã | L42 | 4 | Em revisão |
+| L43 | Frontend: mover DetalheObra para a feature | 4 | Cauã | L42 | 4 | Concluído |
 | L44 | Frontend: integrar shell, router, http e permissão | 4 | Cauã | L43 | 6 | Em revisão |
 | L45 | Frontend: substituir mock por dados reais | 4 | Cauã | L44 | 8 | Em revisão |
 | L46 | Frontend: aplicar cortes de escopo do mockup | 4 | Cauã | L45 | 8 | Em revisão |

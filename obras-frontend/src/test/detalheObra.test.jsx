@@ -463,6 +463,14 @@ describe('componentes extraídos', () => {
     expect(html).not.toContain('FRENTE DE TRABALHO');
   });
 
+  it('equipeSemBotoesSemAcao', () => {
+    // auditoria L43: telefone/e-mail não tinham ação; contato, se existir, fica no perfil do usuário
+    const html = renderToStaticMarkup(<EquipeResumo equipe={EQUIPE} />);
+    expect(html).not.toContain('Ligar para');
+    expect(html).not.toContain('Enviar e-mail');
+    expect(html).not.toContain('<button');
+  });
+
   it('OcorrenciasRecentes lista ocorrências sem link morto', () => {
     const html = renderToStaticMarkup(<OcorrenciasRecentes ocorrencias={OCORRENCIAS} />);
     expect(html).toContain(OCORRENCIAS[0].texto);
