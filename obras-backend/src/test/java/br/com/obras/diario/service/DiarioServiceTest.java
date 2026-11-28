@@ -218,7 +218,7 @@ class DiarioServiceTest {
     }
 
     @Test
-    void anexarFotoRejeitaPdfEDescarta() {
+    void anexarFotoRejeitaPdfEArquivoFalsoSemGravar() {
         Obra obra = obra();
         RegistroDiario diario = diario(auditavel(100L), obra);
         Ocorrencia ocorrencia = Ocorrencia.criar(
@@ -227,16 +227,20 @@ class DiarioServiceTest {
         ReflectionTestUtils.setField(ocorrencia, "id", 300L);
         when(ocorrencias.buscar(OBRA_ID, 300L)).thenReturn(Optional.of(ocorrencia));
 
-        MultipartFile arquivo = mock(MultipartFile.class);
-        when(storage.armazenar(arquivo)).thenReturn(
-            new ArquivoArmazenado("fachada.pdf", "PDF", 10, "2026/11/x.pdf")
-        );
+        MultipartFile pdf = mock(MultipartFile.class);
+        MultipartFile falso = mock(MultipartFile.class);
+        when(storage.formatoReconhecido(pdf)).thenReturn(Optional.of("PDF"));
+        when(storage.formatoReconhecido(falso)).thenReturn(Optional.empty());
 
-        RegraNegocioException e = assertThrows(
-            RegraNegocioException.class, () -> service.anexarFoto(OBRA_ID, 300L, arquivo, "Fachada")
-        );
-        assertEquals("Fotos: use PNG ou JPG", e.getMessage());
-        verify(storage).descartar("2026/11/x.pdf");
+        // D3 (L35): a regra das fotos é conferida antes do storage gravar qualquer coisa
+        for (MultipartFile arquivo : List.of(pdf, falso)) {
+            RegraNegocioException e = assertThrows(
+                RegraNegocioException.class, () -> service.anexarFoto(OBRA_ID, 300L, arquivo, "Fachada")
+            );
+            assertEquals("Fotos: use PNG ou JPG", e.getMessage());
+        }
+        verify(storage, never()).armazenar(any());
+        verify(storage, never()).descartar(any());
         verifyNoInteractions(fotos);
     }
 

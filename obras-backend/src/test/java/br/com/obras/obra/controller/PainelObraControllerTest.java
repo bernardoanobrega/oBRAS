@@ -160,9 +160,9 @@ class PainelObraControllerTest {
             () -> assertEquals(Set.of("alocacaoId", "usuarioId", "nome"),
                 nomes(ocorrencia.get("autor"))),
             () -> assertEquals(Set.of("inicio", "fim"), nomes(ocorrencia.get("paralisacao"))),
-            () -> assertEquals(Set.of("id", "ocorrenciaId", "nomeArquivo", "legenda", "dataEnvio"),
+            () -> assertEquals(Set.of("id", "ocorrenciaId", "nomeArquivo", "legenda", "dataEnvio", "contentType"),
                 nomes(ocorrencia.get("fotos").get(0))),
-            () -> assertEquals(Set.of("id", "ocorrenciaId", "nomeArquivo", "legenda", "dataEnvio"),
+            () -> assertEquals(Set.of("id", "ocorrenciaId", "nomeArquivo", "legenda", "dataEnvio", "contentType"),
                 nomes(n.get("fotos").get(0))),
             () -> assertEquals(2, n.get("ocorrencias").size()),
             () -> assertEquals(Set.of("id", "diarioId", "categoria", "descricao", "dataHora", "autor",
@@ -243,7 +243,7 @@ class PainelObraControllerTest {
 
     private static PainelObraDto painelPopulado() {
         FotoDto foto = new FotoDto(12L, 9L, "foto.png", "Foto da obra",
-            LocalDateTime.of(2026, 11, 11, 10, 31));
+            LocalDateTime.of(2026, 11, 11, 10, 31), "image/png");
         OcorrenciaDto ocorrencia = new OcorrenciaDto(
             9L, 8L, "SEGURANCA", "Ocorrência da obra",
             LocalDateTime.of(2026, 11, 11, 10, 30),

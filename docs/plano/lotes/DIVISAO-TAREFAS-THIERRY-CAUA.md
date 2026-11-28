@@ -64,7 +64,7 @@
 | L32 | Serviço de ocorrências e paralisações | 3 | Cauã | L31 | 12 | Concluído |
 | L33 | Ocorrência rápida e diário automático | 3 | Cauã | L32 | 9 | Concluído |
 | L34 | API de diário e ocorrências | 3 | Cauã | L31–L33 | 7 | Concluído |
-| L35 | Upload e download de fotos | 3 | Cauã | L34 | 10 | Em revisão |
+| L35 | Upload e download de fotos | 3 | Cauã | L34 | 10 | Concluído |
 | L36 | Exclusão lógica e auditoria do diário | 3 | Cauã | L31–L35 | 7 | Em revisão |
 | L37 | Frontend: DiarioPage mobile-first | 3 | Cauã | L34, L36 | 7 | Em revisão |
 | L38 | Frontend: ocorrências e paralisações | 3 | Cauã | L37 | 7 | Em revisão |

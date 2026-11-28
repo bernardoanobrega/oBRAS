@@ -231,7 +231,7 @@ class DiarioControllerTest {
         permitir("CRIAR");
         when(service.ocorrenciaRapida(eq(OBRA_ID), any())).thenReturn(ocorrenciaDto());
         when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), isNull()))
-                .thenReturn(new FotoDto(30L, 7L, "foto.jpg", null, DEZ_HORAS));
+                .thenReturn(new FotoDto(30L, 7L, "foto.jpg", null, DEZ_HORAS, "image/jpeg"));
 
         mvc.perform(json(post(OBRA + "/ocorrencias-rapidas"), RAPIDA_SEM_CLIMA).with(usuarioLogado()))
                 .andExpect(status().isCreated());
@@ -284,13 +284,13 @@ class DiarioControllerTest {
     void rejeitaArquivoComExtensaoFalsa() throws Exception {
         permitir("CRIAR");
         when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
-                .thenThrow(new RegraNegocioException("Formato não permitido. Use PDF, PNG ou JPG"));
+                .thenThrow(new RegraNegocioException("Fotos: use PNG ou JPG"));
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
                         .file(FotoFixtures.extensaoFalsa("extensao-falsa.jpg"))
                         .with(usuarioLogado()))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.mensagem").value("Formato não permitido. Use PDF, PNG ou JPG"));
+                .andExpect(jsonPath("$.mensagem").value("Fotos: use PNG ou JPG"));
     }
 
     @Test
@@ -431,7 +431,7 @@ class DiarioControllerTest {
     }
 
     private static FotoDto fotoDto() {
-        return new FotoDto(30L, 7L, "foto.jpg", null, DEZ_HORAS);
+        return new FotoDto(30L, 7L, "foto.jpg", null, DEZ_HORAS, "image/jpeg");
     }
 
     private static DiarioDto diarioDto() {
