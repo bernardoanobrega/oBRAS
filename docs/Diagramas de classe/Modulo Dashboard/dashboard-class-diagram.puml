@@ -1,0 +1,114 @@
+@startuml dashboard-class-diagram
+title OBRAS - Diagrama de Classes (Módulo Dashboard Multi-obras · UC03, RF-09 a RF-13)
+
+skinparam classAttributeIconSize 0
+skinparam ClassFontSize 14
+skinparam classBackgroundColor<<externa>> #EEEEEE
+skinparam classBorderColor<<externa>> #888888
+hide empty members
+
+' ===== SERVICES PÚBLICOS DE OUTROS MÓDULOS (somente leitura) =====
+class ObraService <<externa>>
+class OrcamentoService <<externa>>
+class CronogramaService <<externa>>
+class EstoqueService <<externa>>
+class AlocacaoEquipamentoService <<externa>>
+
+' ===== DOMÍNIO (sem persistência própria) =====
+class SituacaoObra <<record>> {
+  +TOLERANCIA_ATRASO_DIAS : int = 7
+  -obraId : Long
+  -obraNome : String
+  -statusObra : String
+  -totalOrcado : BigDecimal [0..1]
+  -totalRealizado : BigDecimal [0..1]
+  -percentualExecutado : BigDecimal [0..1]
+  -saudeFinanceira : String [0..1]
+  -avancoFisico : Double [0..1]
+  -avancoPlanejado : Double [0..1]
+  -desvioPrazoDias : Integer [0..1]
+  -fasesAtrasadas : Integer [0..1]
+  -materiaisEsgotados : int
+  -materiaisAbaixoMinimo : int
+  -devolucoesAtrasadas : int
+  --
+  +estaAtiva() : Boolean
+  +possuiOrcamento() : Boolean
+  +avaliarAlertas() : List<Alerta>
+  +classificar() : SituacaoGeral
+}
+
+class Alerta <<record>> {
+  -tipo : TipoAlerta
+  -obraId : Long
+  -obraNome : String
+  -mensagem : String
+  --
+  +nivel() : NivelAlerta
+  +ehCritico() : Boolean
+}
+
+class IndicadoresCarteira <<record>> {
+  -totalObras : int
+  -obrasAtivas : int
+  -totalOrcado : BigDecimal
+  -totalRealizado : BigDecimal
+  -percentualExecutado : BigDecimal [0..1]
+  -avancoFisicoMedio : Double [0..1]
+  -alertasCriticos : int
+  -alertasAtencao : int
+  --
+  +{static} consolidar(obras : List<SituacaoObra>, alertas : List<Alerta>) : IndicadoresCarteira
+}
+
+enum TipoAlerta {
+  ORCAMENTO_ESTOURADO
+  ORCAMENTO_EM_ATENCAO
+  PRAZO_EM_ATRASO
+  FASES_ATRASADAS
+  MATERIAL_ESGOTADO
+  MATERIAL_ABAIXO_MINIMO
+  DEVOLUCAO_ATRASADA
+  OBRA_PARALISADA
+  --
+  -nivel : NivelAlerta
+  -titulo : String
+}
+
+enum NivelAlerta {
+  CRITICO
+  ATENCAO
+}
+
+enum SituacaoGeral {
+  NORMAL
+  ATENCAO
+  CRITICA
+  --
+  +{static} de(alertas : List<Alerta>) : SituacaoGeral
+}
+
+class DashboardService <<Service>> {
+  +consolidar() : DashboardDto
+  +detalharAlerta(obraId : Long, tipo : TipoAlerta) : AlertaDetalheDto
+}
+
+' ===== RELACIONAMENTOS =====
+DashboardService ..> ObraService : obras visíveis
+DashboardService ..> OrcamentoService : saúde financeira (RF-10)
+DashboardService ..> CronogramaService : prazo e fases (RF-09)
+DashboardService ..> EstoqueService : saldos
+DashboardService ..> AlocacaoEquipamentoService : devoluções
+DashboardService ..> SituacaoObra : monta
+DashboardService ..> IndicadoresCarteira : consolida (RF-12)
+SituacaoObra ..> Alerta : gera (RF-11)
+Alerta --> TipoAlerta
+TipoAlerta --> NivelAlerta
+SituacaoObra ..> SituacaoGeral
+
+note right of SituacaoObra
+  Obras CONCLUIDA ou CANCELADA não geram alertas.
+  Indicador nulo = obra sem orçamento/cronograma
+  (ou com eles cancelados); nunca vira zero.
+end note
+@enduml
