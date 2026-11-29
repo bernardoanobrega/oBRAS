@@ -27,7 +27,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class AlocacaoEquipamentoRepositoryTest {
 
     private static final Long OBRA_A = 100L;

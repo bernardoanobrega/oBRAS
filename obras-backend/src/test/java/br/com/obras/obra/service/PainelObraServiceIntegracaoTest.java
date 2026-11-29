@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
         PainelObraService.class, DiarioService.class, DiarioMapper.class, AuditoriaService.class,
         ObraService.class, ObraMapper.class, EquipeMembroMapper.class, PainelObraServiceIntegracaoTest.RelogioFixo.class})
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class PainelObraServiceIntegracaoTest {
     private static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
     private static final LocalDate HOJE = LocalDate.of(2026, 11, 26);
