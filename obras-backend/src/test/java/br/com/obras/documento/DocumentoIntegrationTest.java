@@ -59,7 +59,8 @@ class DocumentoIntegrationTest {
         autenticar();
     }
     Long criarObra(String nome) {
-        return jdbc.queryForObject("INSERT INTO obra(nome,tipologia,endereco,inicio_previsto,fim_previsto,status,responsavel_id) VALUES (?,'RESIDENCIAL','Rua teste',CURRENT_DATE,CURRENT_DATE,'PLANEJADA',?) RETURNING id",Long.class,nome,usuario);
+        Long auditavel = jdbc.queryForObject("INSERT INTO auditavel(excluido) VALUES (false) RETURNING id",Long.class);
+        return jdbc.queryForObject("INSERT INTO obra(nome,tipologia,endereco,inicio_previsto,fim_previsto,status,responsavel_id,auditavel_id) VALUES (?,'RESIDENCIAL','Rua teste',CURRENT_DATE,CURRENT_DATE,'PLANEJADA',?,?) RETURNING id",Long.class,nome,usuario,auditavel);
     }
     @AfterEach void limparContexto() { SecurityContextHolder.clearContext(); }
     MockMultipartFile pdf() { return new MockMultipartFile("arquivo","projeto.pdf","application/pdf","%PDF-1.4\nconteudo de teste".getBytes()); }
