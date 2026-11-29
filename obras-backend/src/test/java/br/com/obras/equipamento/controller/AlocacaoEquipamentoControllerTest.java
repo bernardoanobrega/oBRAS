@@ -1,17 +1,22 @@
 package br.com.obras.equipamento.controller;
 
 import static br.com.obras.equipamento.controller.PermissoesEquipamento.MODULO;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import br.com.obras.equipamento.domain.StatusEquipamento;
 import br.com.obras.equipamento.dto.AlocarEquipamentoDto;
 import br.com.obras.equipamento.dto.DevolverEquipamentoDto;
 import br.com.obras.equipamento.dto.ProrrogarAlocacaoDto;
 import br.com.obras.equipamento.dto.TransferirEquipamentoDto;
 import br.com.obras.equipamento.service.AlocacaoEquipamentoService;
+import br.com.obras.equipamento.service.EquipamentoService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
@@ -24,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -49,6 +55,9 @@ class AlocacaoEquipamentoControllerTest {
     @MockBean
     private AlocacaoEquipamentoService alocacaoService;
 
+    @MockBean
+    private EquipamentoService equipamentoService;
+
     @MockBean(name = "perm")
     private PermissaoFalsa perm;
 
@@ -60,6 +69,7 @@ class AlocacaoEquipamentoControllerTest {
     static Stream<Arguments> requisicoes() {
         return Stream.of(
                 Arguments.of("GET", "/api/obras/1/equipamentos", null),
+                Arguments.of("GET", "/api/obras/1/equipamentos/disponiveis", null),
                 Arguments.of("POST", "/api/obras/1/equipamentos/7/alocacoes", CORPO_ALOCAR),
                 Arguments.of("PATCH", "/api/obras/1/equipamentos/7/devolver", CORPO_DEVOLVER),
                 Arguments.of("PATCH", "/api/obras/1/equipamentos/7/transferir", CORPO_TRANSFERIR),
@@ -88,6 +98,17 @@ class AlocacaoEquipamentoControllerTest {
         when(alocacaoService.listarAtivasDaObra(OBRA)).thenReturn(List.of());
 
         mockMvc.perform(requisicao("GET", "/api/obras/1/equipamentos", null)).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Lista equipamentos disponíveis quando tem permissão de visualizar na obra")
+    void listaDisponiveisQuandoTemPermissaoDeVisualizarNaObra() throws Exception {
+        when(perm.pode(OBRA, MODULO, "VISUALIZAR")).thenReturn(true);
+        when(equipamentoService.listar(eq(StatusEquipamento.DISPONIVEL), isNull(), isNull(), any()))
+                .thenReturn(Page.empty());
+
+        mockMvc.perform(requisicao("GET", "/api/obras/1/equipamentos/disponiveis", null))
+                .andExpect(status().isOk());
     }
 
     @Test
