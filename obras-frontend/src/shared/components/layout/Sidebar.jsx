@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { HardHat } from 'lucide-react';
 import { version } from '../../../../package.json';
+import Logo from '../marca/Logo.jsx';
 import { useMenu } from './useMenu.js';
 
 const AMBIENTE = import.meta.env.PROD ? 'Produção' : 'Desenvolvimento';
@@ -11,11 +11,8 @@ export default function Sidebar() {
   const itens = useMenu();
   return (
     <aside className="hidden w-60 shrink-0 flex-col bg-menu md:flex">
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-menu-ativo px-5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-fundo">
-          <HardHat size={18} aria-hidden="true" />
-        </span>
-        <span className="font-semibold text-texto">Gestor de Obras</span>
+      <div className="flex h-14 shrink-0 items-center border-b border-menu-ativo px-5">
+        <Logo className="h-11 w-auto" />
       </div>
 
       <p className="px-7 pb-4 pt-7 text-sm font-semibold uppercase tracking-wide text-menu-texto">
