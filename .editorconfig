@@ -1,0 +1,28 @@
+# Padrão de Programação oBRAS (§5.5, §7 e §13): UTF-8, LF, sem espaço no fim da linha e
+# linha em branco no fim do arquivo. Java, SQL e XML com 4 espaços; front e configs com 2.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{java,sql,xml}]
+indent_size = 4
+max_line_length = 120
+
+[*.{js,jsx,json,yml,yaml,css,html}]
+indent_size = 2
+max_line_length = 100
+
+[*.md]
+indent_size = 2
+# Em Markdown, dois espaços no fim da linha forçam quebra de linha.
+trim_trailing_whitespace = false
+
+[*.{puml,png,jpg,pdf}]
+insert_final_newline = false
+trim_trailing_whitespace = false

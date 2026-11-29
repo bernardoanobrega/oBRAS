@@ -12,6 +12,12 @@ export PATH="$JAVA_HOME/bin:$PATH"
 mvn test
 ```
 
+## Integração contínua e padrões do repositório
+- `.github/workflows/ci.yml` roda em todo PR e push para `develop`/`main`: testes do backend (com Testcontainers e o
+  `DocumentoIntegrationTest` num Postgres descartável), testes e build do front e os testes E2E (Playwright).
+- `.github/pull_request_template.md` traz o checklist do PR (§12); `.editorconfig` padroniza UTF-8, LF e indentação.
+- Modelo de commit: `git config commit.template .gitmessage`.
+
 ## Subir em desenvolvimento
 ```bash
 docker compose up -d db                      # Postgres
