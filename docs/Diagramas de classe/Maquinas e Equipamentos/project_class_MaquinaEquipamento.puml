@@ -14,18 +14,13 @@ class Usuario <<externa>>
 abstract class Auditavel <<externa>>
 
 class Obra <<externa>> {
-  -id : int
+  -id : Long
   -status : StatusObra
-}
-
-class CanteiroDeObras <<externa>> {
-  -id : int
-  -idObra : int
 }
 
 ' ===== NÚCLEO =====
 class Equipamento <<Entity>> {
-  -id : int
+  -id : Long
   -codigoPatrimonio : String
   -descricao : String
   -tipo : TipoEquipamento
@@ -34,27 +29,27 @@ class Equipamento <<Entity>> {
   +editar(descricao : String, tipo : TipoEquipamento) : void
   +desativar() : void
   +reativar() : void
-  +alocar(canteiro : CanteiroDeObras, prevDevolucao : Date, responsavel : Usuario, observacao : String) : AlocacaoEquipamento
+  +alocar(obra : Obra, prevDevolucao : LocalDate, responsavel : Usuario, observacao : String) : AlocacaoEquipamento
   +devolver(observacao : String) : void
-  +transferir(destino : CanteiroDeObras, prevDevolucao : Date, responsavel : Usuario, observacao : String) : AlocacaoEquipamento
+  +transferir(destino : Obra, prevDevolucao : LocalDate, responsavel : Usuario, observacao : String) : AlocacaoEquipamento
   +alocacaoAtiva() : AlocacaoEquipamento
-  +localizacaoAtual() : CanteiroDeObras
+  +obraAtual() : Obra
   +estaAtrasado() : boolean
 }
 
 class AlocacaoEquipamento <<Entity>> {
-  -id : int
-  -idEquipamento : int
-  -idCanteiro : int
-  -idResponsavel : int
-  -dataInicio : Date
-  -dataPrevistaDevolucao : Date
-  -dataFim : Date
+  -id : Long
+  -idEquipamento : Long
+  -idObra : Long
+  -idResponsavel : Long
+  -dataInicio : LocalDate
+  -dataPrevistaDevolucao : LocalDate
+  -dataFim : LocalDate
   -observacao : String
   -observacaoDevolucao : String
   --
-  +prorrogar(novaDataPrevista : Date) : void
-  +encerrar(dataFim : Date, observacao : String) : void
+  +prorrogar(novaDataPrevista : LocalDate) : void
+  +encerrar(dataFim : LocalDate, observacao : String) : void
   +estaAtiva() : boolean
   +estaAtrasada() : boolean
 }
@@ -81,9 +76,8 @@ enum StatusObra <<externa>> {
 }
 
 ' ===== RELAÇÕES =====
-Obra "1" *-- "1..*" CanteiroDeObras : possui
 Equipamento "1" *-- "0..*" AlocacaoEquipamento : historico
-CanteiroDeObras "1" --> "0..*" AlocacaoEquipamento : recebe
+Obra "1" --> "0..*" AlocacaoEquipamento : recebe
 Usuario "1" --> "0..*" AlocacaoEquipamento : responsavel por
 Auditavel <|-- Equipamento
 Auditavel <|-- AlocacaoEquipamento
