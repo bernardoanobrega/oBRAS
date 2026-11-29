@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Badge from '../../../shared/components/ui/Badge.jsx';
 import { formatarMoeda, formatarPercentual } from '../../../shared/utils/formatadores.js';
 import {
   contar,
   ordenarPorSituacao,
+  rotaDaObra,
   rotuloStatusObra,
   situacaoObra,
   textoDesvioPrazo,
@@ -47,8 +48,13 @@ function Avanco({ realizado, planejado }) {
   );
 }
 
-/** Indicadores de prazo e de situação financeira por obra (RF-09, RF-10). */
+/**
+ * Indicadores de prazo e de situação financeira por obra (RF-09, RF-10).
+ * A linha inteira abre a obra; o nome continua sendo link para quem navega pelo teclado.
+ */
 export default function TabelaObras({ obras }) {
+  const navegar = useNavigate();
+
   return (
     <section className="rounded-xl border border-borda bg-superficie shadow-sm">
       <header className="flex items-center justify-between gap-2 px-5 py-4">
@@ -71,10 +77,15 @@ export default function TabelaObras({ obras }) {
             {ordenarPorSituacao(obras).map((obra) => {
               const situacao = situacaoObra(obra.situacao);
               return (
-                <tr key={obra.obraId} className="hover:bg-superficie-alta">
+                <tr
+                  key={obra.obraId}
+                  onClick={() => navegar(rotaDaObra(obra.obraId))}
+                  className="cursor-pointer hover:bg-superficie-alta"
+                >
                   <td className="px-5 py-3">
                     <Link
-                      to={`/obras/${obra.obraId}/resumo`}
+                      to={rotaDaObra(obra.obraId)}
+                      onClick={(e) => e.stopPropagation()}
                       className="font-medium text-texto hover:text-brand"
                     >
                       {obra.nome}
