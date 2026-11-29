@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Package, Plus, Search } from 'lucide-react';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import Modal from '../../../shared/components/ui/Modal.jsx';
@@ -68,6 +68,10 @@ export default function MateriaisPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <Package className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h1 className="text-xl font-semibold">Catálogo de Materiais</h1>
+        </div>
         <Can modulo="ESTOQUE" acao="CRIAR">
           <Button onClick={() => abrirModal(null)}>
             <Plus size={16} /> Novo Material

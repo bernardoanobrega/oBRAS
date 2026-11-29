@@ -88,6 +88,26 @@ describe('ObrasPage', () => {
     expect(comDados).toContain('tabindex="0"');
   });
 
+  it('badgesUsamCorPorStatus', () => {
+    const status = ['PLANEJADA', 'EM_ANDAMENTO', 'PARALISADA', 'CANCELADA', 'CONCLUIDA'];
+    useObras.mockReturnValue(estadoLista({
+      obras: status.map((s, indice) => ({ ...OBRA_DTO, id: indice + 1, nome: `Obra ${s}`, status: s })),
+    }));
+
+    const html = renderPagina();
+    const casos = {
+      Planejada: 'bg-superficie-alta/60 text-texto-suave border-borda',
+      'Em Andamento': 'bg-acento-claro text-acento-escuro border-acento-borda',
+      Paralisada: 'bg-info-fundo text-info border-info/40',
+      Cancelada: 'bg-perigo-fundo text-perigo border-perigo/40',
+      'Concluída': 'bg-sucesso-fundo text-sucesso border-sucesso/40',
+    };
+
+    for (const [rotulo, classes] of Object.entries(casos)) {
+      expect(html).toContain(`${classes}"><span class="size-1.5 rounded-full bg-current"></span>${rotulo}</span>`);
+    }
+  });
+
   it('paginaNaoTemTituloProprio', () => {
     const html = renderPagina();
     expect(html).not.toMatch(/<h[12][\s>]/);
@@ -117,6 +137,15 @@ describe('ObrasPage', () => {
 
     permissoes({ globais: ['DETALHES_OBRA:CRIAR'] });
     expect(renderPagina()).toContain('Nova obra');
+  });
+
+  it('botaoNovaObraUsaMesmoVerdeDeGerenciarEquipe', () => {
+    permissoes({ globais: ['DETALHES_OBRA:CRIAR'] });
+    const html = renderPagina();
+
+    expect(html).toContain('Nova obra');
+    expect(html).toContain('class="btn-pill-solido inline-flex items-center gap-2 min-h-[44px] md:min-h-[36px]"');
+    expect(html).not.toContain('btn-pill-amarelo');
   });
 
   it('botaoEditarSoComPermissaoDaObra', () => {

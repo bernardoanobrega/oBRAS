@@ -2,7 +2,7 @@
   color: theme(colors.texto.DEFAULT);
   background: theme(colors.fundo);
   min-height: 70vh;
-  padding: 24px;
+  padding: 0 24px 24px;
   border-radius: 12px;
   font-size: 13px;
 }
@@ -481,7 +481,7 @@
 }
 @media (max-width: 767px) {
   .documentos-area {
-    padding: 15px;
+    padding: 0 15px 15px;
     border-radius: 8px;
   }
   .doc-page-header {

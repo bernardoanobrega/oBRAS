@@ -51,7 +51,7 @@ export default function DetalheObraPage() {
   const [editando, setEditando] = useState(false);
   const [novaOcorrencia, setNovaOcorrencia] = useState(false);
 
-  const casca = 'space-y-6 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
+  const casca = 'space-y-6 rounded-2xl bg-fundo px-4 pb-4 pt-0 font-sans text-texto md:px-6 md:pb-6 md:pt-0';
 
   if (carregando) {
     return (
