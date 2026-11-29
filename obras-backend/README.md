@@ -29,7 +29,7 @@ Para criar o 1º admin: `BOOTSTRAP_ADMIN_ENABLED=true BOOTSTRAP_ADMIN_PASSWORD=.
 `shared/` (segurança, exceções, storage) · um pacote por módulo com `controller/service/repository/domain/dto/mapper`.
 Módulos implementados: `usuario`, `obra` (painel, diário e adapters), `orcamento`, `compras`, `estoque`, `documento`.
 Migrations: `V1` usuários/permissões, `V2` obras/canteiros/alocações, `V3`/`V3_1` auditoria, `V4` diário/ocorrências/paralisiações/fotos,
-`V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos, `V10` equipamentos, `V11` lock otimista do diário (ADR-23).
+`V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos, `V10` equipamentos, `V11` lock otimista do diário (ADR-23), `V12` cronograma.
 A numeração segue a ordem em que os módulos entram na develop.
 
 ## Detalhe de obra, diário e painel
