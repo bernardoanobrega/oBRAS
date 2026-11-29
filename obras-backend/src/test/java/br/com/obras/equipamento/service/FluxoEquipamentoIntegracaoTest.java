@@ -48,7 +48,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 @Import({EquipamentoService.class, AlocacaoEquipamentoService.class, AuditoriaService.class})
 class FluxoEquipamentoIntegracaoTest {
 
