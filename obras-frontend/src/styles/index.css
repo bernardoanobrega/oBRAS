@@ -199,6 +199,8 @@ body.contraste .marca strong .marca-as { color: rgb(var(--amarelo)); }
 .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--verde)); }
 .tag-pill { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: rgb(var(--amarelo-claro)); color: rgb(var(--amarelo-esc)); border: 1px solid rgb(var(--amarelo-borda)); }
 .tag-pill.neutra { background: rgb(var(--sup)); color: rgb(var(--texto-2)); border-color: rgb(var(--borda)); }
+.texto-acento { color: rgb(var(--amarelo-esc)); }
+html[data-tema='escuro'] .texto-acento { color: rgb(var(--amarelo)); }
 .migalha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; padding: 6px 12px; border: 1px solid rgb(var(--borda)); border-radius: 6px; background: rgb(var(--sup)); color: rgb(var(--texto-2)); font-size: 12px; }
 .migalha-item { display: inline-flex; align-items: center; gap: 6px; }
 .migalha b, .migalha a, .migalha-atual { color: rgb(var(--verde-esc)); font-weight: 700; }
