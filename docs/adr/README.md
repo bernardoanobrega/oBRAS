@@ -23,6 +23,7 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 | [ADR-20](./ADR-20-art-texto-na-obra.md) | ART do responsável técnico como texto na obra, sem vínculo com o usuário | Aceito (Thierry e Cauã, 2026-11-28) | 2026-11-26 |
 | [ADR-21](./ADR-21-referencia-por-id-entre-modulos.md) | Entre módulos, entidades se referenciam só por id | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
 | [ADR-22](./ADR-22-ports-falam-dto.md) | Ports em `shared` falam em records, não em entidades | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
+| [ADR-23](./ADR-23-lock-otimista-diario.md) | Lock otimista na edição do diário e da ocorrência | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
 
 ## Confirmações (sem ADR novo)
 | Data | Item | Decisão |
@@ -54,6 +55,7 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 | 2026-11-28 | L35 / arquivo órfão | **Descarte por `afterCompletion`**, como no `DocumentoService`: o `anexarFoto` deixa de apagar o arquivo num `catch` (que só cobria erro dentro do método) e registra um gancho na transação, que apaga o arquivo se ela terminar em rollback, inclusive na falha do commit |
 | 2026-11-28 | L35 / contrato da API de fotos | Campo multipart **`arquivo`** (o contrato citava `file`; o front já usa `arquivo`). `FotoDto` ganha **`contentType`** (`image/jpeg` ou `image/png`), também no JSON do painel |
 | 2026-11-28 | ADR-21/22 / confirmações superadas | A **igualdade de `AlocacaoObra` por id** (L28) deixa de ser necessária para a equipe presente, que passa a ser um `Set<Long>`; a regra continua na entidade. O **`join fetch a.usuario`** do L30 (nomes sem N+1) é substituído por **uma busca em lote** dos nomes pelos ports (`EquipeDados`, `ObraEquipePort.resumos`). Teste de arquitetura `ReferenciaEntreModulosTest` passa a garantir as duas regras no `mvn test` |
+| 2026-11-29 | L36 / status do `DELETE` | **204 No Content** nas três rotas de exclusão do diário (diário, ocorrência, foto), como orçamento e alocações. Antes respondiam 200 com corpo vazio. O front não muda: ignora o corpo da resposta |
 | 2026-11-26 | L33 / diário automático | **Nasce sem descrição**: antes recebia o texto da ocorrência, misturando o resumo do dia com o registro pontual. Equipe presente vazia, clima do payload |
 | 2026-11-27 | L41 / pacote do painel | **Usar camadas do módulo `obra`**: `PainelObraDto` em `br.com.obras.obra.dto` e `PainelObraService` em `br.com.obras.obra.service`; sem subpacote `obra.painel`. RF-73 continua em Detalhe de Obra, distinto de `dashboard`. ADR-13 permanece inalterado; plano L41 ajustado |
 | 2026-11-28 | Permissões / CRIAR x EDITAR | **Ações independentes, sem hierarquia**: ter `CRIAR` não dá `EDITAR`. No Detalhe de Obra, `CRIAR` libera registrar no diário e alocar; `EDITAR` libera parâmetros e status da obra (inclusive cancelar), responsável e encerrar alocação. Uma hierarquia daria a quem só registra o diário o poder de cancelar a obra. Corrigida só a incoerência real: `GET /api/cargos` aceita `CRIAR` **ou** `EDITAR`, porque alocar precisa listar os cargos |

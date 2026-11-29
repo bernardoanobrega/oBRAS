@@ -63,7 +63,8 @@ public class DiarioMapper {
             d.getClima().name(),
             d.getDescricao(),
             equipe,
-            ocorrenciasDto
+            ocorrenciasDto,
+            d.getVersao()
         );
     }
 
@@ -78,7 +79,8 @@ public class DiarioMapper {
             o.getDataHora(),
             paraMembro(o.getAlocacaoObraId(), pessoas),
             paraDto(o.getParalisacao()),
-            fotosAtivas.stream().map(this::paraDto).toList()
+            fotosAtivas.stream().map(this::paraDto).toList(),
+            o.getVersao()
         );
     }
 

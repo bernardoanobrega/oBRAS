@@ -79,3 +79,7 @@ Sem migration. Rollback: remover componentes e rota.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke.
+
+**Lock otimista (ADR-23), entregue neste lote em 2026-11-29:** a edição de diário e de ocorrência reenvia a `versao` lida (o `useDiarioF3` acrescenta `versao: alvo.versao` / `ocorrencia.versao`; a criação não envia). No **409**, o hook recarrega o diário e o modal mostra "Outra pessoa alterou este registro enquanto você editava. Os dados foram recarregados: feche e abra de novo para editar." Outros erros não recarregam nem trocam a mensagem. Testes: `lockOtimista.test.jsx` (7).
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. Os 10 testes do contrato existem e a edição completa (paralisação reenviada) está coberta. Sem divergências.

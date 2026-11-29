@@ -23,7 +23,9 @@ Escopo documentado: F3 (diário/ocorrências/fotos) e F4 (painel). Base comum: `
 }
 ```
 
-`PUT /diarios/{diarioId}` usa o mesmo corpo sem `data`. `descricao` aceita até 2000 caracteres. `equipePresenteIds` ausente vira conjunto vazio. Existe no máximo um diário não excluído por obra/data.
+`PUT /diarios/{diarioId}` usa o mesmo corpo sem `data` e **com `versao` obrigatória** (a que veio no `DiarioDto` lido; ADR-23). Sem `versao` → `400`; versão desatualizada (outra pessoa salvou depois da leitura) → `409`. `descricao` aceita até 2000 caracteres. `equipePresenteIds` ausente vira conjunto vazio. Existe no máximo um diário não excluído por obra/data.
+
+`DiarioDto` e `OcorrenciaDto` trazem `versao` (número que o servidor aumenta a cada gravação), para ser reenviada no `PUT`.
 
 Exclusão de diário é lógica: registros relacionados também são marcados como excluídos, com auditoria e rollback transacional em cascata.
 
@@ -50,7 +52,7 @@ Corpo completo:
 }
 ```
 
-PUT é substituição completa. `paralisacao: null` remove a paralisação. `dataHora` ausente usa o instante atual.
+O `POST` usa este corpo. O `PUT` é substituição completa e usa o mesmo corpo **mais `"versao"` obrigatória** (a do `OcorrenciaDto` lido; ADR-23): sem `versao` → `400`; desatualizada → `409`. Toda edição aumenta a versão, inclusive quando só a paralisação muda. `paralisacao: null` remove a paralisação. `dataHora` ausente usa o instante atual.
 
 Corpo de ocorrência rápida:
 
@@ -128,6 +130,7 @@ Sem diário no dia: `clima` nulo, `presentesHoje` zero, `vsOntem` nulo, `fonte: 
 | Sem autenticação | `401` |
 | Sem permissão na obra/ação | `403` |
 | Regra de negócio | `422` |
+| Edição com `versao` desatualizada (lock otimista, ADR-23) | `409` |
 | Arquivo acima de 10 MB | `413` |
 | Validação Bean Validation | `400` |
 

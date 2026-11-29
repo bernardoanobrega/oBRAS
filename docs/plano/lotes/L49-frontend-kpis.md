@@ -56,12 +56,14 @@ Sem migration. Rollback: remover cards.
 
 ## 9. Critérios de aceite
 
-- [ ] KPIs exibidos.
-- [ ] Fonte simulada visível.
-- [ ] Nulos tratados.
-- [ ] Layout responsivo.
-- [ ] Testes/build verdes.
+- [x] KPIs exibidos.
+- [x] Fonte simulada visível.
+- [x] Nulos tratados.
+- [x] Layout responsivo.
+- [x] Testes/build verdes.
 
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke.
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele, **sem os critérios marcados e sem evidência registrada**; auditado e completado. `f4Kpi.test.jsx` cobre `kpiNuloMostraIndisponivel`, `naoConverteNuloEmZero`, `tooltipExplicaFonte` e `kpisNaoQuebramLayoutMobile`; o badge `SIMULADO` é coberto por `kpisExibemBadgeSimulado` e `KpiCard e KpiGrid exibem valores e badge SIMULADO` (no lugar de `badgeSimuladoVisivel`). Gates em 2026-11-29: front 304 testes e build ok.

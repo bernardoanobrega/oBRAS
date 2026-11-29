@@ -1,5 +1,7 @@
 package br.com.obras.diario.service;
 
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.EntityManager;
 import br.com.obras.auditoria.domain.AcaoAuditoria;
 import br.com.obras.auditoria.domain.Auditavel;
 import br.com.obras.auditoria.service.AuditoriaService;
@@ -10,6 +12,7 @@ import br.com.obras.diario.domain.Paralisacao;
 import br.com.obras.diario.domain.RegistroDiario;
 import br.com.obras.diario.domain.RegistroFotografico;
 import br.com.obras.diario.dto.AlterarDiarioDto;
+import br.com.obras.diario.dto.AlterarOcorrenciaDto;
 import br.com.obras.diario.dto.DiarioDto;
 import br.com.obras.diario.dto.DiarioResumoDto;
 import br.com.obras.diario.dto.FotoDownloadDto;
@@ -34,6 +37,7 @@ import br.com.obras.shared.storage.ArquivoArmazenado;
 import br.com.obras.shared.storage.ArquivoStorageService;
 import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
@@ -48,6 +52,7 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -67,6 +72,7 @@ public class DiarioService {
     private final AuditoriaService auditoria;
     private final ArquivoStorageService storage;
     private final DiarioMapper mapper;
+    private final EntityManager em;
     private final TransactionTemplate transacao;
 
     public DiarioService(
@@ -78,10 +84,12 @@ public class DiarioService {
         AuditoriaService auditoria,
         ArquivoStorageService storage,
         DiarioMapper mapper,
+        EntityManager em,
         PlatformTransactionManager transacoes
     ) {
         this.transacao = new TransactionTemplate(transacoes);
         this.mapper = mapper;
+        this.em = em;
         this.diarios = diarios;
         this.ocorrencias = ocorrencias;
         this.paralisacoes = paralisacoes;
@@ -124,6 +132,7 @@ public class DiarioService {
 
     public DiarioDto editar(Long obraId, Long diarioId, AlterarDiarioDto dto) {
         RegistroDiario diario = obterDiario(obraId, diarioId);
+        exigirVersaoAtual(diario.getVersao(), dto.versao());
         diario.editar(dto.clima(), dto.descricao(), validarEquipe(obraId, dto.equipePresenteIds()));
         auditoria.registrar(diario.getAuditavel(), AcaoAuditoria.EDICAO, null);
         return montarDiario(diarios.saveAndFlush(diario));
@@ -151,8 +160,9 @@ public class DiarioService {
         );
     }
 
-    public OcorrenciaDto editarOcorrencia(Long obraId, Long ocorrenciaId, NovaOcorrenciaDto dto) {
+    public OcorrenciaDto editarOcorrencia(Long obraId, Long ocorrenciaId, AlterarOcorrenciaDto dto) {
         Ocorrencia ocorrencia = obterOcorrencia(obraId, ocorrenciaId);
+        exigirVersaoAtual(ocorrencia.getVersao(), dto.versao());
         ocorrencia.editar(dto.dataHora(), dto.categoria(), dto.descricao());
 
         Paralisacao atual = ocorrencia.getParalisacao();
@@ -172,6 +182,10 @@ public class DiarioService {
 
         auditoria.registrar(ocorrencia.getAuditavel(), AcaoAuditoria.EDICAO, null);
         Ocorrencia salva = ocorrencias.saveAndFlush(ocorrencia);
+        // D3 (ADR-23): toda edição muda a versão, até a que só mexe na paralisação (outra tabela).
+        // PESSIMISTIC_FORCE_INCREMENT aumenta na hora (o OPTIMISTIC só no commit, depois de a
+        // resposta sair com a versão velha) e trava a linha até o fim da transação.
+        em.lock(salva, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
         return mapper.paraDto(salva, fotos.listarPorOcorrencia(salva.getId()),
             obras.resumos(List.of(salva.getAlocacaoObraId())));
     }
@@ -316,6 +330,19 @@ public class DiarioService {
         }
         // recém-criada: ainda sem fotos; o autor já veio resolvido
         return mapper.paraDto(ocorrencia, List.of(), Map.of(autor.alocacaoId(), autor));
+    }
+
+    /**
+     * Lock otimista (ADR-23): a versão enviada é a que o cliente leu. Se outra pessoa
+     * salvou depois disso, a edição é recusada e o GlobalExceptionHandler responde 409.
+     * A comparação explícita é necessária porque cada requisição carrega a entidade de
+     * novo: o @Version sozinho só pegaria conflitos dentro da mesma transação.
+     */
+    private static void exigirVersaoAtual(Long atual, Long enviada) {
+        if (!Objects.equals(atual, enviada)) {
+            throw new OptimisticLockingFailureException(
+                "Versão " + enviada + " desatualizada; a atual é " + atual);
+        }
     }
 
     private Set<Long> validarEquipe(Long obraId, Set<Long> ids) {

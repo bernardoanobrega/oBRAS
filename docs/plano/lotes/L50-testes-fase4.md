@@ -65,3 +65,5 @@ Sem migration.
 ## 10. Verificação e evidência
 
 Comandos dos três gates: `mvn test`, `npm test -- --run`, `npm run build`. Gates finais: backend 508 testes, 0 falhas, 0 errors, 10 skipped (JDK21); frontend 36 arquivos/281 testes, 0 falhas; `npm run build` OK. E2E real: 10/10 com `E2E_LOGIN`/`E2E_SENHA`. Espec responsiva: `obras-frontend/e2e/l50-responsividade.spec.js`. Evidência responsiva: `docs/evidencias/l50/mobile-resumo.png` e `docs/evidencias/l50/tablet-resumo.png`.
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. Fixture de `/painel` com dados reais e nulos, estados de loading/erro/vazio, viewports e rotas protegidas cobertos; o `contratoPainelPopuladoTemChavesExatas` foi atualizado em 2026-11-29 com o campo `versao` da ocorrência (ADR-23). Os números de gate acima são de quando o lote foi fechado; em 2026-11-29: backend 530/0 falhas, front 304.

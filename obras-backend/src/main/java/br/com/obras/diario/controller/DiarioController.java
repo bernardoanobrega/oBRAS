@@ -1,6 +1,7 @@
 package br.com.obras.diario.controller;
 
 import br.com.obras.diario.dto.AlterarDiarioDto;
+import br.com.obras.diario.dto.AlterarOcorrenciaDto;
 import br.com.obras.diario.dto.DiarioDto;
 import br.com.obras.diario.dto.DiarioResumoDto;
 import br.com.obras.diario.dto.FotoDto;
@@ -67,6 +68,7 @@ public class DiarioController {
     }
 
     @DeleteMapping("/diarios/{diarioId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@perm.pode(#obraId, 'DETALHES_OBRA', 'EXCLUIR')")
     public void excluir(
         @PathVariable @P("obraId") Long obraId,
@@ -91,12 +93,13 @@ public class DiarioController {
     public OcorrenciaDto editarOcorrencia(
         @PathVariable @P("obraId") Long obraId,
         @PathVariable Long ocorrenciaId,
-        @Valid @RequestBody NovaOcorrenciaDto dto
+        @Valid @RequestBody AlterarOcorrenciaDto dto
     ) {
         return service.editarOcorrencia(obraId, ocorrenciaId, dto);
     }
 
     @DeleteMapping("/ocorrencias/{ocorrenciaId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@perm.pode(#obraId, 'DETALHES_OBRA', 'EXCLUIR')")
     public void excluirOcorrencia(
         @PathVariable @P("obraId") Long obraId,
@@ -144,6 +147,7 @@ public class DiarioController {
     }
 
     @DeleteMapping("/fotos/{fotoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@perm.pode(#obraId, 'DETALHES_OBRA', 'EXCLUIR')")
     public void excluirFoto(
         @PathVariable @P("obraId") Long obraId,

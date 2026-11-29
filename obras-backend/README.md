@@ -29,11 +29,12 @@ Para criar o 1º admin: `BOOTSTRAP_ADMIN_ENABLED=true BOOTSTRAP_ADMIN_PASSWORD=.
 `shared/` (segurança, exceções, storage) · um pacote por módulo com `controller/service/repository/domain/dto/mapper`.
 Módulos implementados: `usuario`, `obra` (painel, diário e adapters), `orcamento`, `compras`, `estoque`, `documento`.
 Migrations: `V1` usuários/permissões, `V2` obras/canteiros/alocações, `V3`/`V3_1` auditoria, `V4` diário/ocorrências/paralisiações/fotos,
-`V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos.
+`V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos, `V10` equipamentos, `V11` lock otimista do diário (ADR-23).
 A numeração segue a ordem em que os módulos entram na develop.
 
 ## Detalhe de obra, diário e painel
 - `/api/obras/{obraId}/diarios`: CRUD de diário, uma entrada não excluída por obra/data; exclusão lógica em cascata com auditoria.
+- Edição de diário e de ocorrência usa **lock otimista** (ADR-23): os DTOs devolvem `versao`, o `PUT` a reenvia (obrigatória) e versão desatualizada responde **409**. `DELETE` de diário, ocorrência e foto responde **204**.
 - `/api/obras/{obraId}/ocorrencias-rapidas`: cria diário automático quando ainda não existe no dia; categoria ausente vira `OUTRO`.
 - `/api/obras/{obraId}/ocorrencias/{id}` e `/api/obras/{obraId}/fotos/{id}`: edição/exclusão com paralisação substituída por payload completo e fotos excluídas logicamente.
 - Upload no mural: `multipart/form-data` com `arquivo` e `legenda` opcional; JPG/PNG até 10 MB, validados por extensão e magic bytes.

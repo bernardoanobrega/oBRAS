@@ -156,7 +156,7 @@ class PainelObraControllerTest {
             () -> assertEquals(Set.of("usuarioId", "nome", "cargos", "dataInicio", "situacao"),
                 nomes(n.get("equipe").get(0))),
             () -> assertEquals(Set.of("id", "diarioId", "categoria", "descricao", "dataHora", "autor",
-                    "paralisacao", "fotos"), nomes(ocorrencia)),
+                    "paralisacao", "fotos", "versao"), nomes(ocorrencia)),
             () -> assertEquals(Set.of("alocacaoId", "usuarioId", "nome"),
                 nomes(ocorrencia.get("autor"))),
             () -> assertEquals(Set.of("inicio", "fim"), nomes(ocorrencia.get("paralisacao"))),
@@ -166,7 +166,7 @@ class PainelObraControllerTest {
                 nomes(n.get("fotos").get(0))),
             () -> assertEquals(2, n.get("ocorrencias").size()),
             () -> assertEquals(Set.of("id", "diarioId", "categoria", "descricao", "dataHora", "autor",
-                    "paralisacao", "fotos"), nomes(ocorrenciaSemExtras)),
+                    "paralisacao", "fotos", "versao"), nomes(ocorrenciaSemExtras)),
             () -> assertTrue(ocorrenciaSemExtras.get("paralisacao").isNull()),
             () -> assertTrue(ocorrenciaSemExtras.get("fotos").isArray()),
             () -> assertEquals(0, ocorrenciaSemExtras.get("fotos").size()),
@@ -251,13 +251,13 @@ class PainelObraControllerTest {
             new ParalisacaoDto(
                 LocalDateTime.of(2026, 11, 11, 10, 30),
                 LocalDateTime.of(2026, 11, 11, 11, 15)),
-            List.of(foto));
+            List.of(foto), 0L);
         OcorrenciaDto ocorrenciaSemExtras = new OcorrenciaDto(
             10L, 8L, "OUTRO", "Ocorrência sem paralisação",
             LocalDateTime.of(2026, 11, 11, 11, 30),
             new MembroDiarioDto(11L, 10L, "Ana"),
             null,
-            List.of());
+            List.of(), 0L);
         return new PainelObraDto(
             obra(),
             new PainelObraDto.ClimaDto(LocalDate.of(2026, 11, 11), "ENSOLARADO"),
