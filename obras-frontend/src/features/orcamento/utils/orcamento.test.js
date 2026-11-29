@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { opcoesUnidade, paraDecimal, rotuloObra, situacao, UNIDADES_ITEM } from './orcamento.js';
+import { paraDecimal, rotuloObra, situacao } from './orcamento.js';
 
 describe('situacao', () => {
   it('devolve rótulo e tom da saúde financeira', () => {
@@ -28,21 +28,5 @@ describe('rotuloObra', () => {
 
   it('dado a obra fora da lista, então mostra o número', () => {
     expect(rotuloObra(7, [])).toBe('Obra #7');
-  });
-});
-
-describe('opcoesUnidade', () => {
-  it('dado um item novo, então começa por "Selecione" e lista as unidades', () => {
-    const opcoes = opcoesUnidade();
-    expect(Object.keys(opcoes)[0]).toBe('');
-    expect(opcoes['m³']).toBe(UNIDADES_ITEM['m³']);
-  });
-
-  it('dado um item com unidade fora da lista, então mantém essa unidade como opção', () => {
-    expect(opcoesUnidade('m3')).toHaveProperty('m3', 'm3');
-  });
-
-  it('dado um item com unidade da lista, então não duplica a opção', () => {
-    expect(Object.keys(opcoesUnidade('kg'))).toHaveLength(Object.keys(UNIDADES_ITEM).length + 1);
   });
 });

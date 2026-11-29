@@ -4,8 +4,9 @@ import Input from '../../../shared/components/ui/Input.jsx';
 import InputNumero from '../../../shared/components/ui/InputNumero.jsx';
 import Select from '../../../shared/components/ui/Select.jsx';
 import { useEnvioFormulario } from '../../../shared/hooks/useEnvioFormulario.js';
+import { opcoesUnidade } from '../../../shared/utils/unidades.js';
 import { adicionarItem, atualizarItem } from '../api/orcamentoApi.js';
-import { opcoesUnidade, paraDecimal } from '../utils/orcamento.js';
+import { paraDecimal } from '../utils/orcamento.js';
 import RodapeFormulario from './RodapeFormulario.jsx';
 
 const FORMULARIO_VAZIO = {
