@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Search } from 'lucide-react';
 import { mensagemErro } from '../../../shared/api/http.js';
@@ -48,10 +48,13 @@ export default function ObrasPage() {
   const { obras, carregando, erro, recarregar } = useObras();
   const navegar = useNavigate();
   const [parametros] = useSearchParams();
-  const [busca, setBusca] = useState(parametros.get('q') ?? '');
+  const termoUrl = parametros.get('q') ?? '';
+  const [busca, setBusca] = useState(termoUrl);
   const [status, setStatus] = useState('TODOS');
   // obra nula + aberto = cadastro; obra preenchida = edição
   const [form, setForm] = useState({ aberto: false, obra: null });
+
+  useEffect(() => setBusca(termoUrl), [termoUrl]);
 
   const linhas = useMemo(
     () => (obras ?? []).map((dto) => ({ ...paraHeader(dto), id: dto.id, statusId: dto.status, dto })),
