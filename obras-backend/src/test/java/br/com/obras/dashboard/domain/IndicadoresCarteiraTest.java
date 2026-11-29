@@ -16,7 +16,7 @@ class IndicadoresCarteiraTest {
     }
 
     @Test
-    void somaOrcadoERealizadoSoDasObrasComOrcamento() {
+    void somaOrcadoERealizadoSoDasObrasAtivasComOrcamento() {
         List<SituacaoObra> obras = List.of(
                 obra(1L, "EM_ANDAMENTO", "1000.00", "500.00", 40.0),
                 obra(2L, "PLANEJADA", "3000.00", "100.00", 10.0),
@@ -30,6 +30,22 @@ class IndicadoresCarteiraTest {
         assertEquals(new BigDecimal("600.00"), carteira.totalRealizado());
         assertEquals(new BigDecimal("15.00"), carteira.percentualExecutado());
         assertEquals(25.0, carteira.avancoFisicoMedio());
+    }
+
+    @Test
+    void ignoraObrasCanceladasEConcluidasNosTotaisENaMedia() {
+        List<SituacaoObra> obras = List.of(
+                obra(1L, "EM_ANDAMENTO", "1000.00", "500.00", 40.0),
+                obra(2L, "CANCELADA", "9000.00", "9000.00", 5.0),
+                obra(3L, "CONCLUIDA", "2000.00", "2000.00", 100.0));
+
+        IndicadoresCarteira carteira = IndicadoresCarteira.consolidar(obras, List.of());
+
+        assertEquals(3, carteira.totalObras());
+        assertEquals(1, carteira.obrasAtivas());
+        assertEquals(new BigDecimal("1000.00"), carteira.totalOrcado());
+        assertEquals(new BigDecimal("50.00"), carteira.percentualExecutado());
+        assertEquals(40.0, carteira.avancoFisicoMedio());
     }
 
     @Test
