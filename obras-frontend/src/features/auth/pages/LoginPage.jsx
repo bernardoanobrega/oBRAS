@@ -74,7 +74,7 @@ export default function LoginPage() {
         <div className="max-w-md space-y-8">
           <div className="space-y-3">
             <p className="text-sm font-semibold uppercase tracking-widest text-brand">
-              Gestão de obras
+              Plataforma integrada
             </p>
             <p className="text-4xl font-bold leading-tight text-texto">
               Do escritório ao canteiro, cada obra em um só lugar.
