@@ -294,7 +294,7 @@ describe('L50 — contrato e responsividade', () => {
     expect(nav.className).toContain('md:hidden');
     expect(main.className).toContain('pb-20');
     expect(main.className).toContain('md:pb-6');
-    expect(container.innerHTML).toContain('md:grid-cols-3');
+    expect(container.innerHTML).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(container.innerHTML).toContain('xl:grid-cols-[1fr_400px]');
   });
 
