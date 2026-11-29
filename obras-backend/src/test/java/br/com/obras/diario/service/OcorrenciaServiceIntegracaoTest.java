@@ -3,6 +3,7 @@ package br.com.obras.diario.service;
 import br.com.obras.auditoria.service.AuditoriaService;
 import br.com.obras.diario.domain.CategoriaOcorrencia;
 import br.com.obras.diario.domain.Clima;
+import br.com.obras.diario.dto.AlterarOcorrenciaDto;
 import br.com.obras.diario.dto.DiarioDto;
 import br.com.obras.diario.dto.NovaOcorrenciaDto;
 import br.com.obras.diario.dto.NovoDiarioDto;
@@ -195,7 +196,8 @@ class OcorrenciaServiceIntegracaoTest {
         OcorrenciaDto valida = service.adicionarOcorrencia(obraA, diario,
                 nova(CategoriaOcorrencia.INTEMPERIE, "Chuva", DEZ_HORAS, null));
         assertThrows(RegraNegocioException.class, () -> service.editarOcorrencia(obraA, valida.id(),
-                nova(CategoriaOcorrencia.INTEMPERIE, "Chuva", DEZ_HORAS, invertida)), "também na edição");
+                alterar(CategoriaOcorrencia.INTEMPERIE, "Chuva", DEZ_HORAS, invertida, valida.versao())),
+                "também na edição");
     }
 
     @Test
@@ -204,7 +206,7 @@ class OcorrenciaServiceIntegracaoTest {
                 nova(CategoriaOcorrencia.OUTRO, "Texto original", DEZ_HORAS, null));
 
         OcorrenciaDto editada = service.editarOcorrencia(obraA, criada.id(),
-                nova(CategoriaOcorrencia.SEGURANCA, "Texto corrigido", DEZ_HORAS, null));
+                alterar(CategoriaOcorrencia.SEGURANCA, "Texto corrigido", DEZ_HORAS, null, criada.versao()));
         em.flush();
 
         assertAll(
@@ -234,7 +236,7 @@ class OcorrenciaServiceIntegracaoTest {
                 () -> assertEquals(1L, contar("SELECT count(*) FROM ocorrencia WHERE id = ?", ocorrencia),
                         "nada é apagado fisicamente"),
                 () -> assertThrows(RecursoNaoEncontradoException.class, () -> service.editarOcorrencia(obraA,
-                        ocorrencia, nova(CategoriaOcorrencia.OUTRO, "Editar depois", DEZ_HORAS, null)),
+                        ocorrencia, alterar(CategoriaOcorrencia.OUTRO, "Editar depois", DEZ_HORAS, null, 0L)),
                         "ocorrência de diário excluído não pode mais ser editada")
         );
     }
@@ -314,6 +316,12 @@ class OcorrenciaServiceIntegracaoTest {
     private void autenticar() {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 new UsuarioAutenticado(usuario, "maria"), null, List.of()));
+    }
+
+    private static AlterarOcorrenciaDto alterar(CategoriaOcorrencia categoria, String descricao,
+                                                LocalDateTime dataHora, ParalisacaoDto paralisacao,
+                                                Long versao) {
+        return new AlterarOcorrenciaDto(categoria, descricao, dataHora, paralisacao, versao);
     }
 
     private static NovaOcorrenciaDto nova(CategoriaOcorrencia categoria, String descricao,

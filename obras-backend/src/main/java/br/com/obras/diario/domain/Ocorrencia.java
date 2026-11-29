@@ -31,6 +31,11 @@ public class Ocorrencia {
     @Column(name = "alocacao_obra_id", nullable = false)
     private Long alocacaoObraId;
 
+    /** Lock otimista (ADR-23): o Hibernate soma 1 a cada UPDATE e recusa gravar sobre uma versão velha. */
+    @Version
+    @Column(name = "versao", nullable = false)
+    private Long versao;
+
     @Column(name = "data_hora", nullable = false)
     private LocalDateTime dataHora;
 
