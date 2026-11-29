@@ -297,6 +297,10 @@ export default function ComprasPage() {
     <div className="space-y-6 rounded-2xl bg-fundo p-5 text-texto shadow-xl">
       {/* Barra de Ferramentas Superior (idêntica a 1440w light.svg) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <ShoppingCart className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h1 className="text-xl font-semibold">Histórico de Compras</h1>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-lg border border-borda bg-superficie px-3 py-2 text-sm text-texto">
             <Warehouse size={16} className="mr-2 text-brand" />

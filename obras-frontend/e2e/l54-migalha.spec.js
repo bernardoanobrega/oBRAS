@@ -24,12 +24,11 @@ async function instalarApi(page) {
   });
 }
 
-test('loginMostraMigalhaComTituloUnico', async ({ page }) => {
+test('loginNaoMostraMigalhaETituloEUnico', async ({ page }) => {
   await page.goto('/login');
 
-  const trilha = page.locator('nav[aria-label="Trilha de navegação"]');
-  await expect(trilha).toBeVisible();
-  await expect(trilha.locator('h1')).toHaveText('Entrar');
+  await expect(page.locator('nav[aria-label="Trilha de navegação"]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
   await expect(page.locator('h1')).toHaveCount(1);
 });
 

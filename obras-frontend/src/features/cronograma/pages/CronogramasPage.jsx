@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, Plus } from 'lucide-react';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Select from '../../../shared/components/ui/Select.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
@@ -59,20 +60,26 @@ export default function CronogramasPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-2">
-        {cronogramas?.length > 0 && (
-          <Select
-            label="Obra"
-            name="obra"
-            className="w-64"
-            opcoes={opcoesObra}
-            value={obraSelecionada ?? ''}
-            onChange={(e) => setObraSelecionada(Number(e.target.value))}
-          />
-        )}
-        <Button variante="secundario" onClick={() => setCriando(true)}>
-          Novo cronograma
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <CalendarDays className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h1 className="text-xl font-semibold">Cronogramas</h1>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          {cronogramas?.length > 0 && (
+            <Select
+              label="Obra"
+              name="obra"
+              className="w-64"
+              opcoes={opcoesObra}
+              value={obraSelecionada ?? ''}
+              onChange={(e) => setObraSelecionada(Number(e.target.value))}
+            />
+          )}
+          <Button onClick={() => setCriando(true)}>
+            <Plus size={16} /> Novo cronograma
+          </Button>
+        </div>
       </div>
 
       {erro && <ErrorState mensagem={erro} onTentarNovamente={() => carregar()} />}

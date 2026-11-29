@@ -9,7 +9,7 @@ import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import { paraHeader } from '../api/adaptadores.js';
 import { useObras } from '../api/useObras.js';
 import { Badge, IconButton } from '../components/detalhe/primitivos.jsx';
-import { BOTAO_PRIMARIO, CARD, FOCO, LINK } from '../components/detalhe/tokens.js';
+import { BOTAO_VERDE, CARD, FOCO, LINK } from '../components/detalhe/tokens.js';
 import ObraFormModal from '../components/ObraFormModal.jsx';
 
 const STATUS = [
@@ -19,6 +19,14 @@ const STATUS = [
   ['CANCELADA', 'Cancelada'],
   ['CONCLUIDA', 'Concluída'],
 ];
+
+const TOM_STATUS = {
+  PLANEJADA: 'neutral',
+  EM_ANDAMENTO: 'amber',
+  PARALISADA: 'blue',
+  CANCELADA: 'red',
+  CONCLUIDA: 'green',
+};
 
 // Tema escuro do Figma (mesma casca do Diário e do Detalhe da obra).
 const CASCA = 'space-y-4 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
@@ -64,7 +72,7 @@ export default function ObrasPage() {
         </div>
         {/* sem obraId => permissão global (ADR-11): ainda não existe obra para perguntar */}
         <Can modulo="DETALHES_OBRA" acao="CRIAR">
-          <button type="button" className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}
+          <button type="button" className={`${BOTAO_VERDE} min-h-[44px] md:min-h-[36px]`}
                   onClick={() => setForm({ aberto: true, obra: null })}>
             <Plus size={14} /> Nova obra
           </button>
@@ -129,7 +137,7 @@ export default function ObrasPage() {
                       <td className="px-4 py-3 text-texto-suave">{obra.localizacao}</td>
                       <td className="px-4 py-3 text-texto-suave">{obra.previsao}</td>
                       <td className="px-4 py-3">
-                        <Badge tom={obra.statusTom} dot>{obra.status}</Badge>
+                        <Badge tom={TOM_STATUS[obra.statusId] ?? obra.statusTom} dot>{obra.status}</Badge>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-2">

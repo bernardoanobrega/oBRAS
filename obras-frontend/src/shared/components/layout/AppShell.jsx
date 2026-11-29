@@ -4,7 +4,7 @@ import { ArrowRight, LogOut } from 'lucide-react';
 import Sidebar from './Sidebar.jsx';
 import BottomNav from './BottomNav.jsx';
 import BarraAcessibilidade from './BarraAcessibilidade.jsx';
-import BrandMark from './BrandMark.jsx';
+import Logo from '../marca/Logo.jsx';
 import OfflineBanner from '../feedback/OfflineBanner.jsx';
 import Migalha from './Migalha.jsx';
 import { useAuth } from '../../auth/useAuth.js';
@@ -29,8 +29,8 @@ export default function AppShell() {
       <BarraAcessibilidade />
       <header className="topo">
         <div className="wrap">
-          <Link to="/" className="marca" aria-label="Sistema de Gestão de Obras — página inicial">
-            <BrandMark />
+          <Link to="/" className="marca" aria-label="oBRAS — página inicial">
+            <Logo className="h-11 w-auto" />
           </Link>
           <form
             className="busca"

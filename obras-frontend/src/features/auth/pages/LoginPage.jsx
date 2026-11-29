@@ -6,7 +6,6 @@ import { mensagemErro } from '../../../shared/api/http.js';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import CampoSenha from '../../../shared/components/ui/CampoSenha.jsx';
-import Migalha from '../../../shared/components/layout/Migalha.jsx';
 import Logo from '../../../shared/components/marca/Logo.jsx';
 
 // Módulos destacados no painel da marca (escritório e canteiro no mesmo sistema).
@@ -57,11 +56,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-fundo">
-      <div className="border-b border-borda px-4 py-3 lg:px-12">
-        <Migalha />
-      </div>
-      <div className="relative flex flex-1 overflow-hidden">
+    <div className="relative flex min-h-full overflow-hidden bg-fundo">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-brand/10 blur-3xl"
@@ -106,7 +101,7 @@ export default function LoginPage() {
               className="space-y-5 rounded-2xl border border-borda bg-superficie/90 p-6 shadow-xl backdrop-blur md:p-8"
             >
               <div className="space-y-1">
-                <h2 className="text-2xl font-bold text-texto">Acesse sua conta</h2>
+                <h1 className="text-2xl font-bold text-texto">Acesse sua conta</h1>
                 <p className="text-sm text-texto-suave">
                   Entre com seu login para acessar suas obras.
                 </p>
@@ -145,7 +140,6 @@ export default function LoginPage() {
             </p>
           </div>
         </main>
-      </div>
     </div>
   );
 }
