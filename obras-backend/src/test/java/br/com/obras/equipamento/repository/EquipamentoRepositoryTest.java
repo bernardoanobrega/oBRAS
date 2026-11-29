@@ -24,7 +24,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 /** Roda com ddl-auto=validate: se o mapeamento JPA divergir das migrations, o contexto não sobe. */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class EquipamentoRepositoryTest {
 
     private static final PageRequest PRIMEIRA_PAGINA = PageRequest.of(0, 10, Sort.by("codigoPatrimonio"));

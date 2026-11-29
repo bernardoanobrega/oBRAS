@@ -31,7 +31,7 @@ public class Fase {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false) 
-    @JoinColumn(name = "id_cronograma", nullable = false, updatable = false)
+    @JoinColumn(name = "cronograma_id", nullable = false, updatable = false)
     private Cronograma cronograma;
 
     @Column(nullable = false, length = TAMANHO_MAXIMO_NOME)
