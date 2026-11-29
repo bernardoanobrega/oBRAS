@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -63,6 +64,11 @@ public class Fase {
     @OrderBy("dataRegistro ASC, id ASC")
     @BatchSize(size = TAMANHO_LOTE_AVANCOS)
     private List<AvancoFisico> avancos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "fase", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("dataAfericao DESC, id DESC")
+    @BatchSize(size = TAMANHO_LOTE_AVANCOS)
+    private List<Medicao> medicoes = new ArrayList<>();
 
     // ===== CONSTRUCTORS =====
 
@@ -125,6 +131,25 @@ public class Fase {
         
         cronograma.atualizarStatus();
         return avanco;
+    }
+
+    /**
+     * UC08 (RF-25, RF-26): afere as quantidades de um serviço executado na fase. A medição nasce aguardando
+     * validação do Gestor da Obra. Fase cancelada não recebe medição.
+     */
+    public Medicao aferirMedicao(String descricaoServico, String unidade, BigDecimal quantidadeExecutada,
+                                 LocalDate dataAfericao, String observacao, Long aferidorId) {
+        if (status == StatusFase.CANCELADA) {
+            throw new RegraNegocioException("Não é possível aferir medição em uma fase cancelada.");
+        }
+        Medicao medicao = new Medicao(this, descricaoServico, unidade, quantidadeExecutada, dataAfericao,
+                observacao, aferidorId);
+        medicoes.add(0, medicao);
+        return medicao;
+    }
+
+    public boolean possuiMedicoes() {
+        return !medicoes.isEmpty();
     }
 
     /**
