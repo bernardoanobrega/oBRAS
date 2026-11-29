@@ -53,7 +53,8 @@ export default function ObrasPage() {
     <div className={CASCA}>
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-texto">Obras</h1>
+          {/* h2: o h1 da tela é o título do AppShell (um h1 por página, ver L44) */}
+          <h2 className="text-lg font-semibold text-texto">Obras</h2>
           <p className="text-xs text-texto-fraco">Obras que você pode visualizar</p>
         </div>
         {/* sem obraId => permissão global (ADR-11): ainda não existe obra para perguntar */}

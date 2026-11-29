@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -73,6 +74,13 @@ class OrcamentoServiceTest {
         when(orcamentos.findByObraId(OBRA_ID)).thenReturn(Optional.empty());
 
         assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarPorObra(OBRA_ID));
+    }
+
+    @Test
+    void buscarPorObraOpcionalRetornaVazioSemOrcamento() {
+        when(orcamentos.findByObraId(OBRA_ID)).thenReturn(Optional.empty());
+
+        assertTrue(service.buscarPorObraOpcional(OBRA_ID).isEmpty());
     }
 
     @Test

@@ -1,7 +1,7 @@
 # L21 — Serviço: encerrar alocação e responsável técnico
 
 **Fase:** 2 · **Commit:** `feat(equipe): encerrar alocacao e definir responsavel`  
-**Status:** Pendente  
+**Status:** Concluído  
 **Depende de:** L20 · **RF/UC:** RF-16, RF-18, RF-19; UC05 · **ADR:** ADR-05
 
 ## 1. Objetivo
@@ -58,10 +58,10 @@ Sem migration.
 
 ## 9. Critérios de aceite
 
-- [ ] Encerramento correto.
-- [ ] Nova alocação permitida.
-- [ ] Responsável ativo.
-- [ ] Auditoria de responsável.
+- [x] Encerramento correto.
+- [x] Nova alocação permitida.
+- [x] Responsável ativo.
+- [x] Auditoria de responsável.
 
 ## 10. Verificação e evidência
 

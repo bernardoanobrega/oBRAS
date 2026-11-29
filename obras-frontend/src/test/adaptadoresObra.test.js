@@ -81,7 +81,7 @@ describe('paraHeader', () => {
 describe('paraEquipe', () => {
   const membros = [
     { usuarioId: 5, nome: 'Carlos Mendes', cargos: ['Mestre de Obras', 'Engenheiro Residente'], dataInicio: '2026-01-10' },
-    { usuarioId: 6, nome: 'Ana', cargos: [], dataInicio: null },
+    { usuarioId: 6, nome: 'Ana', cargos: [], dataInicio: null, situacao: 'Encerrada' },
   ];
 
   it('mapeia membro para o contrato da tabela', () => {
@@ -93,6 +93,7 @@ describe('paraEquipe', () => {
         cargo: 'Mestre de Obras / Engenheiro Residente',
         tom: 'neutral',
         dataInicio: '2026-01-10',
+        situacao: 'Ativa',
       },
       {
         usuarioId: 6,
@@ -101,6 +102,7 @@ describe('paraEquipe', () => {
         cargo: '—',
         tom: 'amber',
         dataInicio: null,
+        situacao: 'Encerrada',
       },
     ]);
   });

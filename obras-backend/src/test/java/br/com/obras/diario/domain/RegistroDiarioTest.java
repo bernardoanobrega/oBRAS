@@ -1,11 +1,8 @@
 package br.com.obras.diario.domain;
 
 import br.com.obras.auditoria.domain.Auditavel;
-import br.com.obras.obra.domain.AlocacaoObra;
-import br.com.obras.obra.domain.Obra;
 import br.com.obras.shared.exception.RegraNegocioException;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -16,9 +13,10 @@ import static org.mockito.Mockito.mock;
 class RegistroDiarioTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 24);
 
-    private final Obra obra = mock(Obra.class);
-    private final AlocacaoObra ana = mock(AlocacaoObra.class);
-    private final AlocacaoObra bruno = mock(AlocacaoObra.class);
+    // ADR-21: obra e alocações são de outro módulo, então o diário guarda só os ids
+    private final Long obra = 2L;
+    private final Long ana = 10L;
+    private final Long bruno = 11L;
 
     @Test
     void criaDiarioComClimaUnico() {
@@ -30,9 +28,9 @@ class RegistroDiarioTest {
             () -> assertEquals(DIA, d.getData()),
             () -> assertEquals(Clima.NUBLADO, d.getClima()),
             () -> assertEquals("Concretagem da laje", d.getDescricao()),
-            () -> assertSame(obra, d.getObra()),
+            () -> assertEquals(obra, d.getObraId()),
             () -> assertFalse(d.isExcluido()),
-            () -> assertEquals(1, d.getEquipePresente().size())
+            () -> assertEquals(1, d.getEquipePresenteIds().size())
         );
     }
 
@@ -64,8 +62,8 @@ class RegistroDiarioTest {
             () -> assertEquals(Clima.CHUVA_FORTE, d.getClima()),
             () -> assertEquals("Chuva à tarde", d.getDescricao()),
             () -> assertEquals(DIA, d.getData()),
-            () -> assertTrue(d.getEquipePresente().contains(bruno)),
-            () -> assertFalse(d.getEquipePresente().contains(ana))
+            () -> assertTrue(d.getEquipePresenteIds().contains(bruno)),
+            () -> assertFalse(d.getEquipePresenteIds().contains(ana))
         );
     }
 
@@ -80,22 +78,18 @@ class RegistroDiarioTest {
         assertAll(
             () -> assertEquals(Clima.ENSOLARADO, d.getClima()),
             () -> assertEquals("Manhã seca", d.getDescricao()),
-            () -> assertTrue(d.getEquipePresente().contains(ana))
+            () -> assertTrue(d.getEquipePresenteIds().contains(ana))
         );
     }
 
     @Test
     void equipePresenteNaoAceitaDuplicata() {
-        AlocacaoObra carla = new AlocacaoObra();
-        AlocacaoObra carlaOutraInstancia = new AlocacaoObra();
-        ReflectionTestUtils.setField(carla, "id", 30L);
-        ReflectionTestUtils.setField(carlaOutraInstancia, "id", 30L);
-
+        // a mesma alocação informada duas vezes conta uma vez (Set de ids)
         RegistroDiario d = RegistroDiario.criar(
-            Auditavel.novo(), obra, DIA, Clima.NUBLADO, null, List.of(carla, carlaOutraInstancia)
+            Auditavel.novo(), obra, DIA, Clima.NUBLADO, null, List.of(30L, 30L)
         );
 
-        assertEquals(1, d.getEquipePresente().size());
+        assertEquals(1, d.getEquipePresenteIds().size());
     }
 
     @Test

@@ -1,7 +1,7 @@
 # L04 — Diagramas de estado e atividade do Detalhe de Obra
 
 **Fase:** 0 · **Commit:** `docs(diagramas): atualizar estados e atividades`  
-**Status:** Em andamento  
+**Status:** Concluído  
 **Depende de:** L03 · **RF/UC:** RF-14 a RF-19, RF-64 a RF-68; UC04, UC05, UC21 · **ADR:** ADR-05, ADR-08
 
 ## 1. Objetivo
@@ -21,11 +21,11 @@ Alinhar estados de `Obra`/`AlocacaoObra` e atividades do diário às decisões f
 
 ## 4. Testes primeiro (revisão)
 
-- [ ] `iniciar()` sem responsável é estado inválido.
-- [ ] `paralisar()` não é chamado ao registrar paralisação.
-- [ ] Paralisação exige categoria.
-- [ ] Ocorrência rápida sem diário pede clima.
-- [ ] `CONCLUIDA` e `CANCELADA` não saem do estado final.
+- [x] `iniciar()` sem responsável é estado inválido.
+- [x] `paralisar()` não é chamado ao registrar paralisação.
+- [x] Paralisação exige categoria.
+- [x] Ocorrência rápida sem diário pede clima.
+- [x] `CONCLUIDA` e `CANCELADA` não saem do estado final.
 
 ## 5. Implementação
 
@@ -52,11 +52,11 @@ Não aplicável.
 
 ## 9. Critérios de aceite
 
-- [ ] Diagramas refletem ADR-05/08.
-- [ ] Atividades incluem categoria e clima.
-- [ ] Estados finais explícitos.
-- [ ] Nenhum estado de módulo externo.
+- [x] Diagramas refletem ADR-05/08.
+- [x] Atividades incluem categoria e clima.
+- [x] Estados finais explícitos.
+- [x] Nenhum estado de módulo externo.
 
 ## 10. Verificação e evidência
 
-Comparar com seção 4.1 e 4.2 do `PLANO.md`. Evidência: diagramas versionados.
+Conferido contra `PLANO.md` §4.1/§4.2 em 2026-11-28; diagramas versionados.

@@ -2,7 +2,6 @@ package br.com.obras.obra.repository;
 
 import br.com.obras.obra.domain.AlocacaoObra;
 import jakarta.persistence.EntityManager;
-import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +18,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -51,7 +51,7 @@ class AlocacaoObraRepositoryTest {
     }
 
     @Test
-    void ativasPorIdsJaTrazemUsuarioCarregado() {
+    void ativasPorIdsTrazemOsIdsDosUsuarios() {
         long a1 = alocacao(obra, ana);
         long a2 = alocacao(obra, bruno);
         em.clear(); // garante que nada vem do cache da sessão: tudo sai da consulta
@@ -60,8 +60,9 @@ class AlocacaoObraRepositoryTest {
 
         assertAll(
                 () -> assertEquals(2, lista.size()),
-                () -> assertTrue(lista.stream().allMatch(a -> Hibernate.isInitialized(a.getUsuario())),
-                        "usuário deve vir carregado, não como proxy vazio")
+                () -> assertEquals(Set.of(ana, bruno),
+                        lista.stream().map(AlocacaoObra::getUsuarioId).collect(java.util.stream.Collectors.toSet()),
+                        "ADR-21: só o id do usuário; o nome vem em lote pelo UsuarioConsultaPort")
         );
     }
 
@@ -80,16 +81,45 @@ class AlocacaoObraRepositoryTest {
     }
 
     @Test
-    void ativaPorUsuarioJaTrazUsuarioCarregado() {
+    void ativaPorUsuarioFiltraPelaObra() {
         alocacao(obra, bruno);
         em.clear();
 
         AlocacaoObra autor = alocacoes.findAtivaPorUsuario(obra, bruno).orElseThrow();
 
         assertAll(
-                () -> assertTrue(Hibernate.isInitialized(autor.getUsuario())),
-                () -> assertEquals("Bruno", autor.getUsuario().getNome()),
+                () -> assertEquals(Long.valueOf(bruno), autor.getUsuarioId()),
                 () -> assertTrue(alocacoes.findAtivaPorUsuario(outraObra, bruno).isEmpty(), "outra obra")
+        );
+    }
+
+    @Test
+    void repositoryListaAlocacoesDaObra() {
+        long ativa = alocacao(obra, ana);
+        long encerrada = alocacao(obra, bruno);
+        jdbc.update("UPDATE alocacao_obra SET data_fim = DATE '2026-06-30' WHERE id = ?", encerrada);
+        long deOutraObra = alocacao(outraObra, bruno);
+        em.clear();
+
+        List<Long> ids = alocacoes.listarPorObra(obra).stream()
+                .map(AlocacaoObra::getId)
+                .toList();
+
+        assertEquals(List.of(ativa), ids);
+        assertFalse(ids.contains(deOutraObra));
+    }
+
+    @Test
+    void repositoryBuscaAlocacaoAtiva() {
+        long ativa = alocacao(obra, ana);
+        long encerrada = alocacao(obra, bruno);
+        jdbc.update("UPDATE alocacao_obra SET data_fim = DATE '2026-06-30' WHERE id = ?", encerrada);
+        em.clear();
+
+        assertAll(
+                () -> assertTrue(alocacoes.buscarAtiva(obra, ativa).isPresent()),
+                () -> assertTrue(alocacoes.buscarAtiva(obra, encerrada).isEmpty()),
+                () -> assertTrue(alocacoes.buscarAtiva(outraObra, ativa).isEmpty())
         );
     }
 

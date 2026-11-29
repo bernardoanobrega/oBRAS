@@ -1,7 +1,7 @@
 # L46 — Frontend: aplicar cortes de escopo do mockup
 
 **Fase:** 4 · **Commit:** `feat(painel): aplicar cortes de escopo`  
-**Status:** Em revisão  
+**Status:** Concluído  
 **Depende de:** L45 · **RF/UC:** RF-64 a RF-68, RF-73; UC21 · **ADR:** ADR-01, ADR-02, ADR-07, ADR-10  
 **Contexto completo da próxima sessão:** [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md)
 

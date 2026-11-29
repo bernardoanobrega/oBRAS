@@ -24,7 +24,10 @@ const DIARIO = {
   data: '2026-11-18',
   clima: 'ENSOLARADO',
   descricao: 'Diário real',
-  equipePresenteIds: [7],
+  equipePresente: [
+    { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
+    { alocacaoId: 8, usuarioId: 80, nome: 'Bruno' },
+  ],
   ocorrencias: [
     {
       id: 4,
@@ -32,7 +35,7 @@ const DIARIO = {
       categoria: 'LOGISTICA',
       descricao: 'Ocorrência real',
       dataHora: '2026-11-18T10:30:00',
-      autorUsuarioId: 1,
+      autor: { alocacaoId: 7, usuarioId: 70, nome: 'Ana' },
       paralisacao: null,
       fotos: [{ id: 6, ocorrenciaId: 4, nomeArquivo: 'foto.png', legenda: 'Foto real', dataEnvio: '2026-11-18T10:31:00' }],
     },
@@ -76,6 +79,8 @@ describe('DiarioPage', () => {
     expect(html).toContain('Ensolarado');
     expect(html).toContain('Ocorrência real');
     expect(html).toContain('Foto real');
+    expect(html).toContain('2 na equipe');
+    expect(html).toContain('Presentes: Ana, Bruno');
     expect(html).not.toContain('SIMULADO');
   });
 

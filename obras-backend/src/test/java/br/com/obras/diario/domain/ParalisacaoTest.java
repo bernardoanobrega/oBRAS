@@ -1,7 +1,6 @@
 package br.com.obras.diario.domain;
 
 import br.com.obras.auditoria.domain.Auditavel;
-import br.com.obras.obra.domain.AlocacaoObra;
 import br.com.obras.shared.exception.RegraNegocioException;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +20,7 @@ class ParalisacaoTest {
     private static final LocalDateTime INICIO = LocalDateTime.of(2026, 11, 24, 13, 0);
 
     private final Ocorrencia ocorrencia = Ocorrencia.criar(
-        Auditavel.novo(), diarioDoDia(INICIO), mock(AlocacaoObra.class),
+        Auditavel.novo(), diarioDoDia(INICIO), 7L,
         INICIO, CategoriaOcorrencia.INTEMPERIE, "Chuva forte parou a concretagem"
     );
 
