@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Badge from '../../../shared/components/ui/Badge.jsx';
 import { formatarMoeda, formatarPercentual } from '../../../shared/utils/formatadores.js';
 import {
+  contar,
   ordenarPorSituacao,
   rotuloStatusObra,
   situacaoObra,
@@ -52,7 +53,7 @@ export default function TabelaObras({ obras }) {
     <section className="rounded-xl border border-borda bg-superficie shadow-sm">
       <header className="flex items-center justify-between gap-2 px-5 py-4">
         <h2 className="text-lg font-semibold text-texto">Obras</h2>
-        <span className="text-xs text-texto-fraco">{obras.length} obras</span>
+        <span className="text-xs text-texto-fraco">{contar(obras.length, 'obra', 'obras')}</span>
       </header>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
@@ -96,8 +97,7 @@ export default function TabelaObras({ obras }) {
                     <Badge tom={situacao.tom}>{situacao.rotulo}</Badge>
                     {obra.quantidadeAlertas > 0 && (
                       <p className="mt-1 text-xs text-texto-fraco">
-                        {obra.quantidadeAlertas}{' '}
-                        {obra.quantidadeAlertas === 1 ? 'alerta' : 'alertas'}
+                        {contar(obra.quantidadeAlertas, 'alerta', 'alertas')}
                       </p>
                     )}
                   </td>

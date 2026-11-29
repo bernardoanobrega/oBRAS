@@ -1,6 +1,7 @@
 import { Activity, AlertTriangle, Building2, Wallet } from 'lucide-react';
 import Badge from '../../../shared/components/ui/Badge.jsx';
 import { formatarMoeda, formatarPercentual } from '../../../shared/utils/formatadores.js';
+import { contar } from '../utils/dashboard.js';
 import BarraProgresso from './BarraProgresso.jsx';
 
 // Quadrado atrás do ícone, na cor do indicador (mesmo padrão das outras telas).
@@ -47,7 +48,7 @@ export default function IndicadoresDashboard({ resumo }) {
         tom="info"
         titulo="Obras ativas"
         valor={resumo.obrasAtivas}
-        detalhe={`${resumo.totalObras} obras no total · concluídas e canceladas não geram alertas`}
+        detalhe={`${contar(resumo.totalObras, 'obra', 'obras')} no total · concluídas e canceladas não geram alertas`}
       />
       <Indicador
         icone={Wallet}
@@ -78,7 +79,7 @@ export default function IndicadoresDashboard({ resumo }) {
         tom={possuiCriticos ? 'perigo' : 'sucesso'}
         titulo="Alertas críticos"
         valor={resumo.alertasCriticos}
-        detalhe={`${resumo.alertasAtencao} alertas de atenção`}
+        detalhe={`${contar(resumo.alertasAtencao, 'alerta', 'alertas')} de atenção`}
         selo={
           <Badge tom={possuiCriticos ? 'vermelho' : 'verde'}>
             {possuiCriticos ? 'Ação necessária' : 'Sem críticos'}
