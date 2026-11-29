@@ -1,7 +1,6 @@
 package br.com.obras.diario.domain;
 
 import br.com.obras.auditoria.domain.Auditavel;
-import br.com.obras.obra.domain.AlocacaoObra;
 import br.com.obras.shared.exception.RegraNegocioException;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -28,9 +27,9 @@ public class Ocorrencia {
     @JoinColumn(name = "registro_diario_id", nullable = false)
     private RegistroDiario registroDiario;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "alocacao_obra_id", nullable = false)
-    private AlocacaoObra alocacaoObra;
+    /** Autor: alocação do módulo obra, só o id (ADR-21). A FK continua no banco. */
+    @Column(name = "alocacao_obra_id", nullable = false)
+    private Long alocacaoObraId;
 
     @Column(name = "data_hora", nullable = false)
     private LocalDateTime dataHora;
@@ -51,7 +50,7 @@ public class Ocorrencia {
     public static Ocorrencia criar(
         Auditavel auditavel,
         RegistroDiario registroDiario,
-        AlocacaoObra alocacaoObra,
+        Long alocacaoObraId,
         LocalDateTime dataHora,
         CategoriaOcorrencia categoria,
         String descricao
@@ -59,7 +58,7 @@ public class Ocorrencia {
         if (registroDiario == null) {
             throw new RegraNegocioException("Ocorrência precisa estar vinculada a um diário");
         }
-        if (alocacaoObra == null) {
+        if (alocacaoObraId == null) {
             throw new RegraNegocioException("Autor da ocorrência é obrigatório");
         }
         exigirCategoria(categoria);
@@ -69,7 +68,7 @@ public class Ocorrencia {
         Ocorrencia o = new Ocorrencia();
         o.auditavel = auditavel;
         o.registroDiario = registroDiario;
-        o.alocacaoObra = alocacaoObra;
+        o.alocacaoObraId = alocacaoObraId;
         o.dataHora = momento;
         o.categoria = categoria;
         o.descricao = descricao;

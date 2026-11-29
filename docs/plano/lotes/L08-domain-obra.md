@@ -1,7 +1,7 @@
 # L08 — Domínio Obra: entidade, enums e guardas
 
 **Fase:** 1 · **Commit:** `feat(obra): modelar dominio e estados`  
-**Status:** Em andamento  
+**Status:** Concluído  
 **Depende de:** L07 · **RF/UC:** RF-14, RF-15, RF-18, RF-19; UC04, UC05 · **ADR:** ADR-04, ADR-05
 
 ## 1. Objetivo
@@ -56,11 +56,11 @@ Sem migration nova. Depende de L07.
 
 ## 9. Critérios de aceite
 
-- [ ] Entidade sem dependência de web.
-- [ ] Enums persistidos como `STRING`.
-- [ ] Guardas testadas.
-- [ ] Nenhuma entidade exposta.
+- [x] Entidade sem dependência de web.
+- [x] Enums persistidos como `STRING`.
+- [x] Guardas testadas.
+- [x] Nenhuma entidade exposta.
 
 ## 10. Verificação e evidência
 
-`mvn test`. Evidência: testes unitários de domínio.
+`mvn test`. Evidência: `ObraTest` — `cadastraObraPlanejadaSemResponsavel`, `rejeitaPeriodoInvertido`, `rejeitaNomeVazio`, `rejeitaTipologiaNula`, `obraCriadaTemAuditavelNaoExcluido`.

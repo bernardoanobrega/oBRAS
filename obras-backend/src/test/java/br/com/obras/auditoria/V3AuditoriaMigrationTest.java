@@ -242,7 +242,7 @@ class V3AuditoriaMigrationTest {
 
     private void setupLatest() {
         schema = freshSchema();
-        migrate(null);
+        migrate("4");
     }
 
     private void setupDependencies() throws SQLException {

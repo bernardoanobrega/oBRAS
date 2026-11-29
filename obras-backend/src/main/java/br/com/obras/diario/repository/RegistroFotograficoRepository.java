@@ -13,7 +13,7 @@ public interface RegistroFotograficoRepository extends JpaRepository<RegistroFot
         select f from RegistroFotografico f
         join f.auditavel a
         where f.id = :fotoId
-          and f.ocorrencia.registroDiario.obra.id = :obraId
+          and f.ocorrencia.registroDiario.obraId = :obraId
           and a.excluido = false
     """)
     Optional<RegistroFotografico> buscar(@Param("obraId") Long obraId, @Param("fotoId") Long fotoId);

@@ -2,16 +2,16 @@
 
 **Lote:** L02 · **ADR:** ADR-03 (Documento de Requisitos é a fonte canônica de UCs)
 **Fontes:** Documento de Requisitos (RF), documento de Casos de Uso (UC), cabeçalhos dos lotes L01–L54.
-**Atenção:** o Apêndice A do `PLANO.md`, citado no L02, não está no repositório. Esta matriz foi montada a partir dos documentos canônicos e deve ser conferida contra o `PLANO.md` quando ele for publicado.
+**Atenção:** Apêndice A existe em `PLANO.md:573`; conferir esta matriz contra ele.
 
 ## 1. UC → RF → lotes
 
 | UC | Nome | Ator(es) | RFs | Lotes principais |
 |---|---|---|---|---|
-| UC04 | Cadastrar Obras | Gestor da Obra, Administrador | RF-14, RF-15 | L07–L17, L47 |
+| UC04 | Cadastrar Obras | Gestor da Obra, Administrador | RF-14, RF-15 | L07–L14, L16, L17, L47 |
 | UC05 | Configurar Equipe da Obra | Gestor da Obra, Administrador | RF-16, RF-17, RF-18, RF-19 | L18–L25, L13, L47, L48 |
 | UC21 | Registrar Diário de Ocorrências e Imprevistos | Mestre de Obras | RF-64, RF-65, RF-66, RF-67, RF-68 | L26–L40, L46, L48 |
-| *(UC a criar no L05)* | Visualizar Painel da Obra | todos com `DETALHES_OBRA:VISUALIZAR` | RF-73 (ADR-13) | L41–L46, L49, L50 |
+| UC22 | Visualizar Painel da Obra | todos com `DETALHES_OBRA:VISUALIZAR` | RF-73 (ADR-13) | L41–L46, L49, L50 |
 | *(transversal)* | Acesso por obra | todos | RNF-03 (ADR-12) | L14, L44, L51 |
 
 Os lotes de documentação e qualidade cobrem todos os RFs: L03/L04 (diagramas), L05 (casos de uso), L16/L24/L40/L50 (testes por fase), L52 (E2E), L54 (documentação).
@@ -20,7 +20,7 @@ Os lotes de documentação e qualidade cobrem todos os RFs: L03/L04 (diagramas),
 
 | RF | Prioridade | UC | O que exige / regra do módulo | Lotes |
 |---|---|---|---|---|
-| RF-14 | Alta | UC04 | Cadastrar obra. Criação exige permissão global (ADR-11); obra nasce `PLANEJADA` e auditável (ADR-04) | L07–L12, L15, L17 |
+| RF-14 | Alta | UC04 | Cadastrar obra. Criação exige permissão global (ADR-11); obra nasce `PLANEJADA` e auditável (ADR-04) | L07–L12, L17 |
 | RF-15 | Alta | UC04 | Editar parâmetros operacionais da obra; alteração auditada | L11, L12, L17, L47 |
 | RF-16 | Alta | UC05 | Alocar membro da equipe à obra com cargos; uma alocação ativa por usuário e obra | L18–L20, L22, L25 |
 | RF-17 | Alta | UC05 | Alterar a equipe: trocar cargos e encerrar alocação; obra concluída ou cancelada encerra em cascata | L20–L23, L25 |
@@ -31,7 +31,7 @@ Os lotes de documentação e qualidade cobrem todos os RFs: L03/L04 (diagramas),
 | RF-66 | Média | UC21 | Registrar paralisação; não muda o status da obra automaticamente (ADR-08) | L27, L29, L32, L38 |
 | RF-67 | Média | UC21 | Clima: **um por dia**, no registro diário (ADR-01) *(ver lacuna 3)* | L26, L28, L31, L37 |
 | RF-68 | Média | UC21 | Histórico cronológico de ocorrências da obra; exclusão lógica e auditada | L30, L31, L34, L36, L37 |
-| RF-73 | Alta | UC "Visualizar Painel da Obra" (a criar no L05) | Painel agregador: consome dados de outros módulos via service público ou port em `shared`; KPI sem fonte real aparece com `fonte: SIMULADO` (ADR-13) | L41–L46, L49, L50 |
+| RF-73 | Alta | UC22 "Visualizar Painel da Obra" | Painel agregador: consome dados de outros módulos via service público ou port em `shared`; KPI sem fonte real aparece com `fonte: SIMULADO` (ADR-13) | L41–L46, L49, L50 |
 
 Requisitos não funcionais que afetam o módulo:
 
@@ -57,18 +57,18 @@ Requisitos não funcionais que afetam o módulo:
 | # | Lacuna | Decisão | Registro |
 |---|---|---|---|
 | 1 | O RF-70 tinha outro sentido no plano | RF-70 vai para o módulo **Usuários**; o acesso por obra passa a ser rastreado como **RNF-03** | [ADR-12](../adr/ADR-12-rf70-modulo-usuarios.md) |
-| 2 | O RF-73 não tinha caso de uso | RF-73 é do módulo; o painel **agrega dados dos outros módulos** via ports; o UC será criado no L05 | [ADR-13](../adr/ADR-13-painel-agrega-modulos.md) |
+| 2 | O RF-73 não tinha caso de uso | RF-73 é do módulo; o painel **agrega dados dos outros módulos** via ports; UC22 criado no L05 | [ADR-13](../adr/ADR-13-painel-agrega-modulos.md) |
 | 3 | O RF-67 (clima) foi reinterpretado | **Manter o ADR-01** (um clima por dia) | [Confirmações](../adr/README.md) |
 | 4 | O escopo do painel divergia do Plano de Projeto | **Manter**: medições, revisões e avanço físico fora desta entrega | [Confirmações](../adr/README.md) |
-| 5 | O `PLANO.md` não foi publicado | Pendente: pedir ao Thierry e conferir esta matriz | — |
+| 5 | Publicação do `PLANO.md` | Publicado; Apêndice A conferido em `PLANO.md:573` | — |
 
-Os ADR-12 e ADR-13 estão como **Propostos** até o Thierry aprovar (regra do L01, seção 3).
+ADR-12 e ADR-13 estão **Aceitos**; os demais ADRs estão no [índice](../adr/README.md).
 
 ## 5. Checklist do L02
 
-- [x] Apenas UC04, UC05 e UC21 entram como UCs do módulo.
+- [x] Apenas UC04, UC05, UC21 e UC22 entram como UCs do módulo.
 - [x] RF-14 a RF-19, RF-64 a RF-68 e RF-73 aparecem na matriz; RF-70 tratado no ADR-12.
 - [x] Nenhum RF de outro módulo puxado para dentro (fora de escopo explícito na seção 3).
 - [x] Cada RF aponta para pelo menos um lote.
 - [x] RF-73 marcado como painel (ADR-13); acesso por obra rastreado como RNF-03 (ADR-12).
-- [ ] Conferência com o Apêndice A do `PLANO.md` (depende do arquivo).
+- [x] Conferência com o Apêndice A do `PLANO.md` (`PLANO.md:573`).
