@@ -55,6 +55,10 @@ export const rotaDoAlerta = ({ obraId, tipo }) =>
 export const ordenarPorSituacao = (obras) =>
   [...obras].sort((a, b) => (ORDEM_SITUACAO[a.situacao] ?? 3) - (ORDEM_SITUACAO[b.situacao] ?? 3));
 
+/** Quantidade com o substantivo concordando: 1 obra, 2 obras. */
+export const contar = (quantidade, singular, plural) =>
+  `${quantidade} ${quantidade === 1 ? singular : plural}`;
+
 /** Desvio de prazo estimado no término da obra. */
 export function textoDesvioPrazo(dias) {
   if (dias == null) return '—';

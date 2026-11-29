@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  contar,
   formatarValor,
   nivelAlerta,
   ordenarPorSituacao,
@@ -65,6 +66,17 @@ describe('ordenarPorSituacao', () => {
     ];
 
     expect(ordenarPorSituacao(obras).map(({ obraId }) => obraId)).toEqual([2, 3, 1]);
+  });
+});
+
+describe('contar', () => {
+  it('dado uma unidade, então usa o singular', () => {
+    expect(contar(1, 'obra', 'obras')).toBe('1 obra');
+  });
+
+  it('dado zero ou mais de uma, então usa o plural', () => {
+    expect(contar(0, 'obra', 'obras')).toBe('0 obras');
+    expect(contar(3, 'obra', 'obras')).toBe('3 obras');
   });
 });
 
