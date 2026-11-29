@@ -25,7 +25,7 @@ public class AvancoFisico {
     @JoinColumn(name = "fase_id", nullable = false, updatable = false)
     private Fase fase;
 
-    @Column(name = "autor_id", nullable = false, updatable = false)
+    @Column(name = "usuario_id", nullable = false, updatable = false)
     private Long autorId;
 
     @Column(name = "data_registro", nullable = false, updatable = false)
