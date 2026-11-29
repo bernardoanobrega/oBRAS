@@ -40,8 +40,8 @@ function ItensRelacionados({ itens }) {
     <section aria-label="Itens que geraram o alerta">
       <h3 className="mb-2 text-sm font-semibold text-texto">Itens que geraram o alerta</h3>
       <ul className="max-h-64 divide-y divide-borda overflow-y-auto rounded-lg border border-borda">
-        {itens.map((item) => (
-          <li key={item.titulo} className="px-3 py-2">
+        {itens.map((item, indice) => (
+          <li key={`${indice}-${item.titulo}`} className="px-3 py-2">
             <p className="text-sm font-medium text-texto">{item.titulo}</p>
             <p className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-texto-suave">
               {item.valores.map((valor) => (
