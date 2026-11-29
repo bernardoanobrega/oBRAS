@@ -28,6 +28,8 @@ class Cronograma <<Entity>> {
   +calcularDesvioPrazoDias(dataReferencia : LocalDate) : int
   +identificarFasesAtrasadas(dataReferencia : LocalDate) : Fase[]
   +cancelarCronograma() : void
+  +listarMedicoes() : Medicao[]
+  +buscarMedicao(idMedicao : Long) : Medicao
   ~atualizarStatus() : void
 }
 
@@ -53,6 +55,8 @@ class Fase <<Entity>> {
   +classificarSituacao(dataReferencia : LocalDate) : SituacaoPrazo
   +atualizarDescricao(descricao : String) : void
   +cancelarFase() : void
+  +aferirMedicao(descricaoServico : String, unidade : String, quantidadeExecutada : BigDecimal, dataAfericao : LocalDate, observacao : String, aferidorId : Long) : Medicao
+  +possuiMedicoes() : boolean
 }
 
 class AvancoFisico <<Entity>> {
@@ -63,6 +67,24 @@ class AvancoFisico <<Entity>> {
   -observacao : String
   --
   +validar(percentualAnterior : double) : boolean
+}
+
+class Medicao <<Entity>> {
+  -id : Long
+  -descricaoServico : String
+  -unidade : String
+  -quantidadeExecutada : BigDecimal
+  -dataAfericao : LocalDate
+  -observacao : String
+  -aferidorId : Long
+  -status : StatusMedicao
+  -avaliadorId : Long
+  -dataAvaliacao : LocalDate
+  -motivoRejeicao : String
+  --
+  +aprovar(avaliadorId : Long) : void
+  +rejeitar(avaliadorId : Long, motivo : String) : void
+  +estaPendente() : boolean
 }
 
 ' ===== ENUMERAÇÕES =====
@@ -81,6 +103,12 @@ enum StatusFase {
   CANCELADA
 }
 
+enum StatusMedicao {
+  AGUARDANDO_VALIDACAO
+  APROVADA
+  REJEITADA
+}
+
 enum SituacaoPrazo {
   NAO_INICIADA
   EM_DIA
@@ -94,5 +122,15 @@ Cronograma "0..1" ..> "1" Obra : informa (obraId)
 Cronograma "1" *-- "0..*" Fase : composto por
 Fase "1" *-- "0..*" AvancoFisico : acumula
 AvancoFisico "0..*" ..> "1" Usuario : registrado por (autorId)
+Fase "1" *-- "0..*" Medicao : mede (UC08)
+Medicao "0..*" ..> "1" Usuario : aferida por (aferidorId)
+Medicao "0..*" ..> "0..1" Usuario : avaliada por (avaliadorId, UC09)
+
+note right of Medicao
+  Nasce AGUARDANDO_VALIDACAO; só o Gestor da Obra
+  aprova ou rejeita (motivo obrigatório na rejeição).
+  Fase cancelada não recebe medição e fase com
+  medição não pode ser removida.
+end note
 
 @enduml

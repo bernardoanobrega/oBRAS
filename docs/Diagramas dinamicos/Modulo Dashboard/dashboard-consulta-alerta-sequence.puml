@@ -1,0 +1,143 @@
+@startuml dashboard-consulta-alerta-sequence
+title Diagrama de Sequência - Visualizar Dashboard Multi-obras e Detalhar Alerta (UC03)
+
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #444444
+  LifeLineBorderColor #444444
+  ArrowColor #444444
+}
+skinparam NoteBackgroundColor #FFFBE6
+skinparam ArrowFontSize 12
+hide footbox
+
+actor "Administrador" as Admin
+participant ":DashboardController" as Controller
+participant ":DashboardService" as Service
+participant ":ObraService" as Obras
+participant ":OrcamentoService" as Orcamentos
+participant ":CronogramaService" as Cronogramas
+participant ":EstoqueService" as Estoque
+participant ":AlocacaoEquipamentoService" as Equipamentos
+participant ":SituacaoObra" as Situacao
+participant "IndicadoresCarteira" as Carteira
+
+' ===== CONSULTAR DASHBOARD =====
+== Consultar dashboard (RF-09 a RF-12) ==
+
+Admin -> Controller : GET /api/dashboard
+activate Controller
+note right of Controller : @PreAuthorize: DASHBOARD:VISUALIZAR global
+
+alt Sem permissão
+    Controller --> Admin : 403 Forbidden
+else Com permissão
+    Controller -> Service : consolidar()
+    activate Service
+
+    Service -> Obras : listar()
+    activate Obras
+    Obras --> Service : obras visíveis ao usuário
+    deactivate Obras
+
+    loop para cada obra
+        Service -> Orcamentos : buscarPorObraOpcional(obraId)
+        activate Orcamentos
+        Orcamentos --> Service : orçamento (ou vazio)
+        deactivate Orcamentos
+
+        Service -> Cronogramas : buscarPorObraOpcional(obraId)
+        activate Cronogramas
+        Cronogramas --> Service : cronograma (ou vazio)
+        deactivate Cronogramas
+
+        Service -> Estoque : consultarSaldos(obraId, null)
+        activate Estoque
+        Estoque --> Service : saldos da obra
+        deactivate Estoque
+
+        Service -> Equipamentos : listarAtivasDaObra(obraId)
+        activate Equipamentos
+        Equipamentos --> Service : alocações ativas
+        deactivate Equipamentos
+
+        Service -> Situacao ** : create(indicadores lidos)
+        note right of Situacao
+          Orçamento/cronograma cancelados (ou
+          cronograma vazio) são ignorados:
+          indicador fica nulo, não vira zero.
+        end note
+
+        Service -> Situacao : avaliarAlertas()
+        activate Situacao
+        Situacao --> Service : List<Alerta> (RF-11)
+        deactivate Situacao
+    end
+
+    Service -> Service : ordenar alertas (críticos primeiro)
+
+    Service -> Carteira : consolidar(situacoes, alertas)
+    activate Carteira
+    Carteira --> Service : totais das obras ativas (RF-12)
+    deactivate Carteira
+
+    Service --> Controller : DashboardDto
+    deactivate Service
+    Controller --> Admin : 200 OK (resumo, obras, alertas)
+end
+deactivate Controller
+
+' ===== DETALHAR ALERTA =====
+== Detalhar alerta crítico (RF-13) ==
+
+Admin -> Controller : GET /api/dashboard/obras/{obraId}/alertas/{tipo}
+activate Controller
+
+alt Tipo de alerta inexistente
+    Controller --> Admin : 400 Bad Request
+else Tipo válido
+    Controller -> Service : detalharAlerta(obraId, tipo)
+    activate Service
+
+    Service -> Obras : listar()
+    activate Obras
+    Obras --> Service : obras visíveis
+    deactivate Obras
+
+    alt Obra fora das visíveis
+        Service --> Controller : RecursoNaoEncontradoException
+        Controller --> Admin : 404 Not Found
+    else Obra visível
+        Service -> Service : levantar(obra)
+        note right : mesmas consultas do loop acima, para uma obra
+
+        Service -> Situacao : avaliarAlertas()
+        activate Situacao
+        Situacao --> Service : alertas vigentes
+        deactivate Situacao
+
+        alt Alerta não está mais vigente
+            Service --> Controller : RecursoNaoEncontradoException
+            Controller --> Admin : 404 Not Found
+        else Alerta vigente
+            alt Orçamento estourado ou em atenção
+                Service -> Service : itens orçados fora do plano
+            else Prazo em atraso ou fases atrasadas
+                Service -> Cronogramas : listarFasesAtrasadas(obraId, hoje)
+                activate Cronogramas
+                Cronogramas --> Service : fases atrasadas
+                deactivate Cronogramas
+            else Material esgotado ou abaixo do mínimo
+                Service -> Service : saldos na situação do alerta
+            else Devolução de equipamento vencida
+                Service -> Service : alocações atrasadas
+            end
+            Service --> Controller : AlertaDetalheDto (alerta, dados da obra, itens)
+            Controller --> Admin : 200 OK
+        end
+    end
+    deactivate Service
+end
+deactivate Controller
+
+@enduml

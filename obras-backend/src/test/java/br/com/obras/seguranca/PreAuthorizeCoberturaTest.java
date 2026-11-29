@@ -37,7 +37,8 @@ class PreAuthorizeCoberturaTest {
             "PainelObraController", "DocumentoController", "PrestadorController");
     private static final Set<String> CONTROLADORES_FORA_MATRIZ = Set.of(
             "AuthController", "UsuarioController", "FornecedorController", "PedidoCompraController",
-            "EstoqueController", "MaterialController", "OrcamentoController", "OrcamentoListagemController", "CronogramaController", "CronogramaListagemController");
+            "EstoqueController", "MaterialController", "OrcamentoController", "OrcamentoListagemController", "CronogramaController", "CronogramaListagemController",
+            "EquipamentoController", "AlocacaoEquipamentoController", "DashboardController");
     private static final Set<String> METODOS_HTTP = Set.of("GET", "POST", "PUT", "PATCH", "DELETE");
     private static final String MATRIZ = "../docs/seguranca/permissoes-detalhe-obra.md";
     private static final List<String> TESTES_403 = List.of(

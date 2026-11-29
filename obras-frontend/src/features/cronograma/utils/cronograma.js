@@ -15,6 +15,20 @@ export const STATUS_CRONOGRAMA = {
   CANCELADO: { rotulo: 'Cancelado', tom: 'cinza' },
 };
 
+export const STATUS_MEDICAO = {
+  AGUARDANDO_VALIDACAO: { rotulo: 'Aguardando validação', tom: 'amarelo' },
+  APROVADA: { rotulo: 'Aprovada', tom: 'verde' },
+  REJEITADA: { rotulo: 'Rejeitada', tom: 'vermelho' },
+};
+
+// Filtros da lista de medições: TODAS ou um dos status acima.
+export const FILTROS_MEDICAO = {
+  TODAS: 'Todas',
+  AGUARDANDO_VALIDACAO: 'Aguardando',
+  APROVADA: 'Aprovadas',
+  REJEITADA: 'Rejeitadas',
+};
+
 const DESCONHECIDO = { rotulo: '—', tom: 'cinza' };
 
 export const situacao = (codigo) => SITUACOES[codigo] ?? DESCONHECIDO;
@@ -188,3 +202,21 @@ export const resumirMarcos = (marcos) => ({
   total: marcos.length,
   concluidos: marcos.filter((marco) => marco.estado === 'CONCLUIDO').length,
 });
+
+// ===== Medições =====
+
+export const statusMedicao = (codigo) => STATUS_MEDICAO[codigo] ?? DESCONHECIDO;
+
+/** Fase cancelada não recebe medição (regra do backend, repetida só para esconder a ação). */
+export const podeAferirMedicao = (fase) => fase.status !== 'CANCELADA';
+
+export const filtrarMedicoes = (medicoes, filtro) =>
+  filtro === 'TODAS' ? medicoes : medicoes.filter(({ status }) => status === filtro);
+
+export const contarPendentes = (medicoes) =>
+  medicoes.filter(({ status }) => status === 'AGUARDANDO_VALIDACAO').length;
+
+const quantidade = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
+
+export const formatarQuantidade = (valor, unidade) =>
+  `${quantidade.format(Number(valor) || 0)} ${unidade ?? ''}`.trim();
