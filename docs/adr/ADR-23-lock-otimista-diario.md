@@ -7,7 +7,7 @@
 Nenhuma entidade usa `@Version`. Se duas pessoas abrem o mesmo diário (ou ocorrência) e salvam em sequência, a segunda gravação apaga a primeira sem aviso (*lost update*, "a última vence"). O `GlobalExceptionHandler` já traduz `ConcurrencyFailureException` em 409, mas nada a dispara.
 
 ## Decisão
-- **Migration V10** (uma migration por decisão; a integridade do ADR-15 já está na V5_1): coluna `versao BIGINT NOT NULL DEFAULT 0` em `registro_diario` e `ocorrencia`.
+- **Migration V11** (`V11__versao_otimista_diario.sql`; uma migration por decisão; a integridade do ADR-15 já está na V5_1): coluna `versao BIGINT NOT NULL DEFAULT 0` em `registro_diario` e `ocorrencia`.
 - **Entidades:** `@Version private Long versao;` em `RegistroDiario` e `Ocorrencia`. O Hibernate soma 1 a cada `UPDATE` e acrescenta `WHERE versao = ?`.
 - **Contrato:** `versao` sai em `DiarioDto` e `OcorrenciaDto` e **volta obrigatória no `PUT`**: `AlterarDiarioDto.versao` e o novo **`AlterarOcorrenciaDto`** (D1; a criação continua com `NovaOcorrenciaDto`, sem versão). `PUT` sem versão → 400.
 - **Service:** compara a versão enviada com a atual; diferente → `OptimisticLockingFailureException` → **409** com a mensagem que o `GlobalExceptionHandler` já usa: "O registro foi alterado por outra operação. Tente novamente." (D2: a mensagem do `shared` não muda). A comparação explícita é necessária porque cada requisição carrega a entidade de novo: sem ela, o Hibernate só detectaria conflitos dentro da mesma transação.
@@ -20,7 +20,7 @@ Nenhuma entidade usa `@Version`. Se duas pessoas abrem o mesmo diário (ou ocorr
 - **Aceitar "a última vence":** simples, mas perde dados silenciosamente.
 
 ## Consequências (migrations / API / UI / lotes afetados)
-- **Migrations:** V10. Entra **no commit do próximo lote (L36)**.
+- **Migrations:** **V11**. Nasceu como V10 no L36, mas a `develop` já tinha a `V10__criar_equipamento_e_alocacao_equipamento.sql` (módulo de equipamentos); renomeada para V11 em 2026-11-29, antes de ir para a `develop`. A **V12** fica reservada para o cronograma (PR #20, combinado com o Lucas). Banco local que já rodou a antiga V10 do diário precisa ser recriado (ou `flyway repair` + ajuste do histórico), porque a V10 passa a ser a de equipamentos.
 - **API:** `versao` nos DTOs de saída e obrigatória no `PUT` (mudança de contrato; o front precisa acompanhar).
-- **Testes:** `LockOtimistaIntegracaoTest` (banco real: duas edições a partir da mesma leitura, versão devolvida = versão do banco, só paralisação muda a versão, V10 dá 0 às linhas existentes), `DiarioServiceTest` (versão velha não grava) e `DiarioControllerTest` (409 em `ApiError`; `PUT` sem versão → 400).
+- **Testes:** `LockOtimistaIntegracaoTest` (banco real: duas edições a partir da mesma leitura, versão devolvida = versão do banco, só paralisação muda a versão, V11 dá 0 às linhas existentes), `DiarioServiceTest` (versão velha não grava) e `DiarioControllerTest` (409 em `ApiError`; `PUT` sem versão → 400).
 - **Lotes afetados:** L36 (implementação no backend), L37/L38 (front).

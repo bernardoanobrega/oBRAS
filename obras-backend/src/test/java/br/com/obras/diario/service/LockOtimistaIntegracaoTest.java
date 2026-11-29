@@ -119,9 +119,9 @@ class LockOtimistaIntegracaoTest {
         );
     }
 
-    /** V10: linha gravada sem informar a versão (como os diários que já existiam) começa em 0. */
+    /** V11: linha gravada sem informar a versão (como os diários que já existiam) começa em 0. */
     @Test
-    void migrationV10DaVersaoZeroAsLinhasExistentes() {
+    void migrationV11DaVersaoZeroAsLinhasExistentes() {
         long auditavel = contar("INSERT INTO auditavel DEFAULT VALUES RETURNING id");
         jdbc.update("INSERT INTO registro_diario (id, obra_id, data, clima) VALUES (?, ?, DATE '2026-11-19', 'NUBLADO')",
                 auditavel, obra);

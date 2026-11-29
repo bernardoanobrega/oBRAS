@@ -22,7 +22,7 @@ Implementar exclusão lógica de diário, ocorrência e foto, com auditoria e co
 - Nenhuma linha é removida fisicamente.
 - Toda exclusão gera `RegistroAuditoria` com `EXCLUSAO`.
 - **`DELETE` responde 204 No Content** nas três rotas (diário, ocorrência, foto), como orçamento e alocações (padronização decidida em 2026-11-29; antes respondia 200).
-- **Lock otimista (ADR-23), entregue neste lote:** migration `V10__versao_otimista_diario.sql`; `@Version` em `RegistroDiario` e `Ocorrencia`; `versao` nos DTOs de saída e obrigatória no `PUT` (`AlterarDiarioDto`, `AlterarOcorrenciaDto`); versão desatualizada → 409. O front (guardar a versão, reenviar, tratar 409) fica no L38.
+- **Lock otimista (ADR-23), entregue neste lote:** migration `V11__versao_otimista_diario.sql` (renomeada de V10 em 2026-11-29: a V10 da `develop` é a de equipamentos); `@Version` em `RegistroDiario` e `Ocorrencia`; `versao` nos DTOs de saída e obrigatória no `PUT` (`AlterarDiarioDto`, `AlterarOcorrenciaDto`); versão desatualizada → 409. O front (guardar a versão, reenviar, tratar 409) fica no L38.
 **Andamento (25/11, no L32):** a cascata lógica de exclusão (diário → ocorrências e fotos; ocorrência → fotos), com auditoria `EXCLUSAO` para cada item, já está em `DiarioService.excluir` / `excluirOcorrencia`. Os testes `excluirDiarioMarcaOcorrenciasEFotos` e `excluirOcorrenciaMarcaFotos` estão em `OcorrenciaServiceIntegracaoTest`. Falta auditar os demais itens deste lote.
 
 
