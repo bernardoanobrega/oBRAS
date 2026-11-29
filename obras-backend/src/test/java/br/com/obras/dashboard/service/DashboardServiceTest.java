@@ -6,6 +6,7 @@ import br.com.obras.dashboard.domain.SituacaoGeral;
 import br.com.obras.dashboard.domain.TipoAlerta;
 import br.com.obras.dashboard.dto.AlertaDetalheDto;
 import br.com.obras.dashboard.dto.DashboardDto;
+import br.com.obras.dashboard.dto.ObraIndicadoresDto;
 import br.com.obras.dashboard.dto.TipoValor;
 import br.com.obras.equipamento.dto.AlocacaoEquipamentoDto;
 import br.com.obras.equipamento.service.AlocacaoEquipamentoService;
@@ -113,7 +114,7 @@ class DashboardServiceTest {
     void deixaIndicadoresNulosQuandoObraNaoTemOrcamentoNemCronograma() {
         DashboardDto dashboard = service.consolidar();
 
-        var semPlanos = dashboard.obras().get(1);
+        ObraIndicadoresDto semPlanos = dashboard.obras().get(1);
         assertNull(semPlanos.totalOrcado());
         assertNull(semPlanos.avancoFisico());
         assertEquals(SituacaoGeral.NORMAL, semPlanos.situacao());

@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.OptionalDouble;
 
-/** Indicadores consolidados de todas as obras do dashboard (RF-12). */
+/**
+ * Indicadores consolidados das obras do dashboard (RF-12). Valores financeiros e avanço médio contam só obras
+ * ativas: cancelar a obra não cancela o orçamento dela, e uma obra encerrada distorceria a carteira atual.
+ */
 public record IndicadoresCarteira(int totalObras, int obrasAtivas, BigDecimal totalOrcado,
                                   BigDecimal totalRealizado, BigDecimal percentualExecutado,
                                   Double avancoFisicoMedio, int alertasCriticos, int alertasAtencao) {
@@ -16,13 +19,13 @@ public record IndicadoresCarteira(int totalObras, int obrasAtivas, BigDecimal to
     private static final double FATOR_UMA_CASA = 10.0;
 
     public static IndicadoresCarteira consolidar(List<SituacaoObra> obras, List<Alerta> alertas) {
-        List<SituacaoObra> comOrcamento = obras.stream().filter(SituacaoObra::possuiOrcamento).toList();
+        List<SituacaoObra> ativas = obras.stream().filter(SituacaoObra::estaAtiva).toList();
+        List<SituacaoObra> comOrcamento = ativas.stream().filter(SituacaoObra::possuiOrcamento).toList();
         BigDecimal orcado = somar(comOrcamento.stream().map(SituacaoObra::totalOrcado).toList());
         BigDecimal realizado = somar(comOrcamento.stream().map(SituacaoObra::totalRealizado).toList());
-        int ativas = (int) obras.stream().filter(SituacaoObra::estaAtiva).count();
         int criticos = (int) alertas.stream().filter(Alerta::ehCritico).count();
-        return new IndicadoresCarteira(obras.size(), ativas, orcado, realizado, percentual(realizado, orcado),
-                mediaAvanco(obras), criticos, alertas.size() - criticos);
+        return new IndicadoresCarteira(obras.size(), ativas.size(), orcado, realizado, percentual(realizado, orcado),
+                mediaAvanco(ativas), criticos, alertas.size() - criticos);
     }
 
     private static BigDecimal somar(List<BigDecimal> valores) {
