@@ -19,6 +19,7 @@ import {
   filtrarFases,
   hojeIso,
   limitesDaLinhaDoTempo,
+  podeAferirMedicao,
   podeConcluir,
   podeRegistrarAvanco,
   podeRemover,
@@ -33,6 +34,8 @@ import NovoCronogramaModal from './NovoCronogramaModal.jsx';
 import FaseFormModal from './FaseFormModal.jsx';
 import AvancosFaseModal from './AvancosFaseModal.jsx';
 import ConcluirFaseModal from './ConcluirFaseModal.jsx';
+import MedicaoFormModal from './MedicaoFormModal.jsx';
+import MedicoesCronograma from './MedicoesCronograma.jsx';
 
 const HTTP_NAO_ENCONTRADO = 404;
 const MODULO = 'CRONOGRAMA';
@@ -51,6 +54,7 @@ export default function PainelCronograma({ obraId }) {
   const [periodo, setPeriodo] = useState('TODO');
   const [faseSelecionada, setFaseSelecionada] = useState('');
   const [mostrarTodas, setMostrarTodas] = useState(false);
+  const [versaoMedicoes, setVersaoMedicoes] = useState(0);
 
   const hoje = useMemo(() => hojeIso(), []);
   const pode = useCallback((acao) => podeNoSistema(MODULO, acao), [podeNoSistema]);
@@ -146,6 +150,12 @@ export default function PainelCronograma({ obraId }) {
         aoClicar: () => setModal({ tipo: 'avancos', faseId: fase.id }),
       },
     ];
+    if (pode('CRIAR') && podeAferirMedicao(fase)) {
+      acoes.push({
+        rotulo: 'Registrar medição',
+        aoClicar: () => setModal({ tipo: 'medicao', faseId: fase.id }),
+      });
+    }
     if (editavel && pode('EDITAR')) {
       acoes.push({
         rotulo: 'Concluir fase',
@@ -220,6 +230,14 @@ export default function PainelCronograma({ obraId }) {
         <MarcosCronograma marcos={marcos} />
       </div>
 
+      <MedicoesCronograma
+        obraId={obraId}
+        versao={versaoMedicoes}
+        podeRegistrar={pode('CRIAR') && fases.some(podeAferirMedicao)}
+        podeAvaliar={pode('APROVAR')}
+        onRegistrar={(faseId) => setModal({ tipo: 'medicao', faseId })}
+      />
+
       <FaseFormModal
         aberto={modal.tipo === 'novaFase'}
         obraId={obraId}
@@ -236,6 +254,17 @@ export default function PainelCronograma({ obraId }) {
         }
         onFechar={fecharModal}
         onAlterado={() => carregar()}
+      />
+      <MedicaoFormModal
+        aberto={modal.tipo === 'medicao'}
+        obraId={obraId}
+        fases={fases}
+        faseInicialId={modal.faseId}
+        onFechar={fecharModal}
+        onSalvo={() => {
+          fecharModal();
+          setVersaoMedicoes((versao) => versao + 1);
+        }}
       />
       <ConcluirFaseModal
         aberto={modal.tipo === 'concluir'}
