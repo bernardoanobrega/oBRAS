@@ -80,6 +80,8 @@ package "Módulo Cronograma" #E8EEF9 {
   class Fase
 
   class AvancoFisico
+
+  class Medicao
 }
 
 ' =====================================================
@@ -191,6 +193,7 @@ Orcamento ..> IndicadorSaudeFinanceira : gera
 ' =====================================================
 Cronograma *-- Fase : composto por
 Fase *-- AvancoFisico : acumula
+Fase *-- Medicao : mede
 
 ' =====================================================
 ' RELAÇÕES INTERNAS: COMPRAS E FORNECEDORES
@@ -262,6 +265,7 @@ RegistroAuditoria -[#B0B0B0,dashed]-> Usuario
 ' Usuários <-> demais módulos
 PedidoCompra -[#B0B0B0,dashed]-> Usuario
 Usuario -[#B0B0B0,dashed]-> AvancoFisico
+Usuario -[#B0B0B0,dashed]-> Medicao
 Usuario -[#B0B0B0,dashed]-> CustoRealizado
 Usuario -[#B0B0B0,dashed]-> DecisaoFinanceira
 Usuario -[#B0B0B0,dashed]-> Equipamento
