@@ -3,13 +3,18 @@ package br.com.obras.cronograma.service;
 import br.com.obras.cronograma.domain.AvancoFisico;
 import br.com.obras.cronograma.domain.Cronograma;
 import br.com.obras.cronograma.domain.Fase;
+import br.com.obras.cronograma.domain.Medicao;
+import br.com.obras.cronograma.domain.enums.StatusMedicao;
 import br.com.obras.cronograma.dto.AvancoFisicoDto;
 import br.com.obras.cronograma.dto.ConcluirFaseDto;
 import br.com.obras.cronograma.dto.CronogramaDto;
 import br.com.obras.cronograma.dto.CronogramaResumoDto;
 import br.com.obras.cronograma.dto.FaseDto;
+import br.com.obras.cronograma.dto.MedicaoDto;
+import br.com.obras.cronograma.dto.NovaMedicaoDto;
 import br.com.obras.cronograma.dto.NovaFaseDto;
 import br.com.obras.cronograma.dto.NovoAvancoFisicoDto;
+import br.com.obras.cronograma.dto.RejeitarMedicaoDto;
 import br.com.obras.cronograma.repository.CronogramaRepository;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
@@ -133,6 +138,41 @@ public class CronogramaService {
         return obterPorObra(obraId).identificarFasesAtrasadas(referencia).stream()
                 .map(fase -> FaseDto.de(fase, referencia))
                 .toList();
+    }
+
+    /** UC08 (RF-25, RF-26): o Mestre de Obras afere as quantidades executadas na fase. */
+    @Transactional
+    public MedicaoDto aferirMedicao(Long obraId, Long faseId, NovaMedicaoDto dto, Long usuarioId) {
+        Fase fase = obterPorObra(obraId).buscarFase(faseId);
+        Medicao medicao = fase.aferirMedicao(dto.descricaoServico(), dto.unidade(), dto.quantidadeExecutada(),
+                dto.dataAfericao(), dto.observacao(), usuarioId);
+        cronogramas.flush();
+        return MedicaoDto.de(medicao);
+    }
+
+    /** UC09 (RF-27): medições da obra, mais recentes primeiro; status nulo lista todas. */
+    @Transactional(readOnly = true)
+    public List<MedicaoDto> listarMedicoes(Long obraId, StatusMedicao status) {
+        return obterPorObra(obraId).listarMedicoes().stream()
+                .filter(medicao -> status == null || medicao.getStatus() == status)
+                .map(MedicaoDto::de)
+                .toList();
+    }
+
+    /** UC09 (RF-28): o Gestor da Obra aprova a medição pendente. */
+    @Transactional
+    public MedicaoDto aprovarMedicao(Long obraId, Long medicaoId, Long usuarioId) {
+        Medicao medicao = obterPorObra(obraId).buscarMedicao(medicaoId);
+        medicao.aprovar(usuarioId);
+        return MedicaoDto.de(medicao);
+    }
+
+    /** UC09 (RF-29): o Gestor da Obra rejeita a medição pendente, informando o motivo. */
+    @Transactional
+    public MedicaoDto rejeitarMedicao(Long obraId, Long medicaoId, RejeitarMedicaoDto dto, Long usuarioId) {
+        Medicao medicao = obterPorObra(obraId).buscarMedicao(medicaoId);
+        medicao.rejeitar(usuarioId, dto.motivo());
+        return MedicaoDto.de(medicao);
     }
 
     private Cronograma obterPorObra(Long obraId) {

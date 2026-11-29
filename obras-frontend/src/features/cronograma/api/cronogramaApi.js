@@ -38,3 +38,16 @@ export const listarFasesAtrasadas = (obraId, dataReferencia, signal) =>
   http
     .get(`${urlCronograma(obraId)}/fases/atrasadas`, { params: { dataReferencia }, signal })
     .then((r) => r.data);
+
+// Medições (UC08 e UC09): aferição pelo Mestre de Obras e validação pelo Gestor da Obra.
+export const listarMedicoes = (obraId, signal) =>
+  http.get(`${urlCronograma(obraId)}/medicoes`, { signal }).then((r) => r.data);
+
+export const aferirMedicao = (obraId, faseId, dto) =>
+  http.post(`${urlFase(obraId, faseId)}/medicoes`, dto).then((r) => r.data);
+
+export const aprovarMedicao = (obraId, medicaoId) =>
+  http.patch(`${urlCronograma(obraId)}/medicoes/${medicaoId}/aprovar`).then((r) => r.data);
+
+export const rejeitarMedicao = (obraId, medicaoId, dto) =>
+  http.patch(`${urlCronograma(obraId)}/medicoes/${medicaoId}/rejeitar`, dto).then((r) => r.data);
