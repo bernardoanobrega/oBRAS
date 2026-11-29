@@ -150,7 +150,7 @@ class DiarioServiceIntegracaoTest {
     void atualizaClimaEDescricao() {
         DiarioDto criado = service.criar(obraA, novo(DIA, Set.of()));
 
-        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.CHUVA_FORTE, "Concretagem adiada", Set.of()));
+        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.CHUVA_FORTE, "Concretagem adiada", Set.of(), criado.versao()));
         DiarioDto lido = service.buscar(obraA, criado.id());
 
         assertAll(
@@ -172,7 +172,7 @@ class DiarioServiceIntegracaoTest {
 
         DiarioDto criado = service.criar(obraA, novo(DIA, Set.of(alocacaoA)));
         assertThrows(RegraNegocioException.class,
-                () -> service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, null, Set.of(encerrada))));
+                () -> service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, null, Set.of(encerrada), criado.versao())));
     }
 
     @Test
@@ -261,7 +261,7 @@ class DiarioServiceIntegracaoTest {
     @Test
     void criacaoEEdicaoAuditam() {
         DiarioDto criado = service.criar(obraA, novo(DIA, Set.of()));
-        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, "Editado", Set.of()));
+        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, "Editado", Set.of(), criado.versao()));
 
         List<String> acoes = jdbc.queryForList("""
                 SELECT acao FROM registro_auditoria

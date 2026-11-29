@@ -1,5 +1,6 @@
 package br.com.obras.diario.controller;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import br.com.obras.diario.FotoFixtures;
 import br.com.obras.diario.dto.DiarioDto;
 import br.com.obras.diario.dto.FotoDownloadDto;
@@ -77,7 +78,10 @@ class DiarioControllerTest {
             {"data":"2026-11-18","clima":"ENSOLARADO","descricao":"Concretagem"}
             """;
     private static final String ALTERAR_DIARIO = """
-            {"clima":"NUBLADO","descricao":"Concretagem"}
+            {"clima":"NUBLADO","descricao":"Concretagem","versao":0}
+            """;
+    private static final String ALTERAR_OCORRENCIA = """
+            {"categoria":"LOGISTICA","descricao":"Atraso do aço","dataHora":"2026-11-18T10:00:00","versao":0}
             """;
     private static final String OCORRENCIA = """
             {"categoria":"LOGISTICA","descricao":"Atraso do aço","dataHora":"2026-11-18T10:00:00"}
@@ -126,7 +130,7 @@ class DiarioControllerTest {
                 Arguments.of("PUT /diarios/{id}", "EDITAR", json(put(OBRA + "/diarios/1"), ALTERAR_DIARIO)),
                 Arguments.of("POST /diarios/{id}/ocorrencias", "CRIAR",
                         json(post(OBRA + "/diarios/1/ocorrencias"), OCORRENCIA)),
-                Arguments.of("PUT /ocorrencias/{id}", "EDITAR", json(put(OBRA + "/ocorrencias/7"), OCORRENCIA)),
+                Arguments.of("PUT /ocorrencias/{id}", "EDITAR", json(put(OBRA + "/ocorrencias/7"), ALTERAR_OCORRENCIA)),
                 Arguments.of("POST /ocorrencias-rapidas", "CRIAR",
                         json(post(OBRA + "/ocorrencias-rapidas"), RAPIDA_SEM_CLIMA)),
                 Arguments.of("POST /ocorrencias/{id}/fotos", "CRIAR",
@@ -407,6 +411,55 @@ class DiarioControllerTest {
         verifyNoInteractions(service);
     }
 
+    // ---------- L36 / ADR-23: lock otimista e DELETE 204 ----------
+
+    /** Outra pessoa salvou depois da leitura: o handler devolve 409 no formato ApiError. */
+    @Test
+    void putComVersaoDesatualizadaRetorna409() throws Exception {
+        permitir("EDITAR");
+        when(service.editar(eq(OBRA_ID), eq(1L), any()))
+                .thenThrow(new OptimisticLockingFailureException("Versão 0 desatualizada; a atual é 1"));
+        when(service.editarOcorrencia(eq(OBRA_ID), eq(7L), any()))
+                .thenThrow(new OptimisticLockingFailureException("Versão 0 desatualizada; a atual é 1"));
+
+        for (var req : List.of(json(put(OBRA + "/diarios/1"), ALTERAR_DIARIO),
+                json(put(OBRA + "/ocorrencias/7"), ALTERAR_OCORRENCIA))) {
+            mvc.perform(req.with(usuarioLogado()))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409))
+                    .andExpect(jsonPath("$.mensagem").value("O registro foi alterado por outra operação. Tente novamente."));
+        }
+    }
+
+    @Test
+    void putSemVersaoRetorna400ComCampo() throws Exception {
+        permitir("EDITAR");
+
+        mvc.perform(json(put(OBRA + "/diarios/1"), """
+                        {"clima":"NUBLADO","descricao":"Concretagem"}
+                        """).with(usuarioLogado()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[*].campo", containsInAnyOrder("versao")));
+        mvc.perform(json(put(OBRA + "/ocorrencias/7"), OCORRENCIA).with(usuarioLogado()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[*].campo", containsInAnyOrder("versao")));
+        verifyNoInteractions(service);
+    }
+
+    /** Padronização com orçamento e alocações: DELETE bem-sucedido responde 204, sem corpo. */
+    @Test
+    void deleteRetorna204NasTresRotas() throws Exception {
+        permitir("EXCLUIR");
+
+        for (String rota : List.of("/diarios/1", "/ocorrencias/7", "/fotos/30")) {
+            mvc.perform(delete(OBRA + rota).with(usuarioLogado()))
+                    .andExpect(status().isNoContent());
+        }
+        verify(service).excluir(OBRA_ID, 1L);
+        verify(service).excluirOcorrencia(OBRA_ID, 7L);
+        verify(service).excluirFoto(OBRA_ID, 30L);
+    }
+
     // ---------- apoio ----------
 
     private void permitir(String acao) {
@@ -435,11 +488,11 @@ class DiarioControllerTest {
     }
 
     private static DiarioDto diarioDto() {
-        return new DiarioDto(1L, OBRA_ID, DIA, "ENSOLARADO", "Concretagem", List.of(), List.of());
+        return new DiarioDto(1L, OBRA_ID, DIA, "ENSOLARADO", "Concretagem", List.of(), List.of(), 0L);
     }
 
     private static OcorrenciaDto ocorrenciaDto() {
         return new OcorrenciaDto(7L, 1L, "LOGISTICA", "Atraso do aço", DEZ_HORAS,
-                new MembroDiarioDto(3L, 1L, "Maria"), null, List.of());
+                new MembroDiarioDto(3L, 1L, "Maria"), null, List.of(), 0L);
     }
 }
