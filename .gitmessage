@@ -1,0 +1,18 @@
+
+# <tipo>(<escopo>): <descrição no imperativo, minúscula, sem ponto, até 72 caracteres>
+#
+# Tipos: feat, fix, refactor, perf, test, docs, style, build, ci, chore, revert
+# Escopos: usuario, obra, cronograma, orcamento, compras, estoque, equipamento,
+#          documento, dashboard, shared, db, infra, front, docs
+#
+# Corpo (opcional): explique o PORQUÊ da mudança, não o quê. Quebre em 72 colunas.
+#
+# Rodapé (opcional): ligue ao requisito ou à issue.
+#   Refs: RF-17, UC14
+#   Closes #42
+# Quebra de compatibilidade: "!" após o escopo e "BREAKING CHANGE: ..." no rodapé.
+#
+# Evite: "ajustes", "wip", "teste", "fix", "atualizações".
+# Exemplo: feat(estoque): registrar saída de material
+#
+# Para usar este modelo: git config commit.template .gitmessage
