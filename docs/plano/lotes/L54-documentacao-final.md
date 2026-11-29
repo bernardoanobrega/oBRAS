@@ -79,3 +79,5 @@ Revisão final + execução dos comandos documentados. Evidência: links e diff.
 - Sem credenciais reais documentadas; E2E lê `E2E_LOGIN`/`E2E_SENHA` do ambiente. Sem promessa de Fase 5.
 - Gate final: backend 509 testes, 0 falhas, 0 errors, 10 skipped (JDK21); frontend 36 arquivos/281 testes, 0 falhas; `npm run build` OK; E2E 10/10. ADR-01 a ADR-20 aprovados.
 - Aceite de risco do `npm audit`: 8 vulnerabilidades (5 moderate, 1 high, 2 critical); sem major upgrade agora; triagem registrada. Lote `Concluído`.
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. Atualizado em 2026-11-29 com as mudanças do dia: `obras-backend/README.md` lista a `V10` (lock otimista) e descreve `versao`/409 e o `DELETE` 204 do diário.
