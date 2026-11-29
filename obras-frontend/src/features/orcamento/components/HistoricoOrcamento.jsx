@@ -25,7 +25,7 @@ export default function HistoricoOrcamento({
           </p>
         </div>
         {quantidadeAlertas > 0 && (
-          <span className="rounded-full bg-perigo-forte px-2 py-0.5 text-xs font-medium uppercase text-texto">
+          <span className="rounded-full bg-perigo-forte px-2 py-0.5 text-xs font-medium uppercase text-brand-contraste">
             {quantidadeAlertas} {quantidadeAlertas === 1 ? 'alerta' : 'alertas'}
           </span>
         )}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   Search,
   Upload,
@@ -53,7 +53,6 @@ export default function DocumentosPage() {
   const [abrindo, setAbrindo] = useState(false);
   const [reload, setReload] = useState(0);
   const { pode } = usePermissao(obraId || null);
-  const global = usePermissao();
   useEffect(() => {
     let vivo = true;
     listarObras()
@@ -139,9 +138,9 @@ export default function DocumentosPage() {
   return (
     <section className="documentos-area">
       <header className="doc-page-header">
-        <div>
-          <span className="doc-eyebrow">REPOSITÓRIO DA OBRA</span>
-          <h1>Documentos</h1>
+        <div className="flex items-center gap-2.5">
+          <FileText className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Contratos e Documentos</h2>
         </div>
         <div className="doc-toolbar">
           <Building2 size={16} />
@@ -171,9 +170,6 @@ export default function DocumentosPage() {
                 </option>
               ))}
             </select>
-          )}
-          {global.pode(MODULO, "VISUALIZAR") && (
-            <Link to="/prestadores">Prestadores ↗</Link>
           )}
         </div>
       </header>
@@ -367,7 +363,7 @@ export default function DocumentosPage() {
                             title="Nova revisão"
                             onClick={() => setUpload(doc)}
                           >
-                            <Plus size={16} />
+                            <Plus size={16} aria-hidden="true" />
                           </button>
                         )}
                       </div>

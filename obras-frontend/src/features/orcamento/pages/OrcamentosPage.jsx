@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Calculator, Plus } from 'lucide-react';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Select from '../../../shared/components/ui/Select.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
@@ -57,7 +58,11 @@ export default function OrcamentosPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <Calculator className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Orçamentos</h2>
+        </div>
         <div className="flex flex-wrap items-end gap-2">
           {orcamentos?.length > 0 && (
             <Select
@@ -69,8 +74,8 @@ export default function OrcamentosPage() {
               onChange={(e) => setObraSelecionada(Number(e.target.value))}
             />
           )}
-          <Button variante="secundario" onClick={() => setCriando(true)}>
-            Novo orçamento
+          <Button onClick={() => setCriando(true)}>
+            <Plus size={16} aria-hidden="true" /> Novo orçamento
           </Button>
         </div>
       </div>

@@ -65,7 +65,7 @@ const COLUNAS_KANBAN = [
   {
     status: 'COMPRADO',
     titulo: 'Comprado',
-    dotColor: 'bg-brand-claro',
+    dotColor: 'bg-acento',
     icon: ShoppingCart,
     proximo: 'EM_TRANSITO',
     rotuloProximo: 'Marcar em Trânsito',
@@ -297,6 +297,10 @@ export default function ComprasPage() {
     <div className="space-y-6 rounded-2xl bg-fundo p-5 text-texto shadow-xl">
       {/* Barra de Ferramentas Superior (idêntica a 1440w light.svg) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <ShoppingCart className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Histórico de Compras</h2>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-lg border border-borda bg-superficie px-3 py-2 text-sm text-texto">
             <Warehouse size={16} className="mr-2 text-brand" />
@@ -315,9 +319,9 @@ export default function ComprasPage() {
             <button
               type="button"
               onClick={() => setModalNovoPedido(true)}
-              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fundo transition hover:bg-brand-claro"
+              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contraste transition hover:bg-brand-claro"
             >
-              <Plus size={16} />
+              <Plus size={16} aria-hidden="true" />
               <span>Novo Pedido</span>
             </button>
           </Can>
@@ -512,7 +516,7 @@ export default function ComprasPage() {
             <button
               type="button"
               onClick={() => setModalFornecedor(true)}
-              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fundo hover:bg-brand-claro"
+              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contraste hover:bg-brand-claro"
             >
               <Plus size={16} /> Novo Fornecedor
             </button>
@@ -571,7 +575,7 @@ export default function ComprasPage() {
                     const emCotacao = (pedidos || []).find((p) => p.status === 'EM_COTACAO');
                     if (emCotacao) abrirDetalhesPedido(emCotacao.id);
                   }}
-                  className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-xs font-semibold text-fundo hover:bg-brand-claro"
+                  className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-xs font-semibold text-brand-contraste hover:bg-brand-claro"
                 >
                   <Plus size={13} /> Cotar
                 </button>

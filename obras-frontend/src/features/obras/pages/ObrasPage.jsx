@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Pencil, Plus, Search } from 'lucide-react';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
@@ -9,7 +9,7 @@ import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import { paraHeader } from '../api/adaptadores.js';
 import { useObras } from '../api/useObras.js';
 import { Badge, IconButton } from '../components/detalhe/primitivos.jsx';
-import { BOTAO_PRIMARIO, CARD, FOCO, LINK } from '../components/detalhe/tokens.js';
+import { BOTAO_VERDE, CARD, FOCO, LINK } from '../components/detalhe/tokens.js';
 import ObraFormModal from '../components/ObraFormModal.jsx';
 
 const STATUS = [
@@ -19,6 +19,14 @@ const STATUS = [
   ['CANCELADA', 'Cancelada'],
   ['CONCLUIDA', 'Concluída'],
 ];
+
+const TOM_STATUS = {
+  PLANEJADA: 'neutral',
+  EM_ANDAMENTO: 'amber',
+  PARALISADA: 'blue',
+  CANCELADA: 'red',
+  CONCLUIDA: 'green',
+};
 
 // Tema escuro do Figma (mesma casca do Diário e do Detalhe da obra).
 const CASCA = 'space-y-4 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
@@ -38,10 +46,15 @@ export function filtrarObras(linhas, busca, status) {
 
 export default function ObrasPage() {
   const { obras, carregando, erro, recarregar } = useObras();
-  const [busca, setBusca] = useState('');
+  const navegar = useNavigate();
+  const [parametros] = useSearchParams();
+  const termoUrl = parametros.get('q') ?? '';
+  const [busca, setBusca] = useState(termoUrl);
   const [status, setStatus] = useState('TODOS');
   // obra nula + aberto = cadastro; obra preenchida = edição
   const [form, setForm] = useState({ aberto: false, obra: null });
+
+  useEffect(() => setBusca(termoUrl), [termoUrl]);
 
   const linhas = useMemo(
     () => (obras ?? []).map((dto) => ({ ...paraHeader(dto), id: dto.id, statusId: dto.status, dto })),
@@ -49,19 +62,22 @@ export default function ObrasPage() {
   );
   const visiveis = useMemo(() => filtrarObras(linhas, busca, status), [linhas, busca, status]);
 
+  const abrirObra = (evento, obra) => {
+    if (evento.target instanceof Element && evento.target.closest('a, button')) return;
+    navegar(`/obras/${obra.id}/resumo`);
+  };
+
   return (
     <div className={CASCA}>
       <header className="flex items-start justify-between gap-3">
         <div>
-          {/* h2: o h1 da tela é o título do AppShell (um h1 por página, ver L44) */}
-          <h2 className="text-lg font-semibold text-texto">Obras</h2>
           <p className="text-xs text-texto-fraco">Obras que você pode visualizar</p>
         </div>
         {/* sem obraId => permissão global (ADR-11): ainda não existe obra para perguntar */}
         <Can modulo="DETALHES_OBRA" acao="CRIAR">
-          <button type="button" className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}
+          <button type="button" className={`${BOTAO_VERDE} min-h-[44px] md:min-h-[36px]`}
                   onClick={() => setForm({ aberto: true, obra: null })}>
-            <Plus size={14} /> Nova obra
+            <Plus size={14} aria-hidden="true" /> Nova obra
           </button>
         </Can>
       </header>
@@ -106,13 +122,25 @@ export default function ObrasPage() {
                 </thead>
                 <tbody>
                   {visiveis.map((obra) => (
-                    <tr key={obra.id} className="border-t border-borda">
+                    <tr
+                      key={obra.id}
+                      className="cursor-pointer border-t border-borda hover:bg-superficie"
+                      tabIndex={0}
+                      aria-label={`Abrir obra ${obra.nome}`}
+                      onClick={(evento) => abrirObra(evento, obra)}
+                      onKeyDown={(evento) => {
+                        if (evento.target !== evento.currentTarget) return;
+                        if (evento.key !== 'Enter' && evento.key !== ' ') return;
+                        evento.preventDefault();
+                        navegar(`/obras/${obra.id}/resumo`);
+                      }}
+                    >
                       <td className="px-4 py-3 font-medium text-texto">{obra.nome}</td>
                       <td className="px-4 py-3 text-texto-suave">{obra.tipologia}</td>
                       <td className="px-4 py-3 text-texto-suave">{obra.localizacao}</td>
                       <td className="px-4 py-3 text-texto-suave">{obra.previsao}</td>
                       <td className="px-4 py-3">
-                        <Badge tom={obra.statusTom} dot>{obra.status}</Badge>
+                        <Badge tom={TOM_STATUS[obra.statusId] ?? obra.statusTom} dot>{obra.status}</Badge>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-2">

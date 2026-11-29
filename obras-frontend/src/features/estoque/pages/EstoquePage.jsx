@@ -253,7 +253,7 @@ export default function EstoquePage() {
             <button
               type="button"
               onClick={() => abrirModal('configurar')}
-              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-fundo transition hover:bg-brand-claro"
+              className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contraste transition hover:bg-brand-claro"
             >
               <Plus size={16} />
               <span>Configurar Saldo</span>
@@ -284,7 +284,7 @@ export default function EstoquePage() {
               type="button"
               onClick={() => setAba('saldos')}
               className={`rounded-md px-2.5 py-1.5 font-medium ${
-                aba === 'saldos' ? 'bg-brand text-fundo' : 'text-texto-fraco'
+                aba === 'saldos' ? 'bg-brand text-brand-contraste' : 'text-texto-fraco'
               }`}
             >
               Monitoramento
@@ -293,7 +293,7 @@ export default function EstoquePage() {
               type="button"
               onClick={() => setAba('consolidado')}
               className={`rounded-md px-2.5 py-1.5 font-medium ${
-                aba === 'consolidado' ? 'bg-brand text-fundo' : 'text-texto-fraco'
+                aba === 'consolidado' ? 'bg-brand text-brand-contraste' : 'text-texto-fraco'
               }`}
             >
               Consolidado
@@ -302,7 +302,7 @@ export default function EstoquePage() {
               type="button"
               onClick={() => setAba('movimentacoes')}
               className={`rounded-md px-2.5 py-1.5 font-medium ${
-                aba === 'movimentacoes' ? 'bg-brand text-fundo' : 'text-texto-fraco'
+                aba === 'movimentacoes' ? 'bg-brand text-brand-contraste' : 'text-texto-fraco'
               }`}
             >
               Histórico
@@ -400,7 +400,7 @@ export default function EstoquePage() {
                 const corBarra = ehCritico
                   ? 'bg-perigo-forte'
                   : ehAtencao
-                  ? 'bg-brand-claro'
+                  ? 'bg-acento'
                   : 'bg-sucesso';
 
                 return (
@@ -464,7 +464,7 @@ export default function EstoquePage() {
                           onClick={() => abrirModal('reposicao', s)}
                           className={`flex min-w-[135px] items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                             ehCritico
-                              ? 'bg-brand text-fundo hover:bg-brand-claro'
+                              ? 'bg-brand text-brand-contraste hover:bg-brand-claro'
                               : 'border border-borda-forte bg-superficie-alta text-texto hover:bg-superficie-alta'
                           }`}
                           title="Gerar PedidoCompra de reposição (RF-35)"

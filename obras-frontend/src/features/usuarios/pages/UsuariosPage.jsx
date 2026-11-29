@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Plus, Users } from 'lucide-react';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Badge from '../../../shared/components/ui/Badge.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
@@ -40,10 +41,15 @@ export default function UsuariosPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Usuários</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <Users className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Usuários e Permissões</h2>
+        </div>
         <Can modulo="USUARIOS" acao="CRIAR">
-          <Button onClick={() => setForm({ aberto: true, usuario: null })}>Novo usuário</Button>
+          <Button onClick={() => setForm({ aberto: true, usuario: null })}>
+            <Plus size={16} aria-hidden="true" /> Novo usuário
+          </Button>
         </Can>
       </div>
 

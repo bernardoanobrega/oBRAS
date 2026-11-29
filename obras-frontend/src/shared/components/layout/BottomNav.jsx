@@ -7,7 +7,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-menu-ativo bg-menu md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-menu-borda bg-menu md:hidden"
     >
       {itens.map(({ to, label, icon: Icon }) => (
         <NavLink

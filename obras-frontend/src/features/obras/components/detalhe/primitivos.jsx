@@ -11,7 +11,7 @@ export function Badge({ tom = 'neutral', dot = false, children }) {
 
 export function Avatar({ tom = 'neutral', children, className = '' }) {
   const cor = {
-    amber: 'bg-brand-fundo text-brand-claro',
+    amber: 'bg-acento-claro text-acento-escuro',
     blue: 'bg-info-fundo text-info',
     green: 'bg-sucesso-fundo text-sucesso',
     red: 'bg-perigo-fundo text-perigo',
@@ -25,7 +25,7 @@ export function Avatar({ tom = 'neutral', children, className = '' }) {
   );
 }
 
-export function ProgressBar({ value, color = 'bg-brand-claro', className = '' }) {
+export function ProgressBar({ value, color = 'bg-brand', className = '' }) {
   return (
     <div className={`h-1.5 w-full overflow-hidden rounded-full bg-superficie-alta ${className}`}>
       <div className={`h-full rounded-full ${color}`} style={{ width: `${value}%` }} />

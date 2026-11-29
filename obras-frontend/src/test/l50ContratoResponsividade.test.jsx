@@ -182,7 +182,7 @@ describe('L50 — contrato e responsividade', () => {
     expect(container.textContent).toContain('SIMULADO');
     expect(container.textContent).toContain('Paralisação');
 
-    expect(screen.getByText('Gerenciar equipe')).toBeTruthy();
+    expect(screen.getAllByText('Gerenciar equipe').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Editar Parâmetros' })).toBeTruthy();
     // auditoria L44/L47: é botão (abre a ocorrência rápida no painel), não link para o Diário
     expect(screen.getByRole('button', { name: 'Nova Ocorrência' })).toBeTruthy();
@@ -246,7 +246,7 @@ describe('L50 — contrato e responsividade', () => {
       renderPagina({ permissoes: caso.permissoes });
 
       for (const texto of caso.esperados) {
-        expect(screen.getByText(texto), `${caso.rotulo}: ${texto}`).toBeTruthy();
+        expect(screen.getAllByText(texto).length, `${caso.rotulo}: ${texto}`).toBeGreaterThan(0);
       }
       for (const texto of proibidos) {
         expect(screen.queryByText(texto), `${caso.rotulo}: ${texto}`).toBeNull();
@@ -294,7 +294,7 @@ describe('L50 — contrato e responsividade', () => {
     expect(nav.className).toContain('md:hidden');
     expect(main.className).toContain('pb-20');
     expect(main.className).toContain('md:pb-6');
-    expect(container.innerHTML).toContain('md:grid-cols-3');
+    expect(container.innerHTML).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(container.innerHTML).toContain('xl:grid-cols-[1fr_400px]');
   });
 

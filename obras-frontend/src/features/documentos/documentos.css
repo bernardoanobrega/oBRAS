@@ -2,7 +2,7 @@
   color: theme(colors.texto.DEFAULT);
   background: theme(colors.fundo);
   min-height: 70vh;
-  padding: 24px;
+  padding: 0 24px 24px;
   border-radius: 12px;
   font-size: 13px;
 }
@@ -40,19 +40,19 @@
 }
 .documentos-area :focus-visible,
 .doc-modal :focus-visible {
-  outline: 2px solid theme(colors.brand.DEFAULT);
+  outline: 2px solid rgb(var(--foco));
   outline-offset: 3px;
 }
 .documentos-area .doc-primary,
 .doc-modal .doc-primary {
   background: theme(colors.brand.DEFAULT);
-  color: theme(colors.brand.fundo);
+  color: theme(colors.brand-contraste);
   border-color: theme(colors.brand.DEFAULT);
   font-weight: 600;
 }
 .documentos-area .doc-primary:hover,
 .doc-modal .doc-primary:hover {
-  background: theme(colors.brand.claro);
+  background: theme(colors.brand.escuro);
 }
 .doc-page-header {
   display: flex;
@@ -61,7 +61,7 @@
   gap: 18px;
   margin-bottom: 24px;
 }
-.doc-page-header h1 {
+.doc-page-header :is(h1, h2) {
   font-size: 24px;
   font-weight: 650;
   margin: 3px 0 0;
@@ -481,7 +481,7 @@
 }
 @media (max-width: 767px) {
   .documentos-area {
-    padding: 15px;
+    padding: 0 15px 15px;
     border-radius: 8px;
   }
   .doc-page-header {
