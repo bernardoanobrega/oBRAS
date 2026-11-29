@@ -1,12 +1,10 @@
-import EmConstrucao from '../../../shared/components/feedback/EmConstrucao.jsx';
+import { useParams } from 'react-router-dom';
+import PainelCronograma from '../components/PainelCronograma.jsx';
 
+/** 
+ * Aba "Cronograma" dentro do painel da obra
+ */
 export default function CronogramaPage() {
-  return (
-    <EmConstrucao
-      titulo="Cronograma"
-      casosDeUso="UC06, UC07"
-      requisitos="RF-09, RF-10, RF-28"
-      descricao="Linha do tempo das fases, atrasos e desvio em dias, e registro de avanço físico (% acumulado)."
-    />
-  );
+  const { obraId } = useParams();
+  return <PainelCronograma key={obraId} obraId={obraId} />;
 }
