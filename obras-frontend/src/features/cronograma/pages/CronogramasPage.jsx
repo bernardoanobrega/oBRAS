@@ -63,7 +63,7 @@ export default function CronogramasPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <CalendarDays className="h-6 w-6 text-brand" aria-hidden="true" />
-          <h1 className="text-xl font-semibold">Cronogramas</h1>
+          <h2 className="text-xl font-semibold">Cronogramas</h2>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           {cronogramas?.length > 0 && (
@@ -77,7 +77,7 @@ export default function CronogramasPage() {
             />
           )}
           <Button onClick={() => setCriando(true)}>
-            <Plus size={16} /> Novo cronograma
+            <Plus size={16} aria-hidden="true" /> Novo cronograma
           </Button>
         </div>
       </div>

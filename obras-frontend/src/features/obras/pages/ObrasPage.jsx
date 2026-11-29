@@ -74,7 +74,7 @@ export default function ObrasPage() {
         <Can modulo="DETALHES_OBRA" acao="CRIAR">
           <button type="button" className={`${BOTAO_VERDE} min-h-[44px] md:min-h-[36px]`}
                   onClick={() => setForm({ aberto: true, obra: null })}>
-            <Plus size={14} /> Nova obra
+            <Plus size={14} aria-hidden="true" /> Nova obra
           </button>
         </Can>
       </header>

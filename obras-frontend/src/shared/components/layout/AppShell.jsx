@@ -57,7 +57,7 @@ export default function AppShell() {
               {usuario?.login}
             </div>
             <div className="avatar" aria-hidden="true">{iniciais(usuario?.nome)}</div>
-            <button type="button" onClick={sair} className="sair btn-pill">
+            <button type="button" onClick={sair} className="sair btn-pill" aria-label="Sair">
               <LogOut size={16} aria-hidden="true" />
               <span className="esconde-sm">Sair</span>
             </button>

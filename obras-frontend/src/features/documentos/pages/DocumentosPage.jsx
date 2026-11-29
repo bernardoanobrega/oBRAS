@@ -140,7 +140,7 @@ export default function DocumentosPage() {
       <header className="doc-page-header">
         <div className="flex items-center gap-2.5">
           <FileText className="h-6 w-6 text-brand" aria-hidden="true" />
-          <h1 className="text-xl font-semibold">Contratos e Documentos</h1>
+          <h2 className="text-xl font-semibold">Contratos e Documentos</h2>
         </div>
         <div className="doc-toolbar">
           <Building2 size={16} />
@@ -363,7 +363,7 @@ export default function DocumentosPage() {
                             title="Nova revisão"
                             onClick={() => setUpload(doc)}
                           >
-                            <Plus size={16} />
+                            <Plus size={16} aria-hidden="true" />
                           </button>
                         )}
                       </div>
