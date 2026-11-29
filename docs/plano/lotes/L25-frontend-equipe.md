@@ -66,7 +66,7 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 
 ## 10. Verificação e evidência
 
-`npm test` e `npm run build`. Evidência: testes e smoke manual.
+`npm test` e `npm run build`. Evidência: testes (smoke manual retirado pelo dono em 2026-11-29).
 
 ## 11. Andamento (2026-11-26, Cauã)
 
@@ -94,3 +94,5 @@ Todas as rotas da tabela acima existem, com os formatos esperados. Única diverg
 
 - **Status `Concluído` por decisão do dono**, com o backend do L20–L22 já entregue e o contrato conferido no código (formato das alocações, `PATCH .../encerrar`, cargos, candidatos, `responsavelNome`). **O smoke manual contra o backend real não foi feito** e fica agendado; se ele achar algo, vira correção em lote novo.
 - **Evidência:** `npm test` e `npm run build` verdes em 2026-11-28.
+
+**Atualização (2026-11-29, Cauã):** o smoke manual contra o backend real foi **retirado** e não será feito. A evidência do lote são os testes automatizados e o fluxo E2E do L52, que exercita o backend real.

@@ -67,7 +67,7 @@ Sem migration. Rollback: restaurar `ObrasPage` anterior.
 
 ## 10. Verificação e evidência
 
-`npm test` e `npm run build`. Evidência: testes e smoke manual.
+`npm test` e `npm run build`. Evidência: testes (smoke manual retirado pelo dono em 2026-11-29).
 
 ## 11. Andamento (2026-11-25, Cauã)
 
@@ -85,3 +85,5 @@ Sem migration. Rollback: restaurar `ObrasPage` anterior.
 - **Um `h1` por página:** o título "Obras" da página virou `h2`, porque o `h1` da tela é o título do `AppShell` (mesma regra do L44, D2). Teste `paginaNaoTemH1Proprio`.
 - **Evidência:** `npm test` e `npm run build` verdes em 2026-11-28 (contagem no relatório do commit).
 - **Evidência (Lane F):** `obraForm.test.jsx` cobre hidratação/limite de `art`; `paraCorpoObra` envia o campo. Testes focados verdes.
+
+**Atualização (2026-11-29, Cauã):** o smoke manual contra o backend real foi **retirado** e não será feito. A evidência do lote são os testes automatizados e o fluxo E2E do L52, que exercita o backend real.
