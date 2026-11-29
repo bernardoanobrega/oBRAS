@@ -99,13 +99,6 @@ export default function DiarioPage() {
               <Button type="button" onClick={() => setModal({ tipo: 'diario', alvo: null })}>Novo diário</Button>
             </Can>
           )}
-          {podeCriar && (
-            <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={obraId}>
-              <Button type="button" variante="secundario" onClick={() => setModal({ tipo: 'rapida', alvo: null })}>
-                Ocorrência rápida
-              </Button>
-            </Can>
-          )}
         </div>
       </header>
 
@@ -133,7 +126,7 @@ export default function DiarioPage() {
         obraId={obraId}
         diario={modal.tipo === 'diario' ? modal.alvo : null}
         onFechar={fechar}
-        onSalvar={salvarDiario}
+        onSalvar={(formulario) => salvarDiario(formulario, modal.tipo === 'diario' ? modal.alvo : null)}
         onSalvo={fechar}
       />
       <OcorrenciaFormModal

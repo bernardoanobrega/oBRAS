@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Check, Pause, Play, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
 import { ACOES_OBRA } from '../api/obrasApi.js';
@@ -69,7 +68,7 @@ export function acoesDisponiveis(status, { responsavelId, responsavel } = {}) {
   return [];
 }
 
-export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, onAcao, onEditar }) {
+export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, onAcao, onEditar, onNovaOcorrencia }) {
   const [erro, setErro] = useState(null);
   const id = obra?.id ?? obraId;
   const acoes = acoesDisponiveis(obra?.status, {
@@ -121,9 +120,10 @@ export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, o
         )}
       </Can>
       <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={id}>
-        <Link to={`/obras/${id}/diario`} className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}>
+        {/* abre a ocorrência rápida no próprio painel (cria o diário de hoje se faltar), sem ir para o Diário */}
+        <button type="button" onClick={onNovaOcorrencia} className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}>
           <TriangleAlert size={14} /> Nova Ocorrência
-        </Link>
+        </button>
       </Can>
       {erro && (
         <p role="alert" className="w-full text-xs text-perigo">

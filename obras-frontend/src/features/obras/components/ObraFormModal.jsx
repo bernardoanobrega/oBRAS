@@ -28,6 +28,7 @@ export function formularioInicial(obra) {
     art: obra?.art ?? '',
     inicioPrevisto: obra?.inicioPrevisto ?? '',
     fimPrevisto: obra?.fimPrevisto ?? '',
+    art: obra?.art ?? '',
   };
 }
 
@@ -52,9 +53,7 @@ export function validarObra(form) {
     erros.descricao = `Máximo de ${LIMITES.descricao} caracteres.`;
   }
 
-  if ((form.art ?? '').trim().length > LIMITES.art) {
-    erros.art = `Máximo de ${LIMITES.art} caracteres.`;
-  }
+  if ((form.art ?? '').trim().length > LIMITES.art) erros.art = `Máximo de ${LIMITES.art} caracteres.`;
 
   if (!preenchido(form.inicioPrevisto)) erros.inicioPrevisto = 'Informe o início previsto.';
   if (!preenchido(form.fimPrevisto)) erros.fimPrevisto = 'Informe o fim previsto.';
@@ -67,17 +66,21 @@ export function validarObra(form) {
   return erros;
 }
 
-/** Corpo do POST/PUT conforme o L12: sem status e sem responsavelId. */
+/**
+ * Corpo do POST/PUT conforme o L12: sem status e sem responsavelId.
+ * A ART vai SEMPRE: o PUT grava o que receber, então omiti-la apagaria a ART da obra (ADR-20).
+ */
 export function paraCorpoObra(form) {
   const descricao = form.descricao.trim();
+  const art = (form.art ?? '').trim();
   return {
     nome: form.nome.trim(),
     tipologia: form.tipologia,
     endereco: form.endereco.trim(),
     descricao: descricao === '' ? null : descricao,
-    art: (form.art ?? '').trim() || null,
     inicioPrevisto: form.inicioPrevisto,
     fimPrevisto: form.fimPrevisto,
+    art: art === '' ? null : art,
   };
 }
 
@@ -129,8 +132,8 @@ export function ObraFormulario({ form, erros = {}, erroGeral = null, enviando = 
         </Campo>
       </div>
 
-      <Campo rotulo="ART" nome="art" erro={erros.art}>
-        <input {...props('art')} maxLength={LIMITES.art} className={classeCampo(erros.art)} />
+      <Campo rotulo="ART (Anotação de Responsabilidade Técnica)" nome="art" erro={erros.art}>
+        <input {...props('art')} maxLength={LIMITES.art} placeholder="Opcional" className={classeCampo(erros.art)} />
       </Campo>
 
       <Campo rotulo="Descrição" nome="descricao" erro={erros.descricao}>

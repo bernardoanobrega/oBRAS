@@ -55,7 +55,7 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
   }
 
   return (
-    <Modal aberto={aberto} titulo="Ocorrência rápida" onFechar={onFechar}>
+    <Modal aberto={aberto} titulo="Nova ocorrência" onFechar={onFechar}>
       <form onSubmit={enviar} noValidate className="grid grid-cols-1 gap-3">
         <Input
           label="Data"

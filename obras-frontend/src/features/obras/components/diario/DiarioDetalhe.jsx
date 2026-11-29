@@ -32,7 +32,8 @@ export default function DiarioDetalhe({
           <EmptyState mensagem="Sem diário registrado para esta obra." />
           <div className="mt-4 flex flex-wrap gap-2">
             <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={obraId}>
-              <Button type="button" onClick={onOcorrenciaRapida}>Ocorrência rápida</Button>
+              {/* sem diário: "Nova ocorrência" usa a ocorrência rápida, que cria o diário de hoje (L33) */}
+              <Button type="button" onClick={onOcorrenciaRapida}>Nova ocorrência</Button>
             </Can>
           </div>
           <ErroFormulario erroGeral={erroAcao} />

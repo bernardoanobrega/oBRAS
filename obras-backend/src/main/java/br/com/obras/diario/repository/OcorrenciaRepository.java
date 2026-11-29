@@ -14,20 +14,19 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Long> {
         select o from Ocorrencia o
         join o.auditavel a
         where o.id = :ocorrenciaId
-          and o.registroDiario.obra.id = :obraId
+          and o.registroDiario.obraId = :obraId
           and a.excluido = false
     """)
     Optional<Ocorrencia> buscar(@Param("obraId") Long obraId, @Param("ocorrenciaId") Long ocorrenciaId);
 
+
     /**
-     * Ocorrências ativas do diário, já com autor (alocação + usuário) e paralisação
-     * carregados na mesma consulta, para o mapper não disparar uma consulta por item (N+1).
+     * Ocorrências ativas do diário, já com a paralisação carregada na mesma consulta.
+     * O nome do autor (outro módulo) vem em lote pelo ObraEquipePort (ADR-21).
      */
     @Query("""
         select o from Ocorrencia o
         join o.auditavel a
-        join fetch o.alocacaoObra al
-        join fetch al.usuario
         left join fetch o.paralisacao
         where o.registroDiario.id = :diarioId
           and a.excluido = false

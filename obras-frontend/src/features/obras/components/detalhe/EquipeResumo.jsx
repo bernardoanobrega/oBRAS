@@ -1,9 +1,11 @@
-import { Phone, Mail } from 'lucide-react';
 import EmptyState from '../../../../shared/components/feedback/EmptyState.jsx';
-import { Avatar, Badge, IconButton } from './primitivos.jsx';
+import { Avatar, Badge } from './primitivos.jsx';
 import { CARD } from './tokens.js';
 
-/** Equipe técnica e responsáveis. Cortes L46: sem frente de trabalho e sem sub/CREA. */
+/**
+ * Equipe técnica e responsáveis. Cortes L46: sem frente de trabalho e sem sub/CREA.
+ * Sem botões de telefone/e-mail (auditoria L43): não tinham ação e o usuário não guarda esses dados.
+ */
 export default function EquipeResumo({ equipe, acao = null }) {
   const membros = Array.isArray(equipe) ? equipe : [];
 
@@ -33,7 +35,6 @@ export default function EquipeResumo({ equipe, acao = null }) {
                 <th className="py-2 font-normal">PROFISSIONAL</th>
                 <th className="font-normal">CARGO</th>
                 <th className="font-normal">SITUAÇÃO</th>
-                <th />
               </tr>
             </thead>
             <tbody>
@@ -49,12 +50,6 @@ export default function EquipeResumo({ equipe, acao = null }) {
                     <Badge tom={p.tom}>{p.cargo}</Badge>
                   </td>
                   <td className="text-texto">{p.situacao ?? 'Ativa'}</td>
-                  <td>
-                    <div className="flex justify-end gap-2">
-                      <IconButton icon={Phone} label={`Ligar para ${p.nome}`} />
-                      <IconButton icon={Mail} label={`Enviar e-mail para ${p.nome}`} />
-                    </div>
-                  </td>
                 </tr>
               ))}
             </tbody>

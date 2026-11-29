@@ -79,3 +79,5 @@ Sem migration.
 - Regressão: `mvn -q test` exit 0; `npm test -- --run` 36 arquivos/281 testes, 0 falhas; `npm run build` exit 0.
 - Dados E2E usam sufixo único no banco de desenvolvimento; não houve limpeza destrutiva.
 - Lote `Concluído`: auditoria do dono registrada; E2E real 10/10 e screenshots em `docs/evidencias/l50/`.
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. `e2e/obra-fluxo.spec.js` tem os 8 passos do contrato (criar obra sem responsável, alocar, iniciar, diário e ocorrência, foto, painel, concluir, sem permissão). **Não reexecutado em 2026-11-29**: exige backend e front rodando e as credenciais `E2E_LOGIN`/`E2E_SENHA`. O fluxo não edita diário nem ocorrência, então o ADR-23 não o afeta.

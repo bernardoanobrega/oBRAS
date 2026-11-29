@@ -1,9 +1,9 @@
 package br.com.obras.obra.dto;
 
-import br.com.obras.usuario.domain.Cargo;
+import br.com.obras.shared.port.CargoResumo;
 
 public record CargoDto(Long id, String nome) {
-    public static CargoDto de(Cargo cargo) {
-        return new CargoDto(cargo.getId(), cargo.getNome());
+    public static CargoDto de(CargoResumo cargo) {
+        return new CargoDto(cargo.id(), cargo.nome());
     }
 }

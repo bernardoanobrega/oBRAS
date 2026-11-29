@@ -5,6 +5,8 @@ import br.com.obras.auditoria.domain.Auditavel;
 import br.com.obras.auditoria.service.AuditoriaService;
 import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.shared.port.CargoConsultaPort;
 import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.PermissaoEvaluator;
@@ -39,13 +41,14 @@ import static org.mockito.Mockito.when;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({ObraService.class, ObraMapper.class, EquipeMembroMapper.class, PermissaoEvaluator.class})
+@Import({EquipeDados.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class, PermissaoEvaluator.class})
 class ObraCascataIntegracaoTest extends AbstractPostgresIntegrationTest {
     @Autowired private ObraService service;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PlatformTransactionManager transactionManager;
     @MockBean private AuditoriaService auditoria;
     @MockBean private UsuarioConsultaPort usuarios;
+    @MockBean private CargoConsultaPort cargos;
     @MockBean private AutorizacaoPort autorizacao;
 
     private long obraId;

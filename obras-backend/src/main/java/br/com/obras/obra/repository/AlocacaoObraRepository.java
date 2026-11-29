@@ -13,35 +13,34 @@ public interface AlocacaoObraRepository extends JpaRepository<AlocacaoObra, Long
     @Query("""
         select distinct a
             from AlocacaoObra a
-            join fetch a.usuario
-            left join fetch a.cargos
+            left join fetch a.cargoIds
         where a.obra.id = :obraId
             and a.dataFim is null            
     """)
     List<AlocacaoObra> findEquipeAtiva(@Param("obraId") Long obraId);
 
-    /** Já traz o usuário (join fetch): o diário usa o nome do autor sem consulta extra. */
     @Query("""
         select a from AlocacaoObra a
-        join fetch a.usuario u
         where a.obra.id = :obraId
           and a.dataFim is null
-          and u.id = :usuarioId
+          and a.usuarioId = :usuarioId
     """)
     Optional<AlocacaoObra> findAtivaPorUsuario(
         @Param("obraId") Long obraId,
         @Param("usuarioId") Long usuarioId
     );
 
-    /** Já traz os usuários (join fetch): a equipe presente do diário sai com nomes sem N+1. */
     @Query("""
         select a from AlocacaoObra a
-        join fetch a.usuario
         where a.obra.id = :obraId
           and a.dataFim is null
           and a.id in :ids
     """)
     List<AlocacaoObra> findAtivasPorIds(@Param("obraId") Long obraId, @Param("ids") Set<Long> ids);
+
+    /** Ids dos usuários com alocação ativa na obra (para listar candidatos sem N+1). */
+    @Query("select a.usuarioId from AlocacaoObra a where a.obra.id = :obraId and a.dataFim is null")
+    Set<Long> usuarioIdsAtivos(@Param("obraId") Long obraId);
 
     default List<AlocacaoObra> listarPorObra(Long obraId) {
         return findEquipeAtiva(obraId);
@@ -49,8 +48,7 @@ public interface AlocacaoObraRepository extends JpaRepository<AlocacaoObra, Long
 
     @Query("""
         select distinct a from AlocacaoObra a
-        join fetch a.usuario
-        left join fetch a.cargos
+        left join fetch a.cargoIds
         where a.obra.id = :obraId and a.id = :alocacaoId and a.dataFim is null
     """)
     Optional<AlocacaoObra> buscarAtiva(@Param("obraId") Long obraId,

@@ -16,7 +16,7 @@ Implementar o botão de anexar registro fotográfico, upload e mural somente com
 ## 3. Contrato UI
 
 - “Anexar Registro Fotográfico” abre ocorrência rápida com categoria `OUTRO`.
-- Descrição obrigatória; legenda pode preencher descrição.
+- Descrição obrigatória. A legenda é da foto (vai no upload, D1 do L33); no mural, a foto sem legenda mostra a descrição da ocorrência.
 - Se não houver diário do dia, pede clima.
 - Upload aceita somente JPG/PNG e ≤ 10 MB.
 - Mural exibe somente fotos de ocorrências.
@@ -69,3 +69,9 @@ Sem migration. Rollback: remover botão/mural.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke com upload real.
+
+## 11. Decisão antecipada (2026-11-28, Cauã — revisão manual, antes da auditoria)
+
+**Um só botão "Nova ocorrência" no Diário.** Havia dois botões "Ocorrência rápida" (cabeçalho e "Registro do dia") fazendo a mesma coisa. Ficou só o de baixo, chamado "Nova ocorrência" e adaptativo: com diário selecionado abre a ocorrência completa (L38); sem diário abre a rápida (L33), que cria o diário de hoje. O título do modal da rápida também virou "Nova ocorrência": "rápida" é o caminho interno, não um conceito para o usuário. Testes `umSoNovaOcorrenciaComDiarioSelecionado` e `umSoNovaOcorrenciaSemDiario` (`src/test/f3Markup.test.jsx`).
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. O upload valida JPG/PNG pela assinatura e o limite de 10 MB (`validarFoto`, `f3Foto.test.js`); o mural só mostra fotos de ocorrências (`muralMostraSomenteFotosDeOcorrencias`, `muralSemFotoAvulsa`); o clima é pedido só sem diário no dia. **Contrato corrigido:** a frase "legenda pode preencher descrição" ficou obsoleta com o D1 do L33 (a legenda é da foto e vai no upload). O que existe é o inverso, só na exibição: no mural, a foto sem legenda mostra a descrição da ocorrência (`legendaEfetiva`, `legendaPreencheDescricaoQuandoVazia`). O botão "Anexar Registro Fotográfico" virou "Nova ocorrência" (decisão do L39/L44). Os 8 testes do contrato existem.

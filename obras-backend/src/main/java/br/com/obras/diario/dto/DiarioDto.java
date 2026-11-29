@@ -10,5 +10,7 @@ public record DiarioDto(
     String clima,
     String descricao,
     List<MembroDiarioDto> equipePresente,
-    List<OcorrenciaDto> ocorrencias
+    List<OcorrenciaDto> ocorrencias,
+    /** Lock otimista (ADR-23): reenviar no PUT. */
+    Long versao
 ) {}

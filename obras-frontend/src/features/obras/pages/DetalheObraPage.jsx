@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
-import { usePermissao } from '../../../shared/auth/usePermissao.js';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import {
@@ -13,6 +12,9 @@ import {
   adaptarOcorrenciasPainel,
 } from '../adapters/adaptarSecoesPainel.js';
 import { paraHeader } from '../api/adaptadores.js';
+import { criarOcorrenciaRapida } from '../api/diarioApi.js';
+import { dataIsoDeHoje } from '../adapters/diarioF3.js';
+import OcorrenciaRapidaModal from '../components/diario/OcorrenciaRapidaModal.jsx';
 import { usePainelObra } from '../hooks/usePainelObra.js';
 import EditarParametrosModal from '../components/EditarParametrosModal.jsx';
 import ObraAcoesMenu from '../components/ObraAcoesMenu.jsx';
@@ -45,15 +47,16 @@ function LinkSeta({ to, children }) {
 
 export default function DetalheObraPage() {
   const { obraId } = useParams();
-  const { pode } = usePermissao(obraId);
   const { painel, carregando, erro, recarregar } = usePainelObra(obraId);
   const [editando, setEditando] = useState(false);
+  const [novaOcorrencia, setNovaOcorrencia] = useState(false);
 
-  const casca = 'space-y-6 rounded-2xl bg-fundo font-sans text-texto';
+  const casca = 'space-y-6 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
 
   if (carregando) {
     return (
       <div className={casca}>
+        <h2 className="sr-only">Detalhe de Obra</h2>
         <Spinner className="py-16" />
       </div>
     );
@@ -64,6 +67,7 @@ export default function DetalheObraPage() {
     const podeRepetir = !erro?.mensagem && ![400, 403, 404].includes(status);
     return (
       <div className={casca}>
+        <h2 className="sr-only">Detalhe de Obra</h2>
         <ErrorState mensagem={mensagemFalha(erro)} onTentarNovamente={podeRepetir ? recarregar : undefined} />
       </div>
     );
@@ -77,16 +81,17 @@ export default function DetalheObraPage() {
 
   return (
     <div className={casca}>
+      <h2 className="sr-only">Detalhe de Obra</h2>
       <section className="cartao" aria-labelledby="titulo-obra">
         <ObraHeader
           obra={obra}
-          pode={pode}
           acoes={
             <ObraAcoesMenu
               obra={painel?.obra}
               obraId={obraId}
               onAcao={recarregar}
               onEditar={() => setEditando(true)}
+              onNovaOcorrencia={() => setNovaOcorrencia(true)}
             />
           }
         />
@@ -148,6 +153,19 @@ export default function DetalheObraPage() {
         </div>
         <MuralFotos obraId={obraId} fotos={fotos} />
       </div>
+
+      {/* O modal só pergunta o clima se não houver diário de hoje: o painel informa a data do diário que conhece. */}
+      <OcorrenciaRapidaModal
+        aberto={novaOcorrencia}
+        data={dataIsoDeHoje()}
+        resumos={painel?.clima?.data ? [{ data: painel.clima.data }] : []}
+        onFechar={() => setNovaOcorrencia(false)}
+        onSalvar={(payload) => criarOcorrenciaRapida(obraId, payload)}
+        onSalvo={() => {
+          setNovaOcorrencia(false);
+          recarregar();
+        }}
+      />
 
       <EditarParametrosModal
         aberto={editando}

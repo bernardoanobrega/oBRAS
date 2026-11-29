@@ -157,12 +157,35 @@ describe('ocorrências na tela', () => {
   });
 });
 
+describe('botão de ocorrência na página (auditoria L39)', () => {
+  const contar = (html) => (html.match(/>Nova ocorrência</g) ?? []).length;
+
+  it('umSoNovaOcorrenciaComDiarioSelecionado', () => {
+    const html = renderPagina();
+    expect(contar(html)).toBe(1);
+    expect(html).not.toContain('Ocorrência rápida');
+  });
+
+  it('umSoNovaOcorrenciaSemDiario', () => {
+    useDiario.mockReturnValue({
+      resumos: [], diario: null, selecionadoId: null, carregando: false, erro: null,
+      recarregar: vi.fn(), selecionarDiario: vi.fn(),
+    });
+    const html = renderPagina();
+    // sem diário, o mesmo botão abre a ocorrência rápida (cria o diário de hoje)
+    expect(contar(html)).toBe(1);
+    expect(html).not.toContain('Ocorrência rápida');
+  });
+});
+
 describe('ocorrência rápida', () => {
   it('abreOcorrenciaRapidaComCategoriaOutro', () => {
     const html = renderToStaticMarkup(
       <OcorrenciaRapidaModal aberto data="2026-11-18" resumos={[]} onFechar={() => {}} onSalvar={async () => {}} />,
     );
-    expect(html).toContain('Ocorrência rápida');
+    // auditoria L39: para o usuário é sempre "Nova ocorrência"; "rápida" é só o caminho interno
+    expect(html).toContain('Nova ocorrência');
+    expect(html).not.toContain('Ocorrência rápida');
     expect(html).toContain('id="rapida-categoria"');
     expect(html).toContain('value="OUTRO"');
     expect(html).toContain('Padrão: Outro');

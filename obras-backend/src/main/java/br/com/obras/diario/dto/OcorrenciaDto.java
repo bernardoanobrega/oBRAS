@@ -11,5 +11,7 @@ public record OcorrenciaDto(
     LocalDateTime dataHora,
     MembroDiarioDto autor,
     ParalisacaoDto paralisacao,
-    List<FotoDto> fotos
+    List<FotoDto> fotos,
+    /** Lock otimista (ADR-23): reenviar no PUT. */
+    Long versao
 ) {}

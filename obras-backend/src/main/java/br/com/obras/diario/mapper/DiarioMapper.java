@@ -11,7 +11,7 @@ import br.com.obras.diario.dto.FotoDto;
 import br.com.obras.diario.dto.MembroDiarioDto;
 import br.com.obras.diario.dto.OcorrenciaDto;
 import br.com.obras.diario.dto.ParalisacaoDto;
-import br.com.obras.obra.domain.AlocacaoObra;
+import br.com.obras.shared.port.AlocacaoResumo;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -38,56 +38,67 @@ public class DiarioMapper {
 
     /**
      * Diário completo. {@code fotosAtivas} são as fotos do diário inteiro; o mapper
-     * só as distribui entre as ocorrências.
+     * só as distribui entre as ocorrências. {@code pessoas} traz, por id de alocação,
+     * o nome da equipe presente e dos autores, já buscado em lote pelo service (ADR-21).
      */
-    public DiarioDto paraDto(RegistroDiario d, List<Ocorrencia> ocorrencias, List<RegistroFotografico> fotosAtivas) {
+    public DiarioDto paraDto(RegistroDiario d, List<Ocorrencia> ocorrencias, List<RegistroFotografico> fotosAtivas,
+                             Map<Long, AlocacaoResumo> pessoas) {
         Map<Long, List<RegistroFotografico>> fotosPorOcorrencia = fotosAtivas.stream()
             .collect(Collectors.groupingBy(f -> f.getOcorrencia().getId()));
 
-        List<MembroDiarioDto> equipe = d.getEquipePresente().stream()
-            .map(this::paraMembro)
-            .sorted(Comparator.comparing(MembroDiarioDto::nome, String.CASE_INSENSITIVE_ORDER))
+        List<MembroDiarioDto> equipe = d.getEquipePresenteIds().stream()
+            .map(id -> paraMembro(id, pessoas))
+            .sorted(Comparator.comparing(MembroDiarioDto::nome,
+                Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
             .toList();
 
         List<OcorrenciaDto> ocorrenciasDto = ocorrencias.stream()
-            .map(o -> paraDto(o, fotosPorOcorrencia.getOrDefault(o.getId(), List.of())))
+            .map(o -> paraDto(o, fotosPorOcorrencia.getOrDefault(o.getId(), List.of()), pessoas))
             .toList();
 
         return new DiarioDto(
             d.getId(),
-            d.getObra().getId(),
+            d.getObraId(),
             d.getData(),
             d.getClima().name(),
             d.getDescricao(),
             equipe,
-            ocorrenciasDto
+            ocorrenciasDto,
+            d.getVersao()
         );
     }
 
-    /** Ocorrência com as fotos já filtradas (ativas) pelo service. */
-    public OcorrenciaDto paraDto(Ocorrencia o, List<RegistroFotografico> fotosAtivas) {
+    /** Ocorrência com as fotos já filtradas (ativas) e o autor já resolvido pelo service. */
+    public OcorrenciaDto paraDto(Ocorrencia o, List<RegistroFotografico> fotosAtivas,
+                                 Map<Long, AlocacaoResumo> pessoas) {
         return new OcorrenciaDto(
             o.getId(),
             o.getRegistroDiario().getId(),
             o.getCategoria().name(),
             o.getDescricao(),
             o.getDataHora(),
-            paraMembro(o.getAlocacaoObra()),
+            paraMembro(o.getAlocacaoObraId(), pessoas),
             paraDto(o.getParalisacao()),
-            fotosAtivas.stream().map(this::paraDto).toList()
+            fotosAtivas.stream().map(this::paraDto).toList(),
+            o.getVersao()
         );
     }
 
     public FotoDto paraDto(RegistroFotografico f) {
-        return new FotoDto(f.getId(), f.getOcorrencia().getId(), nomeArquivo(f.getArquivo()), f.getLegenda(), f.getDataEnvio());
+        return new FotoDto(f.getId(), f.getOcorrencia().getId(), nomeArquivo(f.getArquivo()), f.getLegenda(),
+            f.getDataEnvio(), mediaType(f.getArquivo()).toString());
     }
 
     public ParalisacaoDto paraDto(Paralisacao p) {
         return p == null ? null : new ParalisacaoDto(p.getInicio(), p.getFim());
     }
 
-    public MembroDiarioDto paraMembro(AlocacaoObra a) {
-        return new MembroDiarioDto(a.getId(), a.getUsuario().getId(), a.getUsuario().getNome());
+    /** Alocação fora do mapa (não deveria acontecer: a FK garante que existe) sai só com o id. */
+    public MembroDiarioDto paraMembro(Long alocacaoId, Map<Long, AlocacaoResumo> pessoas) {
+        AlocacaoResumo a = pessoas.get(alocacaoId);
+        return a == null
+            ? new MembroDiarioDto(alocacaoId, null, null)
+            : new MembroDiarioDto(a.alocacaoId(), a.usuarioId(), a.nome());
     }
 
     public FotoDownloadDto paraDownload(RegistroFotografico f, Resource conteudo) {

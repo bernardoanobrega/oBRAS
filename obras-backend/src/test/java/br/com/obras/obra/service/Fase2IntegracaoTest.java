@@ -12,6 +12,7 @@ import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.port.UsuarioConsultaPort;
+import br.com.obras.shared.port.UsuarioResumo;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.UsuarioAutenticado;
 import br.com.obras.usuario.domain.Usuario;
@@ -52,12 +53,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.when;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({ObraService.class, AlocacaoObraService.class, ObraMapper.class, EquipeMembroMapper.class,
-        AlocacaoObraMapper.class, AuditoriaService.class, CargoConsultaService.class})
+@Import({ObraService.class, AlocacaoObraService.class, ObraMapper.class, EquipeMembroMapper.class, AlocacaoObraMapper.class, EquipeDados.class,
+        AuditoriaService.class, CargoConsultaService.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class Fase2IntegracaoTest extends AbstractPostgresIntegrationTest {
     @Autowired private ObraService obraService;
@@ -89,10 +91,13 @@ class Fase2IntegracaoTest extends AbstractPostgresIntegrationTest {
                 """);
         obraId = criarObra("Obra fase 2", usuarioId);
 
-        when(usuarioPort.buscarEntidade(anyLong()))
-                .thenAnswer(invocacao -> usuarios.findById(invocacao.getArgument(0, Long.class)));
+        // ADR-22: o port devolve records; o stub lê do banco real
+        when(usuarioPort.nomes(anySet())).thenAnswer(invocacao ->
+                usuarios.findAllById(invocacao.<java.util.Set<Long>>getArgument(0)).stream()
+                        .collect(java.util.stream.Collectors.toMap(Usuario::getId, Usuario::getNome)));
         when(usuarioPort.listarAtivos()).thenAnswer(invocacao ->
-                usuarios.findAll().stream().filter(Usuario::estaAtivo).toList());
+                usuarios.findAll().stream().filter(Usuario::estaAtivo)
+                        .map(u -> new UsuarioResumo(u.getId(), u.getNome())).toList());
         when(usuarioPort.estaAtivo(anyLong())).thenAnswer(invocacao ->
                 usuarios.findById(invocacao.getArgument(0, Long.class)).map(Usuario::estaAtivo).orElse(false));
         when(usuarioPort.nome(anyLong())).thenAnswer(invocacao ->

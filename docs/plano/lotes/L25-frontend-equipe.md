@@ -66,7 +66,7 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 
 ## 10. Verificação e evidência
 
-`npm test` e `npm run build`. Evidência: testes e smoke manual.
+`npm test` e `npm run build`. Evidência: testes (smoke manual retirado pelo dono em 2026-11-29).
 
 ## 11. Andamento (2026-11-26, Cauã)
 
@@ -86,3 +86,13 @@ Rotas e formatos em `obras-frontend/src/features/obras/api/equipeApi.js`.
 | `GET /api/cargos` | `[{ id, nome }]` | L22 / L51 |
 | `GET /api/obras/{id}/alocacoes/candidatos` | `[{ id, nome }]`: usuários ativos não alocados; exigir só `DETALHES_OBRA:CRIAR` da obra (não `USUARIOS:VISUALIZAR` global) | L22 / L51 |
 | `ObraDto.responsavelNome` | nome do responsável, mesmo fora da equipe | ADR-20 / L12–L13 |
+
+### Atualização (2026-11-28): backend entregue pelo Thierry (L20–L22)
+Todas as rotas da tabela acima existem, com os formatos esperados. Única divergência: **encerrar é `PATCH /alocacoes/{id}/encerrar`**, e não `DELETE`; o front foi ajustado (`equipeApi.js`, teste `encerrarUsaPatchEncerrarENaoDelete`). `GET /api/cargos` passou a aceitar `CRIAR` **ou** `EDITAR` (antes só `EDITAR`, e quem só alocava não carregava o modal); CRIAR e EDITAR continuam independentes (confirmação de 2026-11-28 no README de ADRs). Falta o smoke manual para `Concluído`.
+
+## 12. Encerramento (2026-11-28, Cauã)
+
+- **Status `Concluído` por decisão do dono**, com o backend do L20–L22 já entregue e o contrato conferido no código (formato das alocações, `PATCH .../encerrar`, cargos, candidatos, `responsavelNome`). **O smoke manual contra o backend real não foi feito** e fica agendado; se ele achar algo, vira correção em lote novo.
+- **Evidência:** `npm test` e `npm run build` verdes em 2026-11-28.
+
+**Atualização (2026-11-29, Cauã):** o smoke manual contra o backend real foi **retirado** e não será feito. A evidência do lote são os testes automatizados e o fluxo E2E do L52, que exercita o backend real.

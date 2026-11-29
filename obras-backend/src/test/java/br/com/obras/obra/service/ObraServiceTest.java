@@ -19,13 +19,13 @@ import br.com.obras.obra.repository.ObraRepository;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.port.AuditavelConsultaPort;
+import br.com.obras.shared.port.CargoConsultaPort;
+import br.com.obras.shared.port.CargoResumo;
 import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AcaoPermissao;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.ModuloSistema;
 import br.com.obras.shared.security.UsuarioAutenticado;
-import br.com.obras.usuario.domain.Cargo;
-import br.com.obras.usuario.domain.Usuario;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +41,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -62,12 +63,14 @@ class ObraServiceTest {
     @Mock private AuditoriaService auditoria;
     @Mock private UsuarioConsultaPort usuarios;
     @Mock private AuditavelConsultaPort auditaveis;
+    @Mock private CargoConsultaPort cargos;
     private ObraService service;
 
     @BeforeEach
     void autenticar() {
         autenticar(USUARIO_ID, "ana");
-        service = new ObraService(obras, alocacoes, autorizacao, mapper, equipeMapper, auditoria, usuarios, auditaveis);
+        service = new ObraService(obras, alocacoes, autorizacao, mapper, equipeMapper, auditoria, usuarios, auditaveis,
+                new EquipeDados(usuarios, cargos));
     }
 
     private void autenticar(Long usuarioId, String nome) {
@@ -209,18 +212,14 @@ class ObraServiceTest {
         when(obras.buscarAtiva(1L)).thenReturn(Optional.of(obra));
         permitirAuditavel();
 
-        Usuario usuario = mock(Usuario.class);
-        when(usuario.getId()).thenReturn(5L);
-        when(usuario.getNome()).thenReturn("Carlos Mendes");
-
-        Cargo cargo = mock(Cargo.class);
-        when(cargo.getNome()).thenReturn("Engenheiro Residente");
-
+        // ADR-21: a alocação guarda ids; nomes de usuário e cargo vêm em lote dos ports
         AlocacaoObra alocacao = mock(AlocacaoObra.class);
-        when(alocacao.getUsuario()).thenReturn(usuario);
-        when(alocacao.getCargos()).thenReturn(Set.of(cargo));
+        when(alocacao.getUsuarioId()).thenReturn(5L);
+        when(alocacao.getCargoIds()).thenReturn(Set.of(30L));
         when(alocacao.getDataInicio()).thenReturn(LocalDate.of(2026, 1, 10));
-        
+        when(usuarios.nomes(Set.of(5L))).thenReturn(Map.of(5L, "Carlos Mendes"));
+        when(cargos.buscarPorIds(Set.of(30L))).thenReturn(List.of(new CargoResumo(30L, "Engenheiro Residente")));
+
         when(alocacoes.findEquipeAtiva(1L)).thenReturn(List.of(alocacao));
 
         List<EquipeMembroDto> equipe = service.equipe(1L);
@@ -521,16 +520,12 @@ class ObraServiceTest {
         return alocacao;
     }
 
-    private static Usuario usuario(Long id) {
-        Usuario usuario = Usuario.cadastrar("Ana", "ana-" + id, "hash");
-        ReflectionTestUtils.setField(usuario, "id", id);
-        return usuario;
+    private static Long usuario(Long id) {
+        return id; // ADR-21: a alocação guarda só o id do usuário
     }
 
-    private static Cargo cargo() {
-        Cargo cargo = new Cargo("Engenheiro", null);
-        ReflectionTestUtils.setField(cargo, "id", 20L);
-        return cargo;
+    private static Long cargo() {
+        return 20L;
     }
 
     private static Obra obraReal(Long responsavelId) {
