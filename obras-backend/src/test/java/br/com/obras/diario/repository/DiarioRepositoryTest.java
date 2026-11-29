@@ -16,6 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -177,7 +178,7 @@ class DiarioRepositoryTest {
     }
 
     @Test
-    void buscarComEquipeTrazNomesDosPresentes() {
+    void buscarComEquipeTrazIdsDosPresentes() {
         long diario = inserirDiario(obraA, DIA);
         jdbc.update("INSERT INTO registro_diario_equipe (registro_diario_id, alocacao_obra_id) VALUES (?, ?)",
                 diario, alocacaoA);
@@ -185,21 +186,20 @@ class DiarioRepositoryTest {
         RegistroDiario achado = diarios.buscarComEquipe(obraA, diario).orElseThrow();
 
         assertAll(
-                () -> assertEquals(1, achado.getEquipePresente().size()),
-                () -> assertEquals("Maria Engenheira",
-                        achado.getEquipePresente().iterator().next().getUsuario().getNome()),
+                () -> assertEquals(Set.of(alocacaoA), achado.getEquipePresenteIds(),
+                        "ADR-21: o diário guarda só os ids; os nomes vêm do ObraEquipePort"),
                 () -> assertTrue(diarios.buscarComEquipe(obraB, diario).isEmpty(), "outra obra")
         );
     }
 
     @Test
-    void listarOcorrenciasPorDiarioJaTrazAutor() {
+    void listarOcorrenciasPorDiarioTrazIdDoAutor() {
         long diario = inserirDiario(obraA, DIA);
         inserirOcorrencia(diario);
 
         Ocorrencia o = ocorrencias.listarPorDiario(diario).get(0);
 
-        assertEquals("Maria Engenheira", o.getAlocacaoObra().getUsuario().getNome());
+        assertEquals(Long.valueOf(alocacaoA), o.getAlocacaoObraId());
     }
 
     // ---------- dados de teste (SQL direto, como nos testes de migration) ----------

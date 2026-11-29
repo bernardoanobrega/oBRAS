@@ -9,7 +9,12 @@ import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.dto.OcorrenciaDto;
 import br.com.obras.diario.dto.ParalisacaoDto;
 import br.com.obras.diario.mapper.DiarioMapper;
+import br.com.obras.obra.mapper.EquipeMembroMapper;
+import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
 import br.com.obras.obra.service.ObraService;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.security.AutorizacaoPort;
@@ -44,6 +49,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,7 +60,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class})
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
 @Testcontainers(disabledWithoutDocker = true)
 class OcorrenciaServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -245,6 +252,59 @@ class OcorrenciaServiceIntegracaoTest {
         assertAll(
                 () -> assertTrue(excluido(ocorrencia) && excluido(foto)),
                 () -> assertTrue(!excluido(diario), "o diário continua ativo"),
+                () -> assertEquals(List.of("EXCLUSAO"), acoesAuditadas(foto))
+        );
+    }
+
+    @Test
+    void consultaNaoRetornaFotoExcluida() {
+        long diario = diario(obraA);
+        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+                nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
+        long foto = foto(ocorrencia);
+        assertEquals(1, service.buscar(obraA, diario).ocorrencias().get(0).fotos().size());
+
+        service.excluirFoto(obraA, foto);
+        em.flush();
+
+        assertAll(
+                () -> assertTrue(service.buscar(obraA, diario).ocorrencias().get(0).fotos().isEmpty()),
+                () -> assertEquals(1L, contar("SELECT count(*) FROM registro_fotografico WHERE id = ?", foto),
+                        "foto excluída continua no banco")
+        );
+    }
+
+    @Test
+    void exclusaoLogicaNaoApaga() {
+        long diario = diario(obraA);
+        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+                nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
+        long foto = foto(ocorrencia);
+
+        service.excluirOcorrencia(obraA, ocorrencia);
+        em.flush();
+
+        assertAll(
+                () -> assertEquals(1L, contar("SELECT count(*) FROM registro_fotografico WHERE id = ?", foto)),
+                () -> assertTrue(excluido(foto)),
+                () -> assertTrue(excluido(ocorrencia)),
+                () -> assertFalse(excluido(diario))
+        );
+    }
+
+    @Test
+    void auditoriaDeDiarioOcorrenciaFoto() {
+        long diario = diario(obraA);
+        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+                nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
+        long foto = foto(ocorrencia);
+
+        service.excluir(obraA, diario);
+        em.flush();
+
+        assertAll(
+                () -> assertEquals(List.of("CRIACAO", "EXCLUSAO"), acoesAuditadas(diario)),
+                () -> assertEquals(List.of("CRIACAO", "EXCLUSAO"), acoesAuditadas(ocorrencia)),
                 () -> assertEquals(List.of("EXCLUSAO"), acoesAuditadas(foto))
         );
     }

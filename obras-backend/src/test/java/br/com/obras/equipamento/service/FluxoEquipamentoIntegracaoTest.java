@@ -93,7 +93,7 @@ class FluxoEquipamentoIntegracaoTest {
         when(obraPort.buscarResumo(OBRA_A)).thenReturn(Optional.of(new ObraResumo(OBRA_A, "Obra A", false)));
         when(obraPort.buscarResumo(OBRA_B)).thenReturn(Optional.of(new ObraResumo(OBRA_B, "Obra B", false)));
         when(usuarioPort.buscarResumo(RESPONSAVEL))
-                .thenReturn(Optional.of(new UsuarioResumo(RESPONSAVEL, "Maria", true)));
+        .thenReturn(Optional.of(new UsuarioResumo(RESPONSAVEL, "Maria")));
     }
 
     @AfterEach

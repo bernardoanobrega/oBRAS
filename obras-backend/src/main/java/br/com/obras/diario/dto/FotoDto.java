@@ -7,5 +7,7 @@ public record FotoDto(
     Long ocorrenciaId,
     String nomeArquivo,
     String legenda,
-    LocalDateTime dataEnvio
+    LocalDateTime dataEnvio,
+    /** "image/jpeg" ou "image/png" (L35). */
+    String contentType
 ) {}

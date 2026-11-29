@@ -19,6 +19,6 @@ public class UsuarioAdapter implements UsuarioPort {
     @Transactional(readOnly = true)
     public Optional<UsuarioResumo> buscarResumo(Long usuarioId) {
         return usuarioRepository.findById(usuarioId)
-                .map(usuario -> new UsuarioResumo(usuario.getId(), usuario.getNome(), usuario.estaAtivo()));
+                .map(usuario -> new UsuarioResumo(usuario.getId(), usuario.getNome()));
     }
 }

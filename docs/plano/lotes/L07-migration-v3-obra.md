@@ -1,7 +1,7 @@
 # L07 — Migration V3: obra auditável e responsável opcional
 
 **Fase:** 1 · **Commit:** `feat(obra): tornar obra auditavel`  
-**Status:** Em andamento  
+**Status:** Concluído  
 **Depende de:** L06 · **RF/UC:** RF-14, RF-15, RF-18, RF-19; UC04, UC05 · **ADR:** ADR-04, ADR-05
 
 ## 1. Objetivo
@@ -56,11 +56,11 @@ Forward-only. Rollback lógico: manter `auditavel_id` e reverter `NOT NULL` apen
 
 ## 9. Critérios de aceite
 
-- [ ] Backfill 1:1 comprovado.
-- [ ] `auditavel_id` único e `NOT NULL`.
-- [ ] `responsavel_id` aceita nulo.
-- [ ] V2 intacta.
+- [x] Backfill 1:1 comprovado.
+- [x] `auditavel_id` único e `NOT NULL`.
+- [x] `responsavel_id` aceita nulo.
+- [x] V2 intacta.
 
 ## 10. Verificação e evidência
 
-Teste de integração com PostgreSQL/Testcontainers. Evidência: SQL de conferência e teste verde.
+Teste de integração com PostgreSQL/Testcontainers. Sem índice explícito em V3_1: FK+UNIQUE bastam; `uk_obra_auditavel` cria índice único implícito, conferido junto à FK em `obra.auditavel_id`. Evidência: `V3_1AuditoriaObraMigrationTest` — `colunaAuditavelIdExisteComConstraints`, `obraNaoAceitaAuditavelDuplicado`, `backfillCriaUmAuditavelPorObra`, `obraAceitaResponsavelNuloAposMigration`, `obraExistenteMantemResponsavel`.

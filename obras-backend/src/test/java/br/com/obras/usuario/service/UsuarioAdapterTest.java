@@ -26,8 +26,8 @@ class UsuarioAdapterTest {
     private UsuarioAdapter adapter;
 
     @Test
-    @DisplayName("Retorna o resumo de um usuário ativo")
-    void retornaResumoDeUsuarioAtivo() {
+    @DisplayName("Retorna o resumo do usuário quando encontrado")
+    void retornaResumoDeUsuarioQuandoEncontrado() {
         Usuario usuario = Usuario.cadastrar("Maria", "maria", "hash");
         when(usuarioRepository.findById(USUARIO_ID)).thenReturn(Optional.of(usuario));
 
@@ -35,20 +35,6 @@ class UsuarioAdapterTest {
 
         assertThat(resumo).isPresent();
         assertThat(resumo.get().nome()).isEqualTo("Maria");
-        assertThat(resumo.get().estaAtivo()).isTrue();
-    }
-
-    @Test
-    @DisplayName("Marca o resumo como inativo quando o usuário foi desativado")
-    void marcaResumoComoInativoQuandoUsuarioDesativado() {
-        Usuario usuario = Usuario.cadastrar("Maria", "maria", "hash");
-        usuario.desativar();
-        when(usuarioRepository.findById(USUARIO_ID)).thenReturn(Optional.of(usuario));
-
-        Optional<UsuarioResumo> resumo = adapter.buscarResumo(USUARIO_ID);
-
-        assertThat(resumo).isPresent();
-        assertThat(resumo.get().estaAtivo()).isFalse();
     }
 
     @Test

@@ -1,7 +1,6 @@
 package br.com.obras.diario.domain;
 
 import br.com.obras.auditoria.domain.Auditavel;
-import br.com.obras.obra.domain.AlocacaoObra;
 import br.com.obras.shared.exception.RegraNegocioException;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +15,7 @@ class OcorrenciaTest {
     private static final LocalDateTime AGORA = LocalDateTime.of(2026, 11, 24, 9, 30);
 
     private final RegistroDiario diario = mock(RegistroDiario.class);
-    private final AlocacaoObra autor = mock(AlocacaoObra.class);
+    private final Long autor = 7L; // id da alocação (ADR-21)
 
     {
         when(diario.getData()).thenReturn(AGORA.toLocalDate()); // diário do dia 24/11
@@ -30,7 +29,7 @@ class OcorrenciaTest {
 
         assertAll(
             () -> assertSame(diario, o.getRegistroDiario()),
-            () -> assertSame(autor, o.getAlocacaoObra()),
+            () -> assertEquals(autor, o.getAlocacaoObraId()),
             () -> assertEquals(CategoriaOcorrencia.LOGISTICA, o.getCategoria()),
             () -> assertEquals("Atraso do concreto", o.getDescricao()),
             () -> assertEquals(AGORA, o.getDataHora()),

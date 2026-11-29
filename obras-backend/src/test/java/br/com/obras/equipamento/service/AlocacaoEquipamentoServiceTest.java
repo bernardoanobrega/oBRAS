@@ -93,7 +93,7 @@ class AlocacaoEquipamentoServiceTest {
 
     private void responsavelAtivo() {
         when(usuarioPort.buscarResumo(RESPONSAVEL))
-                .thenReturn(Optional.of(new UsuarioResumo(RESPONSAVEL, "Maria", true)));
+                .thenReturn(Optional.of(new UsuarioResumo(RESPONSAVEL, "Maria")));
     }
 
     private void equipamentoExiste(Equipamento equipamento) {
@@ -156,18 +156,16 @@ class AlocacaoEquipamentoServiceTest {
     }
 
     @Test
-    @DisplayName("Lança exceção quando o responsável está inativo")
-    void lancaExcecaoQuandoResponsavelInativo() {
+    @DisplayName("Lança exceção quando o responsável não existe")
+    void lancaExcecaoQuandoResponsavelNaoExiste() {
         equipamentoExiste(novoEquipamento());
         obraExiste(OBRA);
-        when(usuarioPort.buscarResumo(RESPONSAVEL))
-                .thenReturn(Optional.of(new UsuarioResumo(RESPONSAVEL, "Maria", false)));
+        when(usuarioPort.buscarResumo(RESPONSAVEL)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.alocar(OBRA, EQUIPAMENTO_ID, dtoAlocar()))
-                .isInstanceOf(RegraNegocioException.class);
+                .isInstanceOf(RecursoNaoEncontradoException.class);
         verify(alocacaoRepository, never()).save(any(AlocacaoEquipamento.class));
     }
-
     @Test
     @DisplayName("Lança exceção quando equipamento já alocado")
     void lancaExcecaoQuandoEquipamentoJaAlocado() {
