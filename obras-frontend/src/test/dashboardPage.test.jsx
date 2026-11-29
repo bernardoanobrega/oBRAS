@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../features/dashboard/api/dashboardApi.js', () => ({
@@ -96,6 +96,22 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('link', { name: 'Abrir na obra' }).getAttribute('href')).toBe(
       '/obras/1/orcamento',
     );
+  });
+
+  it('dado um clique na linha da obra, então abre o resumo daquela obra', async () => {
+    buscarDashboard.mockResolvedValue(DASHBOARD);
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Routes>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/obras/:obraId/resumo" element={<p>Resumo da obra aberto</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByText('+14 dias', { selector: 'td' }));
+
+    expect(await screen.findByText('Resumo da obra aberto')).toBeTruthy();
   });
 
   it('dado nenhuma obra cadastrada, então mostra o estado vazio', async () => {

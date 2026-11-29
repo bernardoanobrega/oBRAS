@@ -48,6 +48,9 @@ export const situacaoObra = (codigo) => SITUACOES_OBRA[codigo] ?? DESCONHECIDO;
 
 export const rotuloStatusObra = (codigo) => STATUS_OBRA[codigo] ?? codigo ?? '—';
 
+/** Página inicial da obra no painel (aba Resumo). */
+export const rotaDaObra = (obraId) => `/obras/${obraId}/resumo`;
+
 export const rotaDoAlerta = ({ obraId, tipo }) =>
   `/obras/${obraId}/${ABA_DO_ALERTA[tipo] ?? 'resumo'}`;
 
