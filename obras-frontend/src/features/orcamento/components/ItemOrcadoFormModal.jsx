@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import Modal from '../../../shared/components/ui/Modal.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import InputNumero from '../../../shared/components/ui/InputNumero.jsx';
+import Select from '../../../shared/components/ui/Select.jsx';
 import { useEnvioFormulario } from '../../../shared/hooks/useEnvioFormulario.js';
 import { adicionarItem, atualizarItem } from '../api/orcamentoApi.js';
-import { paraDecimal } from '../utils/orcamento.js';
+import { opcoesUnidade, paraDecimal } from '../utils/orcamento.js';
 import RodapeFormulario from './RodapeFormulario.jsx';
 
 const FORMULARIO_VAZIO = {
@@ -67,10 +68,10 @@ export default function ItemOrcadoFormModal({ aberto, obraId, item, onFechar, on
             disabled={edicao}
             required
           />
-          <Input
+          <Select
             label="Unidade"
             name="unidade"
-            placeholder="m², m³, un"
+            opcoes={opcoesUnidade(form.unidade)}
             value={form.unidade}
             onChange={mudar('unidade')}
             erro={erros.unidade}
