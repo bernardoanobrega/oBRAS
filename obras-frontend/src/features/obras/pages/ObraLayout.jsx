@@ -1,5 +1,4 @@
-import { Home } from 'lucide-react';
-import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
+import { NavLink, Outlet, useParams } from 'react-router-dom';
 import { ABAS_OBRA } from '../../../app/nav.js';
 import { usePermissao } from '../../../shared/auth/usePermissao.js';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
@@ -14,16 +13,6 @@ export default function ObraLayout() {
 
   return (
     <div>
-      <nav className="migalha" aria-label="Trilha de navegação">
-        <Home size={13} aria-hidden="true" />
-        <span>Você está em:</span>
-        <Link to="/obras">Obras</Link>
-        <span aria-hidden="true">›</span>
-        <b>Obra #{obraId}</b>
-      </nav>
-      <h1 className="mb-3 mt-3 text-xl font-normal">
-        Detalhe de <b className="font-bold">Obra</b>
-      </h1>
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-borda" aria-label="Abas da obra">
         {abas.map((a) => (
           <NavLink

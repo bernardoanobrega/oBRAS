@@ -140,9 +140,25 @@ function renderShell() {
   return renderToStaticMarkup(
     <MemoryRouter initialEntries={['/obras/1/resumo']}>
       <Routes>
-        <Route element={<AppShell />}>
-          <Route path="/obras/:obraId" element={<ObraLayout />}>
-            <Route path="resumo" element={<DetalheObraPage />} />
+        <Route
+          element={<AppShell />}
+          handle={{ crumb: () => ({ label: 'Início', to: '/' }) }}
+        >
+          <Route
+            path="/obras/:obraId"
+            element={<ObraLayout />}
+            handle={{
+              crumb: ({ obraId }) => [
+                { label: 'Obras', to: '/obras' },
+                { label: `Obra #${obraId}`, to: `/obras/${obraId}` },
+              ],
+            }}
+          >
+            <Route
+              path="resumo"
+              element={<DetalheObraPage />}
+              handle={{ crumb: () => ({ label: 'Resumo' }) }}
+            />
           </Route>
         </Route>
       </Routes>
@@ -276,7 +292,7 @@ describe('DetalheObraPage', () => {
     usePermissao.mockReturnValue({ pode: () => true, carregando: false });
     const html = renderShell();
     expect(html).toContain(OBRA.nome);
-    expect(html).toContain('Detalhe de <b class="font-bold">Obra</b>');
+    expect(html).toContain('<h1 class="migalha-atual">Resumo</h1>');
     expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
     expect(html.match(/Obra #1/g)).toHaveLength(1);
     expect(html).toContain('Você está em:');

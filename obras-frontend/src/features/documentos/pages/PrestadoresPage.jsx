@@ -84,7 +84,6 @@ export default function PrestadoresPage() {
       <header className="doc-page-header">
         <div>
           <span className="doc-eyebrow">CONTRATOS E DOCUMENTOS</span>
-          <h1>Prestadores de serviço</h1>
         </div>
         <Link to="/documentos">Documentos ↗</Link>
       </header>

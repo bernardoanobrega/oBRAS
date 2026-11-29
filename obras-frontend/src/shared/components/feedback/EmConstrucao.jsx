@@ -4,7 +4,7 @@ import Card from '../ui/Card.jsx';
 export default function EmConstrucao({ titulo, casosDeUso, requisitos, descricao }) {
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold">{titulo}</h1>
+      <p className="mb-4 text-xl font-semibold">{titulo}</p>
       <Card>
         <p className="text-sm text-texto-suave">{descricao}</p>
         <dl className="mt-4 grid gap-2 text-sm md:grid-cols-2">

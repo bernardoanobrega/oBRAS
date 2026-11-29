@@ -60,7 +60,6 @@ export default function ObrasPage() {
     <div className={CASCA}>
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-texto">Obras</h1>
           <p className="text-xs text-texto-fraco">Obras que você pode visualizar</p>
         </div>
         {/* sem obraId => permissão global (ADR-11): ainda não existe obra para perguntar */}
