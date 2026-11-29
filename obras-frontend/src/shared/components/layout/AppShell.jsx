@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { ArrowRight, LogOut } from 'lucide-react';
 import Sidebar from './Sidebar.jsx';
 import BottomNav from './BottomNav.jsx';
 import BarraAcessibilidade from './BarraAcessibilidade.jsx';
 import BrandMark from './BrandMark.jsx';
 import OfflineBanner from '../feedback/OfflineBanner.jsx';
+import Migalha from './Migalha.jsx';
 import { useAuth } from '../../auth/useAuth.js';
-import { tituloDaRota } from '../../../app/nav.js';
 
 const QUANTIDADE_INICIAIS = 2;
 
@@ -21,8 +21,6 @@ const iniciais = (nome = '') =>
 
 export default function AppShell() {
   const { usuario, sair } = useAuth();
-  const { pathname } = useLocation();
-  const emObra = /^\/obras\/[^/]+/.test(pathname);
   const navigate = useNavigate();
   const [busca, setBusca] = useState('');
 
@@ -71,11 +69,7 @@ export default function AppShell() {
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="min-h-0 flex-1 overflow-y-auto bg-fundo p-4 pb-20 md:p-6 md:pb-6">
-            {!emObra && (
-              <h1 className="mb-4 truncate text-lg font-semibold text-texto md:text-xl">
-                {tituloDaRota(pathname)}
-              </h1>
-            )}
+            <Migalha />
             <Outlet />
           </main>
         </div>

@@ -71,7 +71,6 @@ export default function DiarioPage() {
   if (carregando) {
     return (
       <div className={casca}>
-        <h1 className="sr-only">Diário de ocorrências</h1>
         <Spinner className="py-16" />
       </div>
     );
@@ -82,7 +81,6 @@ export default function DiarioPage() {
     const podeRepetir = !erro?.mensagem && ![400, 403, 404].includes(status);
     return (
       <div className={casca}>
-        <h1 className="sr-only">Diário de ocorrências</h1>
         <ErrorState mensagem={mensagemFalha(erro)} onTentarNovamente={podeRepetir ? recarregar : undefined} />
       </div>
     );
@@ -92,7 +90,6 @@ export default function DiarioPage() {
     <div className={casca}>
       <header className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-texto">Diário de ocorrências</h1>
           <p className="text-xs text-texto-fraco">UC21 · RF-25, RF-26</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

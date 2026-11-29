@@ -13,11 +13,11 @@ npm run test:e2e
 ```
 Suba o backend antes (`docker compose up -d db` + `mvn spring-boot:run` com perfil `dev`).
 E2E requer `E2E_LOGIN`/`E2E_SENHA` no ambiente e origem `http://localhost:5173` permitida em `CORS_ORIGINS`; `E2E_BASE_URL` é opcional.
-Suíte E2E: 10 testes (8 em `e2e/obra-fluxo.spec.js`, 2 em `e2e/l50-responsividade.spec.js`). Screenshots de responsividade: `docs/evidencias/l50/mobile-resumo.png` e `docs/evidencias/l50/tablet-resumo.png`.
+Suíte E2E: 17 testes (8 em `e2e/obra-fluxo.spec.js`, 2 em `e2e/l50-responsividade.spec.js`, 4 em `e2e/l53-tema.spec.js`, 3 em `e2e/l54-migalha.spec.js`). Screenshots de responsividade: `docs/evidencias/l50/mobile-resumo.png` e `docs/evidencias/l50/tablet-resumo.png`.
 Login de desenvolvimento: `admin` / `Admin@12345`.
 
 ## Estrutura
-- `src/app/` — `App`, `router.jsx` (guards), `nav.js` (menu e abas da obra), `providers/AuthProvider`.
+- `src/app/` — `App`, `router.jsx` (guards), `nav.js` (menu, abas da obra e títulos da trilha), `providers/AuthProvider`.
 - `src/shared/` — `api/http.js` (Axios + tratamento do ApiError), `auth/` (sessão, `usePermissao`, `<Can>`, `RotaProtegida`),
   `components/` (ui, layout, feedback), `utils/`.
 - `src/features/<modulo>/` — espelha os módulos do backend (`pages/`, `components/`, `api/`).
@@ -54,14 +54,20 @@ nem as cores padrão do Tailwind (`slate`, `red`, `amber`...).
 | `fundo` | fundo da página e dos campos |
 | `superficie`, `superficie-alta` | cards, cabeçalho e modais; hover e cabeçalho de tabela |
 | `borda`, `borda-forte` | bordas de cards e divisórias; borda de campos e botões secundários |
-| `texto`, `texto-suave`, `texto-fraco` | texto principal, secundário e de apoio |
-| `menu`, `menu-ativo`, `menu-texto`, `menu-destaque` | menu lateral e barra inferior |
+| `texto`, `texto-forte`, `texto-suave`, `texto-fraco` | texto principal, realce, secundário e de apoio |
+| `marca` | selo e palavra "BRAS" no tema escuro |
+| `menu`, `menu-ativo`, `menu-texto`, `menu-secao`, `menu-fraco`, `menu-claro`, `menu-rodape`, `menu-borda`, `menu-destaque` | menu lateral e barra inferior |
 | `brand`, `brand-claro`, `brand-fundo` | destaque âmbar (botão principal, alerta/atenção) |
-| `sucesso`, `perigo`, `info` (+ `-fundo`) | situações ok, crítico/erro e informativo |
+| `sucesso`, `sucesso-marcador`, `perigo`, `info` (+ `-fundo`) | situações ok, crítico/erro e informativo |
 | `neutro` | marcadores e itens inativos |
+
+Tema padrão: claro. Botão na barra de acessibilidade alterna para escuro e salva em `obras.tema`; primeiro acesso não grava escolha. Login segue o tema salvo, mas não tem botão próprio. Ícone mostra ação: lua = ir ao escuro, sol = voltar ao claro.
+
+Paleta escura alinhada ao `ENG-SOFT/Group 17.svg`: fundo `#111111`, sidebar `#0F172A`, ativo `#1E293B`, divisória `#1D293D`, avatar `#314158`, texto `#F4F4F5`/`#CBD5E1`, marca `#FE9A00`, ações `#F59E0B`, sucesso `#22C55E`, info `#60A5FA`, erro `#EF4444`. No tema escuro, `o` fica amarelo (`#F59E0B`) e `BRAS` laranja (`#FE9A00`). Alto contraste (`body.contraste`) prevalece nos dois temas.
 
 ## Regras
 - Uma feature não importa de outra feature; o que for comum sobe para `shared/`.
+- Trilha de navegação vem de `useLocation` + `nav.js`; página atual é o único `h1`, sem título repetido no conteúdo.
 - Toda chamada passa por `shared/api/http.js`. Erros: `mensagemErro(e)` e `errosPorCampo(e)`.
 - Upload: validar com `validarArquivo` (PDF/PNG/JPG, 10 MB) antes de enviar; no mural de diário, validar somente JPG/PNG com o validador de fotos.
 

@@ -49,6 +49,32 @@ export const ABAS_OBRA = [
   { path: 'documentos', label: 'Documentos', modulo: 'CONTRATOS_DOCUMENTOS' },
 ];
 
+export const TITULO_PAGINA = {
+  '/dashboard': 'Dashboard',
+  '/obras': 'Obras',
+  '/cronograma': 'Cronograma',
+  '/orcamento': 'Orçamento',
+  '/materiais': 'Catálogo de Materiais',
+  '/fornecedores': 'Compras',
+  '/equipamentos': 'Equipamentos',
+  '/prestadores': 'Prestadores de serviço',
+  '/usuarios': 'Usuários',
+  '/configuracoes': 'Configurações',
+  '/documentos': 'Documentos',
+};
+
+export const TITULO_ABA_OBRA = {
+  resumo: 'Resumo',
+  equipe: 'Equipe',
+  diario: 'Diário de ocorrências',
+  cronograma: 'Cronograma',
+  orcamento: 'Orçamento',
+  compras: 'Compras',
+  estoque: 'Estoque',
+  equipamentos: 'Equipamentos',
+  documentos: 'Documentos',
+};
+
 /** Título do cabeçalho: rótulo do item do menu cuja rota contém a página atual. */
 export function tituloDaRota(pathname) {
   const item = ITENS_MENU.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`));

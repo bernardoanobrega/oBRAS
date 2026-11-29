@@ -141,7 +141,6 @@ export default function DocumentosPage() {
       <header className="doc-page-header">
         <div>
           <span className="doc-eyebrow">REPOSITÓRIO DA OBRA</span>
-          <h1>Documentos</h1>
         </div>
         <div className="doc-toolbar">
           <Building2 size={16} />

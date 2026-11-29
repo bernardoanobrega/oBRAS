@@ -40,8 +40,7 @@ export default function UsuariosPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Usuários</h1>
+      <div className="mb-4 flex items-center justify-end">
         <Can modulo="USUARIOS" acao="CRIAR">
           <Button onClick={() => setForm({ aberto: true, usuario: null })}>Novo usuário</Button>
         </Can>
