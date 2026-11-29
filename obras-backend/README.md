@@ -27,7 +27,8 @@ Para criar o 1º admin: `BOOTSTRAP_ADMIN_ENABLED=true BOOTSTRAP_ADMIN_PASSWORD=.
 
 ## Estrutura
 `shared/` (segurança, exceções, storage) · um pacote por módulo com `controller/service/repository/domain/dto/mapper`.
-Módulos implementados: `usuario`, `obra` (painel, diário e adapters), `orcamento`, `compras`, `estoque`, `documento`.
+Módulos implementados: `usuario`, `obra` (painel, diário e adapters), `orcamento`, `cronograma`, `compras`, `estoque`,
+`equipamento`, `documento` e `dashboard`.
 Migrations: `V1` usuários/permissões, `V2` obras/canteiros/alocações, `V3`/`V3_1` auditoria, `V4` diário/ocorrências/paralisiações/fotos,
 `V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos, `V10` equipamentos, `V11` lock otimista do diário (ADR-23), `V12` cronograma.
 A numeração segue a ordem em que os módulos entram na develop.
@@ -52,6 +53,29 @@ A numeração segue a ordem em que os módulos entram na develop.
 - Saúde: `CRITICA` se realizado > orçado; `ATENCAO` se executado ≥ limite de alerta ou há item em estouro.
 - Compras usa `shared/port/OrcamentoPort`, implementado por `OrcamentoAdapter`: consulta o item orçado e
   lança o custo com origem `MATERIAL` e `idOrigem` = pedido (esses custos não são editáveis na tela).
+
+## Dashboard multi-obras (UC03 · RF-09 a RF-13)
+Somente leitura e sem tabelas próprias: consulta os services públicos de obra, orçamento, cronograma, estoque e
+equipamentos. Os dois endpoints exigem `DASHBOARD:VISUALIZAR` global.
+- `GET /api/dashboard`: resumo da carteira (obras ativas, orçado x realizado, avanço físico médio, alertas),
+  indicadores por obra e alertas, críticos primeiro.
+- `GET /api/dashboard/obras/{obraId}/alertas/{tipo}`: detalhe do alerta (RF-13) com os dados da obra e os itens
+  que o geraram (itens orçados, fases, materiais ou equipamentos).
+- Regras de alerta (`SituacaoObra`, RF-11), só para obras não concluídas nem canceladas:
+
+| Alerta | Nível | Quando |
+|---|---|---|
+| `ORCAMENTO_ESTOURADO` | crítico | saúde financeira `CRITICA` (realizado > orçado) |
+| `ORCAMENTO_EM_ATENCAO` | atenção | saúde `ATENCAO` (limite de alerta atingido ou item em estouro) |
+| `PRAZO_EM_ATRASO` | crítico | término estimado mais de 7 dias após o previsto |
+| `FASES_ATRASADAS` | atenção | fases atrasadas, com desvio de até 7 dias |
+| `MATERIAL_ESGOTADO` | crítico | saldo de material esgotado |
+| `MATERIAL_ABAIXO_MINIMO` | atenção | saldo abaixo do mínimo |
+| `DEVOLUCAO_ATRASADA` | atenção | equipamento alocado com devolução prevista vencida |
+| `OBRA_PARALISADA` | atenção | obra com status `PARALISADA` |
+
+- Obra sem orçamento ou sem cronograma (ou com eles cancelados) fica com os indicadores nulos, nunca zerados.
+- Orçado, realizado e avanço médio da carteira somam só obras ativas (cancelar a obra não cancela o orçamento).
 
 ## Regras
 - Módulo nunca usa repository de outro módulo; use o service público ou um *port* em `shared`.
