@@ -80,7 +80,7 @@ export default function EquipamentosPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Wrench className="h-6 w-6 text-brand" aria-hidden="true" />
-          <h1 className="text-xl font-semibold">Catálogo de Equipamentos</h1>
+          <h2 className="text-xl font-semibold">Catálogo de Equipamentos</h2>
         </div>
         <Can modulo={MODULO} acao="CRIAR">
           <Button onClick={() => setForm({ aberto: true, equipamento: null })}>

@@ -92,7 +92,7 @@ export default function PrestadoresPage() {
       <header className="doc-page-header">
         <div className="flex items-center gap-2.5">
           <BriefcaseBusiness className="h-6 w-6 text-brand" aria-hidden="true" />
-          <h1 className="text-xl font-semibold">Prestadores de Serviços</h1>
+          <h2 className="text-xl font-semibold">Prestadores de Serviços</h2>
         </div>
       </header>
       <div className="doc-topbar">
@@ -113,7 +113,7 @@ export default function PrestadoresPage() {
               setErroModal("");
             }}
           >
-            <Plus size={16} />
+            <Plus size={16} aria-hidden="true" />
             Novo prestador
           </button>
         )}

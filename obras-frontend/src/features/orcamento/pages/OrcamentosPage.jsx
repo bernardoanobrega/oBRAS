@@ -61,7 +61,7 @@ export default function OrcamentosPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Calculator className="h-6 w-6 text-brand" aria-hidden="true" />
-          <h1 className="text-xl font-semibold">Orçamentos</h1>
+          <h2 className="text-xl font-semibold">Orçamentos</h2>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           {orcamentos?.length > 0 && (
@@ -75,7 +75,7 @@ export default function OrcamentosPage() {
             />
           )}
           <Button onClick={() => setCriando(true)}>
-            <Plus size={16} /> Novo orçamento
+            <Plus size={16} aria-hidden="true" /> Novo orçamento
           </Button>
         </div>
       </div>

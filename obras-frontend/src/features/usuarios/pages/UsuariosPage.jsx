@@ -44,11 +44,11 @@ export default function UsuariosPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Users className="h-6 w-6 text-brand" aria-hidden="true" />
-          <h1 className="text-xl font-semibold">Usuários e Permissões</h1>
+          <h2 className="text-xl font-semibold">Usuários e Permissões</h2>
         </div>
         <Can modulo="USUARIOS" acao="CRIAR">
           <Button onClick={() => setForm({ aberto: true, usuario: null })}>
-            <Plus size={16} /> Novo usuário
+            <Plus size={16} aria-hidden="true" /> Novo usuário
           </Button>
         </Can>
       </div>
