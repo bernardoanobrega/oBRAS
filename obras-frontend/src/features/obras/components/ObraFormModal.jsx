@@ -14,7 +14,7 @@ export const TIPOLOGIAS = [
 ];
 
 // Mesmos limites das colunas da tabela obra (V2).
-const LIMITES = { nome: 200, endereco: 300, descricao: 1000 };
+const LIMITES = { nome: 200, endereco: 300, descricao: 1000, art: 50 };
 
 const CLASSE_CAMPO = `w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none ${FOCO}`;
 
@@ -25,8 +25,10 @@ export function formularioInicial(obra) {
     tipologia: obra?.tipologia ?? '',
     endereco: obra?.endereco ?? '',
     descricao: obra?.descricao ?? '',
+    art: obra?.art ?? '',
     inicioPrevisto: obra?.inicioPrevisto ?? '',
     fimPrevisto: obra?.fimPrevisto ?? '',
+    art: obra?.art ?? '',
   };
 }
 
@@ -51,6 +53,8 @@ export function validarObra(form) {
     erros.descricao = `Máximo de ${LIMITES.descricao} caracteres.`;
   }
 
+  if ((form.art ?? '').trim().length > LIMITES.art) erros.art = `Máximo de ${LIMITES.art} caracteres.`;
+
   if (!preenchido(form.inicioPrevisto)) erros.inicioPrevisto = 'Informe o início previsto.';
   if (!preenchido(form.fimPrevisto)) erros.fimPrevisto = 'Informe o fim previsto.';
 
@@ -62,9 +66,13 @@ export function validarObra(form) {
   return erros;
 }
 
-/** Corpo do POST/PUT conforme o L12: sem status e sem responsavelId. */
+/**
+ * Corpo do POST/PUT conforme o L12: sem status e sem responsavelId.
+ * A ART vai SEMPRE: o PUT grava o que receber, então omiti-la apagaria a ART da obra (ADR-20).
+ */
 export function paraCorpoObra(form) {
   const descricao = form.descricao.trim();
+  const art = (form.art ?? '').trim();
   return {
     nome: form.nome.trim(),
     tipologia: form.tipologia,
@@ -72,6 +80,7 @@ export function paraCorpoObra(form) {
     descricao: descricao === '' ? null : descricao,
     inicioPrevisto: form.inicioPrevisto,
     fimPrevisto: form.fimPrevisto,
+    art: art === '' ? null : art,
   };
 }
 
@@ -122,6 +131,10 @@ export function ObraFormulario({ form, erros = {}, erroGeral = null, enviando = 
           <input type="date" {...props('fimPrevisto')} className={`${classeCampo(erros.fimPrevisto)} [color-scheme:dark]`} />
         </Campo>
       </div>
+
+      <Campo rotulo="ART (Anotação de Responsabilidade Técnica)" nome="art" erro={erros.art}>
+        <input {...props('art')} maxLength={LIMITES.art} placeholder="Opcional" className={classeCampo(erros.art)} />
+      </Campo>
 
       <Campo rotulo="Descrição" nome="descricao" erro={erros.descricao}>
         <textarea {...props('descricao')} rows={3} maxLength={LIMITES.descricao}

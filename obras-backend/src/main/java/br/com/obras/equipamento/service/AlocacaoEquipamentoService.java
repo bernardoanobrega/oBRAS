@@ -149,10 +149,7 @@ public class AlocacaoEquipamentoService {
     }
 
     private void exigirResponsavelAtivo(Long responsavelId) {
-        UsuarioResumo responsavel = usuarioPort.buscarResumo(responsavelId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Responsável", responsavelId));
-        if (!responsavel.estaAtivo()) {
-            throw new RegraNegocioException("O responsável informado está inativo.");
-        }
+            usuarioPort.buscarResumo(responsavelId)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Responsável", responsavelId));
     }
 }

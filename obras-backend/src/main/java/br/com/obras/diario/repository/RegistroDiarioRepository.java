@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface RegistroDiarioRepository extends JpaRepository<RegistroDiario, Long> {
     @Query("""
         select d from RegistroDiario d
-        where d.obra.id = :obraId
+        where d.obraId = :obraId
           and d.excluido = false
         order by d.data desc
     """)
@@ -21,28 +21,27 @@ public interface RegistroDiarioRepository extends JpaRepository<RegistroDiario, 
     @Query("""
         select d from RegistroDiario d
         where d.id = :diarioId
-          and d.obra.id = :obraId
+          and d.obraId = :obraId
           and d.excluido = false
     """)
     Optional<RegistroDiario> buscar(@Param("obraId") Long obraId, @Param("diarioId") Long diarioId);
 
     /**
-     * Igual a {@link #buscar}, mas já traz a equipe presente com os usuários
-     * (nomes) na mesma consulta, para montar o detalhe sem N+1.
+     * Igual a {@link #buscar}, mas já traz os ids da equipe presente na mesma consulta.
+     * Os nomes (outro módulo) vêm em lote pelo ObraEquipePort (ADR-21).
      */
     @Query("""
         select distinct d from RegistroDiario d
-        left join fetch d.equipePresente e
-        left join fetch e.usuario
+        left join fetch d.equipePresenteIds
         where d.id = :diarioId
-          and d.obra.id = :obraId
+          and d.obraId = :obraId
           and d.excluido = false
     """)
     Optional<RegistroDiario> buscarComEquipe(@Param("obraId") Long obraId, @Param("diarioId") Long diarioId);
 
     @Query("""
         select d from RegistroDiario d
-        where d.obra.id = :obraId
+        where d.obraId = :obraId
           and d.data = :data
           and d.excluido = false
     """)

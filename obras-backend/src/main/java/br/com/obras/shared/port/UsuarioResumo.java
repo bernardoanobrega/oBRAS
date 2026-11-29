@@ -1,5 +1,4 @@
 package br.com.obras.shared.port;
 
-/** Dados mínimos de um usuário, expostos a outros módulos. */
-public record UsuarioResumo(Long id, String nome, boolean estaAtivo) {
-}
+/** Usuário visto de fora do módulo usuario (ADR-22). */
+public record UsuarioResumo(Long id, String nome) {}

@@ -1,7 +1,7 @@
 # L20 — Serviço: alocar usuário com cargos
 
 **Fase:** 2 · **Commit:** `feat(equipe): alocar usuario com cargos`  
-**Status:** Pendente  
+**Status:** Concluído  
 **Depende de:** L19 · **RF/UC:** RF-16, RF-17; UC05 · **ADR:** ADR-09
 
 ## 1. Objetivo
@@ -20,7 +20,8 @@ Implementar a alocação de usuário ativo na obra com um ou mais cargos.
 - Rejeitar `cargoIds` vazio ou cargo inexistente.
 - Rejeitar usuário já alocado ativo na obra.
 - Definir `dataInicio = LocalDate.now()`.
-- Auditar criação se `AlocacaoObra` for auditável; caso contrário registrar pendência.
+- Decisão: `AlocacaoObra` não é auditável; criação não gera auditoria nesta entrega.
+- Duplicidade em corrida: índice único → `DataIntegrityViolationException` → HTTP 409. Verificação prévia → 422.
 
 ## 4. Testes primeiro (RED)
 
@@ -30,7 +31,7 @@ Implementar a alocação de usuário ativo na obra com um ou mais cargos.
 - `rejeitaCargoInexistente`.
 - `rejeitaAlocacaoAtivaDuplicada`.
 - `dataInicioEhHoje`.
-- `alocacaoNaoAceitaUsuarioDeOutraObra`.
+- `rejeitaAlocacaoDuplicadaNaMesmaObra`.
 
 ## 5. Implementação
 
@@ -59,10 +60,10 @@ Sem migration. Depende do índice único de V2.
 
 ## 9. Critérios de aceite
 
-- [ ] Alocação funcional.
-- [ ] Duplicidade bloqueada.
-- [ ] Cargos validados.
-- [ ] Usuário ativo exigido.
+- [x] Alocação funcional.
+- [x] Duplicidade bloqueada (422 prévia, 409 na corrida).
+- [x] Cargos validados.
+- [x] Usuário ativo exigido.
 
 ## 10. Verificação e evidência
 

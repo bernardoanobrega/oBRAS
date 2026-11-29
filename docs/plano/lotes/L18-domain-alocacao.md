@@ -1,7 +1,7 @@
 # L18 — Domínio AlocacaoObra e cargos
 
 **Fase:** 2 · **Commit:** `feat(equipe): modelar alocacao`  
-**Status:** Em andamento  
+**Status:** Concluído  
 **Depende de:** L16 · **RF/UC:** RF-16 a RF-19; UC05 · **ADR:** ADR-09, ADR-10
 
 ## 1. Objetivo
@@ -11,7 +11,7 @@ Modelar a alocação de usuário na obra com cargos, período e encerramento.
 ## 2. Escopo
 
 **Inclui:** entidade `AlocacaoObra`, vínculo N:N com `Cargo`, guards de cargos não vazios, data de início/fim, estado ativo.  
-**Não inclui:** repository/service/API (L19–L22), cascata (L23).
+**Não inclui:** repository/service/API (L19–L22), cascata (L23). Decisão: `AlocacaoObra` não é auditável; auditoria de equipe fica fora desta entrega.
 
 ## 3. Contrato de domínio
 
@@ -57,10 +57,10 @@ Sem migration nova; tabelas existem em V2.
 
 ## 9. Critérios de aceite
 
-- [ ] Entidade mapeada.
-- [ ] Guards testados.
-- [ ] Cargos N:N.
-- [ ] Nenhuma entidade exposta.
+- [x] Entidade mapeada.
+- [x] Guards testados.
+- [x] Cargos N:N.
+- [x] Nenhuma entidade exposta.
 
 ## 10. Verificação e evidência
 

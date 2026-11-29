@@ -1,8 +1,8 @@
 # L51 — Permissões finas por ação
 
 **Fase:** 6 · **Commit:** `feat(seguranca): refinar permissoes por acao`  
-**Status:** Pendente  
-**Depende de:** L14, L22, L34, L42 · **RF/UC:** RF-70; UC04, UC05, UC21 · **ADR:** ADR-09
+**Status:** Concluído  
+**Depende de:** L14, L22, L34, L42 · **RF/UC:** RNF-03; UC04, UC05, UC21 · **ADR:** ADR-09, ADR-12
 
 ## 1. Objetivo
 
@@ -15,10 +15,10 @@ Revisar e fechar a matriz de permissões por ação do módulo Detalhe de Obra.
 
 ## 3. Contrato de permissões
 
-- Visualizar obra/canteiro/equipe/diário/painel: `DETALHES_OBRA:VISUALIZAR`.
-- Criar obra/canteiro/alocação/diário/ocorrência/foto: `DETALHES_OBRA:CRIAR`.
-- Editar obra/canteiro/alocação/diário/ocorrência/status: `DETALHES_OBRA:EDITAR`.
-- Excluir canteiro/diário/ocorrência/foto: `DETALHES_OBRA:EXCLUIR`.
+- Visualizar obra/equipe/diário/painel: `DETALHES_OBRA:VISUALIZAR`.
+- Criar obra/alocação/diário/ocorrência/foto: `DETALHES_OBRA:CRIAR`.
+- Editar obra/alocação/diário/ocorrência/status: `DETALHES_OBRA:EDITAR`.
+- Excluir diário/ocorrência/foto: `DETALHES_OBRA:EXCLUIR`.
 - Nenhum endpoint sem `@PreAuthorize`.
 
 ## 4. Testes primeiro (RED)
@@ -56,11 +56,11 @@ Sem migration. Permissões já existem em V1.
 
 ## 9. Critérios de aceite
 
-- [ ] Matriz completa.
-- [ ] Todos os endpoints protegidos.
-- [ ] 403 por ação testado.
-- [ ] Documentação publicada.
+- [x] Matriz completa.
+- [x] Todos os endpoints protegidos.
+- [x] 403 por ação testado.
+- [x] Documentação publicada.
 
 ## 10. Verificação e evidência
 
-`mvn test` + revisão da matriz. Evidência: matriz e relatório de testes.
+`mvn test` + revisão da matriz. Matriz canônica: `docs/seguranca/permissoes-detalhe-obra.md`. Auditoria: `PreAuthorizeCoberturaTest` compara matriz, `@PreAuthorize`, rotas, escopo e presença de testes 401/403 por arquivo auditado; `GET /api/obras` é a única rota da matriz sem par módulo/ação, e `GET /api/me/permissoes` fica na allowlist fora da matriz. Evidência (Lane F): acesso por obra = RNF-03 (ADR-12); `GET /api/cargos` aceita `DETALHES_OBRA:CRIAR` e `EDITAR`, e `POST`/`PUT`/`DELETE` de cargos são no-ops aceitos; `PATCH .../encerrar` e `DELETE .../alocacoes/{id}` encerram alocação.
