@@ -104,6 +104,9 @@ public class Cronograma {
         if(fase.getStatus() != StatusFase.NAO_INICIADA) {
             throw new RegraNegocioException("Não é permitido remover fases já iniciadas.");
         }
+        if(fase.possuiMedicoes()) {
+            throw new RegraNegocioException("Não é permitido remover fases com medições registradas.");
+        }
 
         fases.remove(fase);
         registrarAtualizacao();
@@ -122,6 +125,24 @@ public class Cronograma {
                 .filter(f -> idFase.equals(f.getId()))
                 .findFirst()
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Fase", idFase));
+    }
+
+    /** UC09 (RF-27): medições de todas as fases, mais recentes primeiro. */
+    public List<Medicao> listarMedicoes() {
+        return fases.stream()
+                .flatMap(fase -> fase.getMedicoes().stream())
+                .sorted(Comparator.comparing(Medicao::getDataAfericao)
+                        .thenComparing(Medicao::getId, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .reversed())
+                .toList();
+    }
+
+    public Medicao buscarMedicao(Long idMedicao) {
+        return fases.stream()
+                .flatMap(fase -> fase.getMedicoes().stream())
+                .filter(medicao -> medicao.getId().equals(idMedicao))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Medição", idMedicao));
     }
 
     /**

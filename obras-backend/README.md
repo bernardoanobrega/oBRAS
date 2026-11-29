@@ -30,7 +30,7 @@ Para criar o 1º admin: `BOOTSTRAP_ADMIN_ENABLED=true BOOTSTRAP_ADMIN_PASSWORD=.
 Módulos implementados: `usuario`, `obra` (painel, diário e adapters), `orcamento`, `cronograma`, `compras`, `estoque`,
 `equipamento`, `documento` e `dashboard`.
 Migrations: `V1` usuários/permissões, `V2` obras/canteiros/alocações, `V3`/`V3_1` auditoria, `V4` diário/ocorrências/paralisiações/fotos,
-`V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos, `V10` equipamentos, `V11` lock otimista do diário (ADR-23), `V12` cronograma.
+`V5` orçamento, `V5_1` integridade obra/diário, `V6` materiais, `V7` compras, `V8` estoque, `V9` contratos/documentos, `V10` equipamentos, `V11` lock otimista do diário (ADR-23), `V12` cronograma, `V13` medições.
 A numeração segue a ordem em que os módulos entram na develop.
 
 ## Detalhe de obra, diário e painel
@@ -43,6 +43,15 @@ A numeração segue a ordem em que os módulos entram na develop.
 - `GET /api/obras/{obraId}/painel`: agrega obra, clima do dia, KPIs simulados, equipe, mão de obra, ocorrências e fotos; KPI indisponível permanece nulo.
 - Contratos completos: [`docs/api/contratos-detalhe-obra.md`](docs/api/contratos-detalhe-obra.md).
 - Permissões por rota: [`docs/seguranca/permissoes-detalhe-obra.md`](../docs/seguranca/permissoes-detalhe-obra.md).
+
+## Medições do cronograma (UC08 e UC09 · RF-25 a RF-29)
+A medição pertence à fase do cronograma: o Mestre de Obras afere a quantidade de um serviço executado e ela
+fica `AGUARDANDO_VALIDACAO` até o Gestor da Obra aprovar (`APROVADA`) ou rejeitar (`REJEITADA`, motivo
+obrigatório). Fase cancelada não recebe medição; fase com medição não pode ser removida.
+- `POST /api/obras/{obraId}/cronograma/fases/{faseId}/medicoes` (`CRONOGRAMA:CRIAR`).
+- `GET /api/obras/{obraId}/cronograma/medicoes?status=` (`VISUALIZAR`), mais recentes primeiro.
+- `PATCH .../medicoes/{medicaoId}/aprovar` e `PATCH .../medicoes/{medicaoId}/rejeitar` `{ "motivo": "..." }`
+  (`CRONOGRAMA:APROVAR`).
 
 ## Orçamento (UC10 · RF-30 a RF-34, RF-74)
 - `GET /api/orcamentos`: orçamentos das obras em que o usuário tem `ORCAMENTO:VISUALIZAR`.
