@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CronogramaService {
@@ -50,6 +51,12 @@ public class CronogramaService {
     @Transactional(readOnly = true)
     public CronogramaDto buscarPorObra(Long obraId) {
         return CronogramaDto.de(obterPorObra(obraId), LocalDate.now());
+    }
+
+    /** Cronograma da obra, se existir (dashboard multi-obras, RF-09). */
+    @Transactional(readOnly = true)
+    public Optional<CronogramaDto> buscarPorObraOpcional(Long obraId) {
+        return cronogramas.findByObraId(obraId).map(cronograma -> CronogramaDto.de(cronograma, LocalDate.now()));
     }
 
     /** 
