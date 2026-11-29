@@ -63,6 +63,7 @@ class DiarioServiceTest {
     @Mock private AuditoriaService auditoria;
     @Mock private ArquivoStorageService storage;
     @Mock private PlatformTransactionManager transacoes;
+    @Mock private jakarta.persistence.EntityManager em;
     @Spy private DiarioMapper mapper = new DiarioMapper();
     @InjectMocks private DiarioService service;
 
@@ -326,6 +327,40 @@ class DiarioServiceTest {
         assertEquals(3L, resumo.get(0).totalOcorrencias());
         assertEquals(0L, resumo.get(1).totalOcorrencias(), "diário sem ocorrência não volta na contagem");
         verify(ocorrencias, times(1)).contarPorDiarios(anyCollection());
+    }
+
+    // ---------- ADR-23: lock otimista ----------
+
+    @Test
+    void editarDiarioComVersaoDesatualizadaNaoGrava() {
+        RegistroDiario diario = diario(auditavel(100L), obra());
+        ReflectionTestUtils.setField(diario, "versao", 3L);
+        when(diarios.buscar(OBRA_ID, 100L)).thenReturn(Optional.of(diario));
+
+        assertThrows(org.springframework.dao.OptimisticLockingFailureException.class, () -> service.editar(
+            OBRA_ID, 100L, new br.com.obras.diario.dto.AlterarDiarioDto(Clima.CHUVA_FORTE, "Outra", Set.of(), 2L)));
+
+        assertEquals(Clima.NUBLADO, diario.getClima(), "a entidade não foi alterada");
+        verify(diarios, never()).saveAndFlush(any());
+        verifyNoInteractions(auditoria);
+    }
+
+    @Test
+    void editarOcorrenciaComVersaoDesatualizadaNaoGrava() {
+        Ocorrencia ocorrencia = Ocorrencia.criar(
+            auditavel(200L), diario(auditavel(100L), obra()), 7L, DATA.atTime(9, 0),
+            CategoriaOcorrencia.OUTRO, "Original"
+        );
+        ReflectionTestUtils.setField(ocorrencia, "versao", 5L);
+        when(ocorrencias.buscar(OBRA_ID, 200L)).thenReturn(Optional.of(ocorrencia));
+
+        assertThrows(org.springframework.dao.OptimisticLockingFailureException.class, () -> service.editarOcorrencia(
+            OBRA_ID, 200L, new br.com.obras.diario.dto.AlterarOcorrenciaDto(
+                CategoriaOcorrencia.SEGURANCA, "Outra", DATA.atTime(9, 0), null, 4L)));
+
+        assertEquals("Original", ocorrencia.getDescricao());
+        verify(ocorrencias, never()).saveAndFlush(any());
+        verify(em, never()).lock(any(), any());
     }
 
     private Long obra() {

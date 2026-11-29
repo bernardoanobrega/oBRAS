@@ -19,6 +19,7 @@ public interface OcorrenciaRepository extends JpaRepository<Ocorrencia, Long> {
     """)
     Optional<Ocorrencia> buscar(@Param("obraId") Long obraId, @Param("ocorrenciaId") Long ocorrenciaId);
 
+
     /**
      * Ocorrências ativas do diário, já com a paralisação carregada na mesma consulta.
      * O nome do autor (outro módulo) vem em lote pelo ObraEquipePort (ADR-21).

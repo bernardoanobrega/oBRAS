@@ -16,7 +16,7 @@ Uma primeira proposta permitia relações JPA "dentro do mesmo dono". O critéri
 - **A fronteira é o pacote raiz do módulo** (`br.com.obras.<modulo>`). Dentro do mesmo pacote raiz, relações JPA são livres (ex.: `Ocorrencia → RegistroDiario`).
 - **Entre pacotes raiz diferentes, a entidade guarda só o id** (`Long`), mapeado na mesma coluna. Coleções de ids usam `@ElementCollection` sobre a mesma tabela de junção.
 - Dados de outro módulo (nomes, cargos, alocações) são obtidos **em lote** por ports em `shared` que devolvem records (ADR-22), nunca uma consulta por item.
-- **A integridade continua no banco**: as FKs, `ON DELETE` e os triggers da V10 (ADR-15) não mudam.
+- **A integridade continua no banco**: as FKs, `ON DELETE` e os triggers da V5_1 (ADR-15) não mudam.
 - **Exceção:** `auditoria.Auditavel`, composto por todas as entidades (`@MapsId`), é *shared kernel* (ADR-22).
 
 Aplicação nesta mudança (sem migration):

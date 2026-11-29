@@ -68,3 +68,5 @@ Sem migration. Rollback: restaurar constantes mock.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke.
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. Os testes `semDiarioMostraAlocados` e `kpiNuloNaoViraZero` existem com outros nomes: `mantém obra e equipe quando diário falha` / `mostra estado sem diário` (`detalheObra.test.jsx`) e `naoConverteNuloEmZero` (`f4Kpi.test.jsx`). Sem divergências.

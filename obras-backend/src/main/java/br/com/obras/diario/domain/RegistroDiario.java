@@ -28,6 +28,11 @@ public class RegistroDiario {
     @Column(name = "obra_id", nullable = false)
     private Long obraId;
 
+    /** Lock otimista (ADR-23): o Hibernate soma 1 a cada UPDATE e recusa gravar sobre uma versão velha. */
+    @Version
+    @Column(name = "versao", nullable = false)
+    private Long versao;
+
     @Column(name = "data", nullable = false)
     private LocalDate data;
 

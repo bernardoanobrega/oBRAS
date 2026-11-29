@@ -302,11 +302,11 @@ class PainelObraServiceTest {
 
     private static DiarioDto diario(long id, LocalDate data, int presentes, List<OcorrenciaDto> ocorrencias) {
         return new DiarioDto(id, OBRA_ID, data, "ENSOLARADO", "d",
-            Collections.nCopies(presentes, mock(MembroDiarioDto.class)), ocorrencias);
+            Collections.nCopies(presentes, mock(MembroDiarioDto.class)), ocorrencias, 0L);
     }
 
     private static OcorrenciaDto ocorrencia(long id, long diarioId, List<FotoDto> fotos) {
-        return new OcorrenciaDto(id, diarioId, "OUTRO", "desc", HOJE.atTime(9, 0), null, null, fotos);
+        return new OcorrenciaDto(id, diarioId, "OUTRO", "desc", HOJE.atTime(9, 0), null, null, fotos, 0L);
     }
 
     private static FotoDto foto(long id, long ocorrenciaId) {
