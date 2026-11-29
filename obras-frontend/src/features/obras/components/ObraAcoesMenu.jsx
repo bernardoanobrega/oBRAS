@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { Check, Pause, Play, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
-import Button from '../../../shared/components/ui/Button.jsx';
 import { ACOES_OBRA } from '../api/obrasApi.js';
 import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from './detalhe/tokens.js';
 
@@ -16,6 +16,22 @@ export const ROTULOS_ACAO = {
   retomar: 'Retomar obra',
   concluir: 'Concluir obra',
   cancelar: 'Cancelar obra',
+};
+
+const ICONES_ACAO = {
+  iniciar: Play,
+  paralisar: Pause,
+  retomar: Play,
+  concluir: Check,
+  cancelar: X,
+};
+
+const CLASSES_ACAO = {
+  iniciar: 'btn-pill-solido',
+  paralisar: 'btn-pill',
+  retomar: 'btn-pill',
+  concluir: 'btn-pill-solido',
+  cancelar: 'btn-pill-perigo',
 };
 
 export function confirmarAcao(acao, confirmar) {
@@ -77,31 +93,36 @@ export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, o
     <>
       <Can modulo="DETALHES_OBRA" acao="EDITAR" obraId={id}>
         <button type="button" onClick={onEditar} className={`${BOTAO_SECUNDARIO} min-h-[44px] md:min-h-[36px]`}>
-          Editar Parâmetros
+          <SlidersHorizontal size={14} /> Editar Parâmetros
         </button>
-        {acoes.map((acao) => (
-          <Button
-            key={acao}
-            variante={acao === 'concluir' || acao === 'cancelar' ? 'perigo' : 'secundario'}
-            onClick={() => agir(acao)}
-          >
-            {ROTULOS_ACAO[acao]}
-          </Button>
-        ))}
+        {acoes.map((acao) => {
+          const Icone = ICONES_ACAO[acao];
+          return (
+            <button
+              key={acao}
+              type="button"
+              onClick={() => agir(acao)}
+              className={`${CLASSES_ACAO[acao]} inline-flex items-center gap-2 min-h-[44px] md:min-h-[36px]`}
+            >
+              <Icone size={14} /> {ROTULOS_ACAO[acao]}
+            </button>
+          );
+        })}
         {inicioBloqueado && (
-          <Button
-            variante="secundario"
+          <button
+            type="button"
             disabled
             title="Defina o responsável técnico antes de iniciar a obra."
+            className="btn-pill inline-flex items-center gap-2 min-h-[44px] md:min-h-[36px] opacity-60"
           >
-            Iniciar obra (responsável técnico obrigatório)
-          </Button>
+            <Play size={14} /> Iniciar obra (responsável técnico obrigatório)
+          </button>
         )}
       </Can>
       <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={id}>
         {/* abre a ocorrência rápida no próprio painel (cria o diário de hoje se faltar), sem ir para o Diário */}
         <button type="button" onClick={onNovaOcorrencia} className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}>
-          Nova Ocorrência
+          <TriangleAlert size={14} /> Nova Ocorrência
         </button>
       </Can>
       {erro && (

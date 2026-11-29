@@ -68,7 +68,7 @@ describe('ações L47', () => {
     const com = html(React.createElement(ObraAcoesMenu, {
       obra: { id: 7, status: 'PLANEJADA', responsavelId: 42 },
     }));
-    expect(com).toContain('>Iniciar obra</button>');
+    expect(com).toContain('Iniciar obra</button>');
     expect(com).not.toContain('disabled=""');
   });
 

@@ -140,9 +140,25 @@ function renderShell() {
   return renderToStaticMarkup(
     <MemoryRouter initialEntries={['/obras/1/resumo']}>
       <Routes>
-        <Route element={<AppShell />}>
-          <Route path="/obras/:obraId" element={<ObraLayout />}>
-            <Route path="resumo" element={<DetalheObraPage />} />
+        <Route
+          element={<AppShell />}
+          handle={{ crumb: () => ({ label: 'Início', to: '/' }) }}
+        >
+          <Route
+            path="/obras/:obraId"
+            element={<ObraLayout />}
+            handle={{
+              crumb: ({ obraId }) => [
+                { label: 'Obras', to: '/obras' },
+                { label: `Obra #${obraId}`, to: `/obras/${obraId}` },
+              ],
+            }}
+          >
+            <Route
+              path="resumo"
+              element={<DetalheObraPage />}
+              handle={{ crumb: () => ({ label: 'Resumo' }) }}
+            />
           </Route>
         </Route>
       </Routes>
@@ -153,8 +169,13 @@ function renderShell() {
 describe('DetalheObraPage', () => {
   it('detalheObraRenderizaSemErro', () => {
     const html = renderPagina();
-    expect(html).toContain('Detalhe de Obra');
     expect(html).toContain(OBRA.nome);
+    expect(html).toContain('aria-labelledby="titulo-obra"');
+    expect(html).toContain('class="obra-topo"');
+    expect(html).toContain('class="acoes"');
+    expect(html).toContain('Indicadores <b>da Obra</b>');
+    expect(html).toContain('Equipe <b>e Evidências</b>');
+    expect(html).toContain('class="valor"');
   });
 
   it('carregaPainelERenderizaObra', () => {
@@ -191,12 +212,16 @@ describe('DetalheObraPage', () => {
     expect(html).toContain('Tentar novamente');
   });
 
-  it('linkEquipeRespeitaPermissao', () => {
+  it('botaoGerenciarEquipeFicaNoCardERespeitaPermissao', () => {
     usePermissao.mockReturnValue({ pode: () => false, carregando: false });
     expect(renderPagina()).not.toContain('Gerenciar equipe');
 
     usePermissao.mockReturnValue({ pode: () => true, carregando: false });
-    expect(renderPagina()).toContain('Gerenciar equipe');
+    const html = renderPagina();
+    const card = html.match(/<section[^>]*aria-labelledby="t-equipe"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(card).toContain('Equipe técnica e responsáveis');
+    expect(card).toContain('Gerenciar equipe');
+    expect(card).toContain('btn-pill-solido');
   });
 
   it('painelRespeitaPermissao', () => {
@@ -209,6 +234,9 @@ describe('DetalheObraPage', () => {
     const com = renderPagina();
     expect(com).toContain('Editar Parâmetros');
     expect(com).toContain('Nova Ocorrência');
+    expect(com).toContain('Ver cronograma');
+    expect(com).toContain('Ver orçamento');
+    expect(com).toContain('link-seta');
   });
 
   it('layoutMobileSemOverflow', () => {
@@ -219,7 +247,7 @@ describe('DetalheObraPage', () => {
 
   it('layoutTabletSemSidebarFixa', () => {
     const html = renderPagina();
-    expect(html).toContain('md:grid-cols-3');
+    expect(html).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(html).toContain('xl:grid-cols-[1fr_400px]');
     expect(html).not.toContain('<aside');
   });
@@ -255,7 +283,7 @@ describe('DetalheObraPage', () => {
 
   it('layoutResponsivoSemSidebarFixa', () => {
     const html = renderPagina();
-    expect(html).toContain('md:grid-cols-3');
+    expect(html).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(html).toContain('xl:grid-cols-[1fr_400px]');
     expect(html).not.toContain('<aside');
   });
@@ -264,7 +292,13 @@ describe('DetalheObraPage', () => {
     usePermissao.mockReturnValue({ pode: () => true, carregando: false });
     const html = renderShell();
     expect(html).toContain(OBRA.nome);
-    expect(html).toContain('Obra #1');
+    expect(html).toContain('<h1 class="migalha-atual">Resumo</h1>');
+    expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
+    expect(html.match(/Obra #1/g)).toHaveLength(1);
+    expect(html).toContain('Você está em:');
+    expect(html).toContain('aria-label="Trilha de navegação"');
+    expect(html).toContain('btn-pill');
+    expect(html).toContain('Paralisar obra');
     expect(html).not.toContain('MENU PRINCIPAL');
   });
 
@@ -432,7 +466,6 @@ describe('componentes extraídos', () => {
   });
 
   it('umTituloPrincipalPorPagina', () => {
-    // o h1 da tela é o do ObraLayout ("Obra #1"); a página do detalhe usa h2
     usePermissao.mockReturnValue({ pode: () => true, carregando: false });
     const html = renderShell();
     expect((html.match(/<h1[\s>]/g) ?? []).length).toBe(1);

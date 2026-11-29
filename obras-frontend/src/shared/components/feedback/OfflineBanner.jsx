@@ -18,9 +18,9 @@ export default function OfflineBanner() {
 
   if (online) return null;
   return (
-    <div className="flex items-center justify-center gap-2 bg-perigo-forte px-3 py-2 text-center text-sm text-texto" role="alert">
+    <div className="flex items-center justify-center gap-2 bg-perigo-forte px-3 py-2 text-center text-sm text-brand-contraste" role="alert">
       <WifiOff size={16} />
-      Sem conexão. O oBRAS exige internet: aguarde o sinal para salvar seus registros.
+      Sem conexão. O Sistema de Gestão de Obras exige internet: aguarde o sinal para salvar seus registros.
     </div>
   );
 }

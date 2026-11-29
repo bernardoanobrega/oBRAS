@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search, Users, History, Pencil, UserX } from "lucide-react";
+import {
+  Plus,
+  Search,
+  Users,
+  History,
+  Pencil,
+  UserX,
+  BriefcaseBusiness,
+} from "lucide-react";
 import {
   listarPrestadores,
   salvarPrestador,
@@ -82,11 +90,10 @@ export default function PrestadoresPage() {
   return (
     <section className="documentos-area">
       <header className="doc-page-header">
-        <div>
-          <span className="doc-eyebrow">CONTRATOS E DOCUMENTOS</span>
-          <h1>Prestadores de serviço</h1>
+        <div className="flex items-center gap-2.5">
+          <BriefcaseBusiness className="h-6 w-6 text-brand" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Prestadores de Serviços</h2>
         </div>
-        <Link to="/documentos">Documentos ↗</Link>
       </header>
       <div className="doc-topbar">
         <div className="doc-search">
@@ -106,7 +113,7 @@ export default function PrestadoresPage() {
               setErroModal("");
             }}
           >
-            <Plus size={16} />
+            <Plus size={16} aria-hidden="true" />
             Novo prestador
           </button>
         )}

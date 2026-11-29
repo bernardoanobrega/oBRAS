@@ -11,7 +11,7 @@ describe('tituloDaRota', () => {
   });
 
   it('dado uma rota que só começa igual a um item, então não confunde os itens', () => {
-    expect(tituloDaRota('/obrasx')).toBe('oBRAS');
+    expect(tituloDaRota('/obrasx')).toBe('Sistema de Gestão de Obras');
   });
 });
 

@@ -27,6 +27,8 @@ describe('KPIs e fotos no SSR F4', () => {
   it('kpiNuloMostraIndisponivel', () => {
     const markup = renderToStaticMarkup(React.createElement(KpiGrid, { kpis: painelComNulos.kpis }));
     expect(markup).toContain('Não disponível');
+    expect(markup).toContain('class="valor"');
+    expect(markup).toContain('<small>orçamento total</small>');
   });
 
   it('naoConverteNuloEmZero', () => {

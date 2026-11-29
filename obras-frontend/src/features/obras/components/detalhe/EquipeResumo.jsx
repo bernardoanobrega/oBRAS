@@ -6,15 +6,22 @@ import { CARD } from './tokens.js';
  * Equipe técnica e responsáveis. Cortes L46: sem frente de trabalho e sem sub/CREA.
  * Sem botões de telefone/e-mail (auditoria L43): não tinham ação e o usuário não guarda esses dados.
  */
-export default function EquipeResumo({ equipe }) {
+export default function EquipeResumo({ equipe, acao = null }) {
   const membros = Array.isArray(equipe) ? equipe : [];
 
   return (
-    <section className={`${CARD} p-5`}>
-      <h3 className="text-sm font-semibold text-texto">Equipe técnica e responsáveis</h3>
-      <p className="text-xs text-texto-fraco">
-        {membros.length} {membros.length === 1 ? 'profissional alocado' : 'profissionais alocados'}
-      </p>
+    <section className={`${CARD} p-5`} aria-labelledby="t-equipe">
+      <div className="card-cab">
+        <div>
+          <h3 id="t-equipe" className="text-sm font-semibold text-texto">
+            Equipe técnica e responsáveis
+          </h3>
+          <p className="text-xs text-texto-fraco">
+            {membros.length} {membros.length === 1 ? 'profissional alocado' : 'profissionais alocados'}
+          </p>
+        </div>
+        {acao}
+      </div>
 
       {membros.length === 0 ? (
         <div className="mt-4">

@@ -74,7 +74,7 @@ describe('DiarioPage', () => {
 
   it('renderiza diário, ocorrência e foto reais', () => {
     const html = renderPagina();
-    expect(html).toContain('Diário de ocorrências');
+    expect(html).toContain('UC21 · RF-25, RF-26');
     expect(html).toContain('18/11/2026');
     expect(html).toContain('Ensolarado');
     expect(html).toContain('Ocorrência real');

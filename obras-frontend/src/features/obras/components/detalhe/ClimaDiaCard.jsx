@@ -1,6 +1,5 @@
 import { CalendarDays, Cloud, CloudRain, Sun } from 'lucide-react';
 import { Badge } from './primitivos.jsx';
-import { CARD, ICON_BOX } from './tokens.js';
 
 const ICONES = {
   sun: Sun,
@@ -14,9 +13,9 @@ export default function ClimaDiaCard({ clima }) {
   const Icon = ICONES[info.icone] ?? Sun;
 
   return (
-    <section className={`${CARD} flex items-center justify-between gap-3 p-4`}>
-      <div className="flex items-center gap-3">
-        <span className={`${ICON_BOX} size-10`}>
+    <div className="clima">
+      <div className="esq">
+        <span className="icone-circ amarelo">
           <Icon size={18} />
         </span>
         <div>
@@ -27,6 +26,6 @@ export default function ClimaDiaCard({ clima }) {
       <Badge tom={info.tom ?? 'neutral'} dot>
         {info.badge ?? '—'}
       </Badge>
-    </section>
+    </div>
   );
 }
