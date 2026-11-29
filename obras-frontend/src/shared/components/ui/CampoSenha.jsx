@@ -21,7 +21,7 @@ export default function CampoSenha({ label, erro, id, className = '', visivelIni
       <div className="relative">
         <input
           id={campo}
-          className={`min-h-[44px] w-full rounded-lg border pl-3 pr-11 text-sm outline-none focus:ring-2 focus:ring-brand md:min-h-[36px] ${
+          className={`min-h-[44px] w-full rounded-lg border bg-fundo pl-3 pr-11 text-sm text-texto outline-none placeholder:text-texto-fraco focus:ring-2 focus:ring-brand md:min-h-[36px] ${
             erro ? 'border-perigo' : 'border-borda-forte'
           }`}
           {...props}

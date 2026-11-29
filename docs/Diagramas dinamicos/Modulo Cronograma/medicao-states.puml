@@ -1,0 +1,31 @@
+@startuml medicao-states
+title Diagrama de Estados da Classe Medicao (UC08 e UC09)
+
+skinparam state {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+    BackgroundColor<<final>> #EEEEEE
+}
+skinparam ArrowFontSize 12
+skinparam NoteBackgroundColor #FFFBE6
+hide empty description
+
+' ===== ESTADOS =====
+state AGUARDANDO_VALIDACAO : Quantidades aferidas pelo Mestre de Obras
+state APROVADA <<final>> : Validada pelo Gestor da Obra
+state REJEITADA <<final>> : Recusada pelo Gestor, com motivo
+
+' ===== TRANSIÇÕES =====
+[*] --> AGUARDANDO_VALIDACAO: aferirMedicao(...) \n[fase não cancelada, quantidade > 0, data não futura]
+AGUARDANDO_VALIDACAO --> APROVADA: aprovar(avaliadorId)
+AGUARDANDO_VALIDACAO --> REJEITADA: rejeitar(avaliadorId, motivo) \n[motivo informado]
+APROVADA --> [*]
+REJEITADA --> [*]
+
+note right of APROVADA
+  Medição aprovada ou rejeitada não pode ser
+  avaliada de novo. Para corrigir uma rejeitada,
+  o Mestre de Obras afere uma nova medição.
+end note
+
+@enduml

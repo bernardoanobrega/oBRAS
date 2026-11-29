@@ -26,7 +26,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  */
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class MigracaoEquipamentoTest {
 
     private static final long EQUIPAMENTO_ID = 1L;

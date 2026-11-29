@@ -80,6 +80,8 @@ package "Módulo Cronograma" #E8EEF9 {
   class Fase
 
   class AvancoFisico
+
+  class Medicao
 }
 
 ' =====================================================
@@ -128,6 +130,17 @@ package "Contratos e Documentos" #FFF0DD {
   class PrestadorServico
 
   class HistoricoDocumentalPrestador
+}
+
+' =====================================================
+' MÓDULO: DASHBOARD (somente leitura, sem tabelas próprias)
+' =====================================================
+package "Dashboard" #EEF2F7 {
+  class SituacaoObra
+
+  class Alerta
+
+  class IndicadoresCarteira
 }
 
 ' =====================================================
@@ -180,6 +193,7 @@ Orcamento ..> IndicadorSaudeFinanceira : gera
 ' =====================================================
 Cronograma *-- Fase : composto por
 Fase *-- AvancoFisico : acumula
+Fase *-- Medicao : mede
 
 ' =====================================================
 ' RELAÇÕES INTERNAS: COMPRAS E FORNECEDORES
@@ -210,6 +224,12 @@ HistoricoDocumentalPrestador --> VersaoDocumento : identifica versão
 HistoricoDocumentalPrestador --> PrestadorServico : relaciona prestador
 
 ' =====================================================
+' RELAÇÕES INTERNAS: DASHBOARD
+' =====================================================
+SituacaoObra ..> Alerta : gera (RF-11)
+IndicadoresCarteira ..> SituacaoObra : consolida (RF-12)
+
+' =====================================================
 ' RELAÇÕES ENTRE MÓDULOS
 ' =====================================================
 ' Obra <-> Orçamento / Cronograma
@@ -229,6 +249,13 @@ MovimentacaoEstoque --> Material : movimenta
 ' Obra <-> Máquinas e Equipamentos (via Canteiro)
 AlocacaoEquipamento --> Canteiro : destinada a
 
+' Dashboard lê os demais módulos (UC03, RF-09 e RF-10)
+SituacaoObra ..> Obra : lê
+SituacaoObra ..> IndicadorSaudeFinanceira : lê
+SituacaoObra ..> Cronograma : lê
+SituacaoObra ..> SaldoEstoque : lê
+SituacaoObra ..> AlocacaoEquipamento : lê
+
 ' Usuários <-> Detalhes de Obra
 Obra -[#B0B0B0,dashed]-> Usuario
 Usuario -[#B0B0B0,dashed]-> AlocacaoObra
@@ -238,6 +265,7 @@ RegistroAuditoria -[#B0B0B0,dashed]-> Usuario
 ' Usuários <-> demais módulos
 PedidoCompra -[#B0B0B0,dashed]-> Usuario
 Usuario -[#B0B0B0,dashed]-> AvancoFisico
+Usuario -[#B0B0B0,dashed]-> Medicao
 Usuario -[#B0B0B0,dashed]-> CustoRealizado
 Usuario -[#B0B0B0,dashed]-> DecisaoFinanceira
 Usuario -[#B0B0B0,dashed]-> Equipamento

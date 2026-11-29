@@ -33,8 +33,10 @@ guards de rota, **Usuários** (lista, cadastro, edição, desativar, permissões
 **Orçamento** (menu lateral e aba da obra: indicadores, planilha orçado x realizado, lançamento de custo,
 decisões financeiras e cancelamento).
 **Contratos/documentos e prestadores** (upload, revisões, visualização, download e histórico),
-**Painel de obra e diário**, **Compras** e **Estoque**.
-Demais módulos: telas "em construção" com o escopo (UCs/RFs) da documentação.
+**Painel de obra e diário**, **Cronograma** (com medições: registro pelo Mestre de Obras e aprovação ou
+rejeição pelo Gestor), **Compras**, **Estoque**, **Equipamentos** e **Dashboard** multi-obras
+(indicadores consolidados, tabela por obra e alertas com detalhe, UC03).
+Não há módulo de Configurações: nenhum UC/RF o descreve; permissões por perfil ficam em Usuários.
 
 ## Detalhe de obra, diário e painel
 - `src/features/obras/pages/DetalheObraPage.jsx`: painel real, ações de status, edição de parâmetros, KPIs nulos com origem `SIMULADO`, equipe, ocorrências recentes e mural.

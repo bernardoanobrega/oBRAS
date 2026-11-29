@@ -6,7 +6,6 @@ import {
   FileText,
   LayoutGrid,
   Package,
-  Settings,
   ShoppingCart,
   Users,
   Wrench,
@@ -33,7 +32,6 @@ export const ITENS_MENU = [
     modulo: 'CONTRATOS_DOCUMENTOS',
   },
   { to: '/usuarios', label: 'Usuários', icon: Users, modulo: 'USUARIOS' },
-  { to: '/configuracoes', label: 'Configurações', icon: Settings, modulo: null },
 ];
 
 // Abas do painel da obra: path, rótulo e módulo exigido (permissão da obra).
