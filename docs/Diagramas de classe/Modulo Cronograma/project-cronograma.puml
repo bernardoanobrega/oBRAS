@@ -10,15 +10,19 @@ actor "Mestre de Obras / Gestor" as usuario
 ' ===== BOUNDARIES (Telas / Formulários) =====
 boundary "CronogramaTela" as cronogramaUI
 boundary "RegistroAvancoTela" as avancoUI
+boundary "MedicoesTela" as medicaoUI
 
 ' ===== CONTROLS (Controladores / Lógica de Negócio) =====
 control "GerenciarCronogramaControl" as cronogramaCtrl
 control "RegistrarAvancoControl" as avancoCtrl
+control "AferirMedicaoControl" as aferirCtrl
+control "AprovarMedicaoControl" as aprovarCtrl
 
 ' ===== ENTITIES (Objetos de Domínio) =====
 entity "Cronograma" as cronogramaEnt
 entity "Fase" as faseEnt
 entity "AvancoFisico" as avancoEnt
+entity "Medicao" as medicaoEnt
 entity "Obra" as obraEnt
 
 ' ===== FLUXOS DE ROBUSTEZ =====
@@ -32,5 +36,13 @@ usuario --> avancoUI : submeter avanço físico da fase
 avancoUI --> avancoCtrl : processar avanço e validar percentual acumulado
 avancoCtrl --> faseEnt : registrar avanço / concluir fase
 faseEnt --> avancoEnt : instanciar / persistir
+
+usuario --> medicaoUI : aferir quantidades executadas (Mestre) / aprovar ou rejeitar (Gestor)
+medicaoUI --> aferirCtrl : registrar medição da fase (UC08)
+aferirCtrl --> faseEnt : aferirMedicao (fase não cancelada)
+faseEnt --> medicaoEnt : instanciar como aguardando validação
+medicaoUI --> aprovarCtrl : aprovar / rejeitar medição pendente (UC09)
+aprovarCtrl --> cronogramaEnt : buscar medição da obra
+aprovarCtrl --> medicaoEnt : aprovar / rejeitar (motivo obrigatório)
 
 @enduml
