@@ -60,7 +60,7 @@ export function KpiGrid({ kpis = {}, maoDeObra = null, acoes = {} }) {
       : 'realizado vs. previsto';
 
   return (
-    <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
+    <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
       <KpiCard icon={CalendarDays} titulo="AVANÇO FÍSICO DO CRONOGRAMA" badge={fonte} rodape={acoes.cronograma}>
         <p className="valor">
           <b>{textoPercentual(realizado)}</b>

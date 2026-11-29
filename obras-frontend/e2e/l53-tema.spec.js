@@ -68,6 +68,8 @@ test.describe('tema escuro sem overflow', () => {
 test('paletaEscuraSegueOSvg', async ({ page, request }) => {
   await entrar(page, request);
   await page.locator('#btn-tema').click();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+  await page.waitForTimeout(250);
 
   const cores = await page.evaluate(() => {
     const ler = (seletor, propriedade) => {
@@ -81,9 +83,9 @@ test('paletaEscuraSegueOSvg', async ({ page, request }) => {
       inativo: ler('aside nav a:not([aria-current])', 'color'),
       divisor: ler('aside footer', 'borderTopColor'),
       avatar: ler('aside footer span', 'backgroundColor'),
-      o: ler('.marca-o', 'color'),
-      bras: ler('.marca-br', 'color'),
-      as: ler('.marca-as', 'color'),
+      letras: ler('header.topo .marca svg g.fill-texto path', 'fill'),
+      subtitulo: ler('header.topo .marca svg g.fill-texto-suave path', 'fill'),
+      capacete: ler('header.topo .marca svg path.fill-brand', 'fill'),
     };
   });
 
@@ -93,8 +95,8 @@ test('paletaEscuraSegueOSvg', async ({ page, request }) => {
     inativo: 'rgb(203, 213, 225)',
     divisor: 'rgb(29, 41, 61)',
     avatar: 'rgb(49, 65, 88)',
-    o: 'rgb(245, 158, 11)',
-    bras: 'rgb(254, 154, 0)',
-    as: 'rgb(254, 154, 0)',
+    letras: 'rgb(244, 244, 245)',
+    subtitulo: 'rgb(139, 139, 149)',
+    capacete: 'rgb(245, 158, 11)',
   });
 });

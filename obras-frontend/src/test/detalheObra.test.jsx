@@ -247,7 +247,7 @@ describe('DetalheObraPage', () => {
 
   it('layoutTabletSemSidebarFixa', () => {
     const html = renderPagina();
-    expect(html).toContain('md:grid-cols-3');
+    expect(html).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(html).toContain('xl:grid-cols-[1fr_400px]');
     expect(html).not.toContain('<aside');
   });
@@ -283,7 +283,7 @@ describe('DetalheObraPage', () => {
 
   it('layoutResponsivoSemSidebarFixa', () => {
     const html = renderPagina();
-    expect(html).toContain('md:grid-cols-3');
+    expect(html).toContain('md:grid-cols-2 xl:grid-cols-3');
     expect(html).toContain('xl:grid-cols-[1fr_400px]');
     expect(html).not.toContain('<aside');
   });
