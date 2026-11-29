@@ -1,8 +1,9 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { HardHat, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import Sidebar from './Sidebar.jsx';
 import BottomNav from './BottomNav.jsx';
 import OfflineBanner from '../feedback/OfflineBanner.jsx';
+import LogoIcone from '../marca/LogoIcone.jsx';
 import { useAuth } from '../../auth/useAuth.js';
 import { tituloDaRota } from '../../../app/nav.js';
 
@@ -27,12 +28,7 @@ export default function AppShell() {
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-14 shrink-0 items-center gap-3 border-b border-borda bg-superficie px-4 md:px-6">
-            <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-fundo md:hidden"
-              aria-hidden="true"
-            >
-              <HardHat size={18} />
-            </span>
+            <LogoIcone className="h-8 w-8 shrink-0 md:hidden" />
             <h1 className="truncate text-lg font-semibold text-texto md:text-xl">
               {tituloDaRota(pathname)}
             </h1>
