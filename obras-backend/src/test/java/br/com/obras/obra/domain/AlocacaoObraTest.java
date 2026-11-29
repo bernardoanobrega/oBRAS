@@ -1,8 +1,6 @@
 package br.com.obras.obra.domain;
 
 import br.com.obras.shared.exception.RegraNegocioException;
-import br.com.obras.usuario.domain.Cargo;
-import br.com.obras.usuario.domain.Usuario;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -16,8 +14,8 @@ import static org.mockito.Mockito.mock;
 
 class AlocacaoObraTest {
     private final Obra obra = mock(Obra.class);
-    private final Usuario usuario = mock(Usuario.class);
-    private final Cargo engenheiro = new Cargo("Engenheiro", null);
+    private final Long usuario = 5L; // id do usuário (ADR-21)
+    private final Long engenheiro = 20L; // id do cargo (ADR-21)
     private final LocalDate inicio = LocalDate.of(2026, 1, 10);
 
     @Test
@@ -60,7 +58,7 @@ class AlocacaoObraTest {
         assertAll(
                 () -> assertTrue(alocacao.estaAtiva()),
                 () -> assertEquals(inicio, alocacao.getDataInicio()),
-                () -> assertEquals(Set.of(engenheiro), alocacao.getCargos())
+                () -> assertEquals(Set.of(engenheiro), alocacao.getCargoIds())
         );
     }
 
@@ -99,11 +97,11 @@ class AlocacaoObraTest {
 
     @Test
     void cargosSaoUnicosPorAlocacao() {
-        Set<Cargo> cargos = new HashSet<>(List.of(engenheiro, engenheiro));
+        Set<Long> cargos = new HashSet<>(List.of(engenheiro, engenheiro));
 
         AlocacaoObra alocacao = AlocacaoObra.criar(obra, usuario, inicio, cargos);
 
-        assertEquals(1, alocacao.getCargos().size());
+        assertEquals(1, alocacao.getCargoIds().size());
     }
 
     private static AlocacaoObra alocacao(Long id) {

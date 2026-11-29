@@ -1,9 +1,10 @@
-import { SlidersHorizontal, Plus } from 'lucide-react';
 import { Badge } from './primitivos.jsx';
-import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from './tokens.js';
 
-/** Cabeçalho do Painel Detalhes de Obra. Ações visuais, condicionadas por permissão; nada é persistido nesta fatia. */
-export default function ObraHeader({ obra, pode, acoes }) {
+/**
+ * Cabeçalho do Painel Detalhes de Obra: dados da obra + as ações que a página entregar (ObraAcoesMenu, L47).
+ * Sem botões próprios (auditoria L44): o "plano B" com Editar/Nova Ocorrência não tinha ação.
+ */
+export default function ObraHeader({ obra, acoes = null }) {
   const campos = [
     ['ART:', obra.art],
     ['Tipologia:', obra.tipologia],
@@ -12,7 +13,7 @@ export default function ObraHeader({ obra, pode, acoes }) {
   ];
 
   return (
-    <div className="obra-topo">
+    <section className="obra-topo" aria-labelledby="titulo-obra">
       <div>
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="titulo-obra" className="text-texto">{obra.nome}</h2>
@@ -30,22 +31,7 @@ export default function ObraHeader({ obra, pode, acoes }) {
         </dl>
       </div>
 
-      <div className="acoes">
-        {acoes ?? (
-          <>
-            {pode('DETALHES_OBRA', 'EDITAR') && (
-              <button type="button" className={`${BOTAO_SECUNDARIO} min-h-[44px] md:min-h-[36px]`}>
-                <SlidersHorizontal size={14} /> Editar Parâmetros
-              </button>
-            )}
-            {pode('DETALHES_OBRA', 'CRIAR') && (
-              <button type="button" className={`${BOTAO_PRIMARIO} min-h-[44px] md:min-h-[36px]`}>
-                <Plus size={14} /> Nova Ocorrência
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+      <div className="acoes">{acoes}</div>
+    </section>
   );
 }

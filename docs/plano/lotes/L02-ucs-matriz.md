@@ -52,11 +52,13 @@ Não aplicável.
 
 ## 9. Critérios de aceite
 
-- [ ] Matriz restrita ao módulo.
-- [ ] RFs do módulo rastreados para lotes.
-- [ ] Fora de escopo explícito.
-- [ ] Nenhuma dependência de Fase 5.
+- [x] Matriz restrita ao módulo.
+- [x] RFs do módulo rastreados para lotes.
+- [x] Fora de escopo explícito.
+- [x] Nenhuma dependência de Fase 5.
 
 ## 10. Verificação e evidência
 
 Conferir Apêndice A do `PLANO.md` e este recorte. Evidência: matriz publicada.
+
+**Auditoria do dono (Cauã, 2026-11-29):** critérios conferidos contra `docs/requisitos/matriz-detalhe-obra.md`: a matriz só traz RF do módulo (RF-14 a 19, 64 a 68, 73 e os RNF), cada RF aponta os lotes que o implementam, o fora de escopo está explícito (RF-20 a 29, 60 a 63 e 70, com o módulo de destino) e nenhum lote do módulo depende da Fase 5.

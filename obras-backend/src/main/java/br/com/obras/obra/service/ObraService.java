@@ -41,6 +41,7 @@ public class ObraService {
     private final AuditoriaService auditoria;
     private final UsuarioConsultaPort usuarios;
     private final AuditavelConsultaPort auditaveis;
+    private final EquipeDados equipeDados;
 
     public ObraService(
         ObraRepository obras,
@@ -50,7 +51,8 @@ public class ObraService {
         EquipeMembroMapper equipeMapper,
         AuditoriaService auditoria,
         UsuarioConsultaPort usuarios,
-        AuditavelConsultaPort auditaveis
+        AuditavelConsultaPort auditaveis,
+        EquipeDados equipeDados
     ) {
         this.obras = obras;
         this.alocacoes = alocacoes;
@@ -60,6 +62,7 @@ public class ObraService {
         this.auditoria = auditoria;
         this.usuarios = usuarios;
         this.auditaveis = auditaveis;
+        this.equipeDados = equipeDados;
     }
 
     @Transactional
@@ -188,8 +191,10 @@ public class ObraService {
     @Transactional(readOnly = true)
     public List<EquipeMembroDto> equipe(Long obraId) {
         obter(obraId);
-        return alocacoes.findEquipeAtiva(obraId).stream()
-            .map(equipeMapper::paraDto)
+        List<AlocacaoObra> ativas = alocacoes.findEquipeAtiva(obraId);
+        EquipeDados.Dados dados = equipeDados.de(ativas);
+        return ativas.stream()
+            .map(a -> equipeMapper.paraDto(a, dados.nome(a), dados.cargosDe(a)))
             .toList();
     }
 

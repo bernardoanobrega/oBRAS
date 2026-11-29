@@ -120,15 +120,15 @@ Sem migration. Rollback: manter arquivo original em `Estudos/ENG-SOFT/DetalheObr
 
 ## 9. Critérios de aceite
 
-- [ ] Arquivo movido para `features/obras/pages/DetalheObraPage.jsx`.
-- [ ] Componentes separados em `features/obras/components/detalhe/`.
-- [ ] Mock extraído para `features/obras/mocks/detalheObraMock.js`.
-- [ ] Cortes de L46 aplicados.
-- [ ] Imagens sem caminho quebrado.
-- [ ] Layout minimamente responsivo.
-- [ ] Build verde.
-- [ ] Sem layout duplicado.
-- [ ] Sem chamada de API real.
+- [x] Arquivo movido para `features/obras/pages/DetalheObraPage.jsx`.
+- [x] Componentes separados em `features/obras/components/detalhe/`.
+- [x] Mock extraído para `features/obras/mocks/detalheObraMock.js`.
+- [x] Cortes de L46 aplicados.
+- [x] Imagens sem caminho quebrado.
+- [x] Layout minimamente responsivo.
+- [x] Build verde.
+- [x] Sem layout duplicado.
+- [x] Sem chamada de API real. *(valia para esta etapa; o L45 trocou o mock pela API de propósito)*
 
 ## 10. Verificação e evidência
 
@@ -140,3 +140,16 @@ npm run build
 
 Evidência: diff de arquivos, saída de testes/build e rota aberta em dev sem erro no console.  
 Contexto completo e decisões abertas: [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md).
+
+## 11. Auditoria (2026-11-28, Cauã)
+
+Lote implementado pelo Thierry e auditado pelo dono contra o contrato atual. Restrições de etapa (sem `http`, sem `usePermissao`, mock na tela) foram substituídas de propósito por L44/L45 e não contam como divergência.
+
+**Conferido:** página em `pages/DetalheObraPage.jsx` (`ResumoObraPage` só reexporta); os 6 componentes + `primitivos.jsx` e `tokens.js` em `components/detalhe/`; mock em `mocks/detalheObraMock.js`, hoje usado só pelos testes; cortes de L46 sem resto no código; sem `/img/...` nem `href="#"`; KPIs sem fonte com badge `SIMULADO` (ADR-13); layout responsivo (`md:grid-cols-3`, `xl:grid-cols-[1fr_400px]`, tabela com `overflow-x-auto`); sem menu/sidebar próprios.
+
+**Decisões:**
+- **D1 — botões sem ação removidos:** `EquipeResumo` tinha botões "Ligar para" e "Enviar e-mail" sem `onClick` (e o usuário não guarda telefone/e-mail). Removidos; teste `equipeSemBotoesSemAcao`. Se um dia houver contato, ele fica no **perfil do usuário** (clicar na pessoa), não em botões por linha.
+- **D2 — `componentesExtraidosMantemProps`:** coberto pelo bloco `describe('componentes extraídos')` de `src/test/detalheObra.test.jsx` (6 testes, um por componente). Sem teste duplicado.
+- **D3 — `buildNaoQuebra`:** é o gate `npm run build`, não um teste de Vitest.
+
+**Evidência:** `npm test` 280/280 (31 em `detalheObra.test.jsx`) e `npm run build` verde, em 2026-11-28.

@@ -9,10 +9,12 @@ import br.com.obras.diario.dto.NovoDiarioDto;
 import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
 import br.com.obras.obra.service.ObraService;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
-import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.UsuarioAutenticado;
 import br.com.obras.shared.storage.ArquivoStorageService;
@@ -32,6 +34,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -55,7 +61,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
         ObraMapper.class, EquipeMembroMapper.class, ArquivoStorageService.class})
 class FotoServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -75,8 +82,8 @@ class FotoServiceIntegracaoTest {
     @Autowired private ArquivoStorageService storage;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private EntityManager em;
+    @Autowired private PlatformTransactionManager transacoes;
     @MockBean private AutorizacaoPort autorizacao;
-    @MockBean private UsuarioConsultaPort usuarios;
 
     private long usuario;
     private long obraA;
@@ -111,9 +118,10 @@ class FotoServiceIntegracaoTest {
 
         assertAll(
                 () -> assertEquals("Fotos: use PNG ou JPG", pdf.getMessage()),
-                () -> assertEquals("Formato não permitido. Use PDF, PNG ou JPG", extensaoFalsa.getMessage()),
+                () -> assertEquals("Fotos: use PNG ou JPG", extensaoFalsa.getMessage(),
+                        "mensagem das fotos, não a dos documentos (que aceita PDF)"),
                 () -> assertEquals(0L, contar("SELECT count(*) FROM registro_fotografico")),
-                () -> assertTrue(arquivos().isEmpty(), "PDF foi descartado e extensão falsa nunca foi gravada")
+                () -> assertTrue(arquivos().isEmpty(), "nenhum dos dois chega ao disco")
         );
     }
 
@@ -131,8 +139,50 @@ class FotoServiceIntegracaoTest {
                 () -> assertTrue(foto.nomeArquivo().endsWith(".jpg")),
                 () -> assertEquals("Fachada leste", foto.legenda()),
                 () -> assertEquals(MediaType.IMAGE_JPEG, download.mediaType()),
+                () -> assertEquals("image/jpeg", foto.contentType(), "metadado do L35"),
                 () -> assertArrayEquals(bytes, download.resource().getContentAsByteArray()),
                 () -> assertEquals(1, arquivos().size())
+        );
+    }
+
+    /**
+     * Arquivo órfão: o anexarFoto termina sem erro, mas a transação é desfeita depois
+     * (como uma falha no commit). Sem a transação do teste, para o rollback ser o real:
+     * o gancho afterCompletion precisa apagar o arquivo, e a ficha não pode ficar no banco.
+     */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void arquivoEDescartadoSeATransacaoForDesfeitaDepois() throws Exception {
+        long ocorrencia = ocorrencia(obraA, diario(obraA));
+        TransactionTemplate transacao = new TransactionTemplate(transacoes);
+
+        long fotoId = transacao.execute(status -> {
+            long id = service.anexarFoto(obraA, ocorrencia, FotoFixtures.jpg("fachada.jpg"), null).id();
+            assertEquals(1, contarArquivos(), "o arquivo foi gravado no disco");
+            status.setRollbackOnly(); // a transação falha depois que o método já retornou
+            return id;
+        });
+
+        assertAll(
+                () -> assertEquals(0L, contar("SELECT count(*) FROM registro_fotografico WHERE id = ?", fotoId)),
+                () -> assertTrue(arquivos().isEmpty(), "rollback apagou o arquivo: nada órfão no disco")
+        );
+    }
+
+    /** L35, item 5: a criação da foto é auditada, pelo usuário autenticado. */
+    @Test
+    void uploadAuditaCriacao() throws Exception {
+        long ocorrencia = ocorrencia(obraA, diario(obraA));
+
+        var foto = service.anexarFoto(obraA, ocorrencia, FotoFixtures.png("planta.png"), null);
+        em.flush();
+
+        assertAll(
+                () -> assertEquals("image/png", foto.contentType()),
+                () -> assertEquals(List.of("CRIACAO"), jdbc.queryForList(
+                        "SELECT acao FROM registro_auditoria WHERE auditavel_id = ?", String.class, foto.id())),
+                () -> assertEquals(List.of(usuario), jdbc.queryForList(
+                        "SELECT usuario_id FROM registro_auditoria WHERE auditavel_id = ?", Long.class, foto.id()))
         );
     }
 
@@ -194,6 +244,14 @@ class FotoServiceIntegracaoTest {
 
     private long contar(String sql, Object... parametros) {
         return jdbc.queryForObject(sql, Long.class, parametros);
+    }
+
+    private int contarArquivos() {
+        try {
+            return arquivos().size();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private List<Path> arquivos() throws IOException {

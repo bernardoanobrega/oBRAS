@@ -454,15 +454,21 @@ describe('DetalheObraPage', () => {
 });
 
 describe('componentes extraídos', () => {
-  it('ObraHeader renderiza dados e ações conforme permissão', () => {
-    const semAcao = renderToStaticMarkup(<ObraHeader obra={OBRA} pode={() => false} />);
+  it('ObraHeader renderiza dados e só as ações recebidas', () => {
+    // auditoria L44: o cabeçalho não tem botões próprios; quem decide as ações (e a permissão) é o ObraAcoesMenu
+    const semAcao = renderToStaticMarkup(<ObraHeader obra={OBRA} />);
     expect(semAcao).toContain(OBRA.nome);
     expect(semAcao).toContain(OBRA.art);
-    expect(semAcao).not.toContain('Editar Parâmetros');
+    expect(semAcao).not.toContain('<button');
 
-    const comAcao = renderToStaticMarkup(<ObraHeader obra={OBRA} pode={() => true} />);
-    expect(comAcao).toContain('Editar Parâmetros');
-    expect(comAcao).toContain('Nova Ocorrência');
+    const comAcao = renderToStaticMarkup(<ObraHeader obra={OBRA} acoes={<button type="button">Ação de teste</button>} />);
+    expect(comAcao).toContain('Ação de teste');
+  });
+
+  it('umTituloPrincipalPorPagina', () => {
+    usePermissao.mockReturnValue({ pode: () => true, carregando: false });
+    const html = renderShell();
+    expect((html.match(/<h1[\s>]/g) ?? []).length).toBe(1);
   });
 
   it('ClimaDiaCard exibe clima único sem turno/temperatura', () => {
@@ -497,6 +503,14 @@ describe('componentes extraídos', () => {
     expect(html).toContain('Ativa');
     expect(html).not.toContain('CREA');
     expect(html).not.toContain('FRENTE DE TRABALHO');
+  });
+
+  it('equipeSemBotoesSemAcao', () => {
+    // auditoria L43: telefone/e-mail não tinham ação; contato, se existir, fica no perfil do usuário
+    const html = renderToStaticMarkup(<EquipeResumo equipe={EQUIPE} />);
+    expect(html).not.toContain('Ligar para');
+    expect(html).not.toContain('Enviar e-mail');
+    expect(html).not.toContain('<button');
   });
 
   it('OcorrenciasRecentes lista ocorrências sem link morto', () => {

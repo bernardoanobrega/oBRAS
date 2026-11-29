@@ -1,12 +1,11 @@
 package br.com.obras.shared.port;
 
-import br.com.obras.usuario.domain.Cargo;
-
 import java.util.List;
 import java.util.Set;
 
+/** Consultas a cargos para outros módulos. Implementada pelo módulo usuario (ADR-22: só records). */
 public interface CargoConsultaPort {
-    List<Cargo> buscarPorIds(Set<Long> ids);
+    List<CargoResumo> buscarPorIds(Set<Long> ids);
 
-    List<Cargo> listar();
+    List<CargoResumo> listar();
 }

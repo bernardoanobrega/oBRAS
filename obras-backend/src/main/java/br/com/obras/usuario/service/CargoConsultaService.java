@@ -1,6 +1,7 @@
 package br.com.obras.usuario.service;
 
 import br.com.obras.shared.port.CargoConsultaPort;
+import br.com.obras.shared.port.CargoResumo;
 import br.com.obras.usuario.domain.Cargo;
 import br.com.obras.usuario.repository.CargoRepository;
 import org.springframework.stereotype.Service;
@@ -19,13 +20,18 @@ public class CargoConsultaService implements CargoConsultaPort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Cargo> buscarPorIds(Set<Long> ids) {
-        return cargos.findAllById(ids);
+    public List<CargoResumo> buscarPorIds(Set<Long> ids) {
+        if (ids == null || ids.isEmpty()) return List.of();
+        return cargos.findAllById(ids).stream().map(CargoConsultaService::resumo).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Cargo> listar() {
-        return cargos.findAll();
+    public List<CargoResumo> listar() {
+        return cargos.findAll().stream().map(CargoConsultaService::resumo).toList();
+    }
+
+    private static CargoResumo resumo(Cargo c) {
+        return new CargoResumo(c.getId(), c.getNome());
     }
 }

@@ -66,3 +66,5 @@ Sem migration nova. Testar V4 do zero e sobre V3.
 ## 10. Verificação e evidência
 
 `mvn test`, `npm test`, `npm run build`. Evidência: relatórios e fixtures.
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. Testcontainers em migrations e constraints (`V4DiarioMigrationTest`, `V5_1IntegridadeObraMigrationTest`); fixtures JPG/PNG/PDF (`FotoFixtures`); concorrência com duas transações (`DiarioServiceIntegracaoTest.umDiarioPorDiaSobConcorrencia`, `OcorrenciaRapidaIntegracaoTest.corridaSemDiarioVinculaAoDiarioCriado`, e o lock otimista em `LockOtimistaIntegracaoTest`); contrato DTO↔front (`PainelObraControllerTest.contratoPainelPopuladoTemChavesExatas`). Gates em 2026-11-29: backend 530 testes/0 falhas (10 pulados em `DocumentoIntegrationTest`), front 304 testes e build ok.

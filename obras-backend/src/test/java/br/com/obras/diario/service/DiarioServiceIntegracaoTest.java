@@ -9,9 +9,11 @@ import br.com.obras.diario.mapper.DiarioMapper;
 import br.com.obras.diario.repository.RegistroDiarioRepository;
 import br.com.obras.obra.mapper.EquipeMembroMapper;
 import br.com.obras.obra.mapper.ObraMapper;
+import br.com.obras.obra.service.EquipeDados;
+import br.com.obras.obra.service.ObraEquipeAdapter;
 import br.com.obras.obra.service.ObraService;
+import br.com.obras.shared.PortsDoBancoDeTeste;
 import br.com.obras.shared.exception.RegraNegocioException;
-import br.com.obras.shared.port.UsuarioConsultaPort;
 import br.com.obras.shared.security.AutorizacaoPort;
 import br.com.obras.shared.security.UsuarioAutenticado;
 import br.com.obras.shared.storage.ArquivoStorageService;
@@ -19,13 +21,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -63,7 +65,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+@Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
+        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
         ObraMapper.class, EquipeMembroMapper.class, DiarioServiceIntegracaoTest.PausaNaChecagem.class})
 @Testcontainers(disabledWithoutDocker = true)
 class DiarioServiceIntegracaoTest {
@@ -79,7 +82,6 @@ class DiarioServiceIntegracaoTest {
     @Autowired private PlatformTransactionManager transacoes;
     @MockBean private ArquivoStorageService storage;
     @MockBean private AutorizacaoPort autorizacao;
-    @MockBean private UsuarioConsultaPort usuarios;
 
     private long usuario;
     private long obraA;
@@ -148,7 +150,7 @@ class DiarioServiceIntegracaoTest {
     void atualizaClimaEDescricao() {
         DiarioDto criado = service.criar(obraA, novo(DIA, Set.of()));
 
-        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.CHUVA_FORTE, "Concretagem adiada", Set.of()));
+        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.CHUVA_FORTE, "Concretagem adiada", Set.of(), criado.versao()));
         DiarioDto lido = service.buscar(obraA, criado.id());
 
         assertAll(
@@ -170,7 +172,7 @@ class DiarioServiceIntegracaoTest {
 
         DiarioDto criado = service.criar(obraA, novo(DIA, Set.of(alocacaoA)));
         assertThrows(RegraNegocioException.class,
-                () -> service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, null, Set.of(encerrada))));
+                () -> service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, null, Set.of(encerrada), criado.versao())));
     }
 
     @Test
@@ -259,7 +261,7 @@ class DiarioServiceIntegracaoTest {
     @Test
     void criacaoEEdicaoAuditam() {
         DiarioDto criado = service.criar(obraA, novo(DIA, Set.of()));
-        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, "Editado", Set.of()));
+        service.editar(obraA, criado.id(), new AlterarDiarioDto(Clima.NUBLADO, "Editado", Set.of(), criado.versao()));
 
         List<String> acoes = jdbc.queryForList("""
                 SELECT acao FROM registro_auditoria

@@ -68,3 +68,10 @@ Sem migration. Rollback: restaurar `EmConstrucao`.
 ## 10. Verificação e evidência
 
 `npm test` e `npm run build`. Evidência: testes e smoke em viewport mobile.
+
+## 11. Correção antecipada (2026-11-28, Cauã — revisão manual, antes da auditoria)
+
+- **Bug: "Novo diário" editava o diário selecionado.** `useDiarioF3.salvarDiario` decidia criar/editar pelo diário selecionado na lista, não pelo modal: com um diário selecionado, o segundo "Novo diário" sobrescrevia o primeiro (e o "Editar diário" de um card podia editar outro). Agora recebe o alvo do modal (`salvarDiario(formulario, alvo)`). Testes `novoDiarioCriaMesmoComOutroSelecionado` e `editarUsaODiarioDoModalENaoOSelecionado` (`src/test/diarioSalvar.test.jsx`), que falham na versão anterior.
+- **Pendente para a auditoria:** a página tem `h1` próprio além do título do `AppShell` (ver L44, D2).
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele; auditado contra o contrato. Rota `/obras/:obraId/diario` no `router.jsx`; lista por data desc; clima com os 4 valores do enum; sem turno, temperatura ou sincronização (`naoRenderizaCortesDeEscopo`); os 7 testes do contrato existem. A edição do diário passou a reenviar a `versao` (ADR-23, ver L38). Sem divergências.

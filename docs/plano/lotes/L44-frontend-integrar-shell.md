@@ -79,13 +79,13 @@ Sem migration. Rollback: remover rota e restaurar navegação mock.
 
 ## 9. Critérios de aceite
 
-- [ ] `/obras/:obraId/resumo` renderiza `DetalheObraPage` dentro do `AppShell`.
-- [ ] Sem layout duplicado (`Sidebar`/`Topbar`/`MENU` próprios removidos).
-- [ ] Permissões por obra aplicadas; ações sem permissão ocultas.
-- [ ] `IndexObra` continua redirecionando para `resumo`.
-- [ ] Tabs do `ObraLayout` continuam funcionando.
-- [ ] Nenhuma chamada de API real nesta fatia.
-- [ ] Build/test verdes.
+- [x] `/obras/:obraId/resumo` renderiza `DetalheObraPage` dentro do `AppShell`.
+- [x] Sem layout duplicado (`Sidebar`/`Topbar`/`MENU` próprios removidos).
+- [x] Permissões por obra aplicadas; ações sem permissão ocultas.
+- [x] `IndexObra` continua redirecionando para `resumo`.
+- [x] Tabs do `ObraLayout` continuam funcionando.
+- [x] Nenhuma chamada de API real nesta fatia. *(valia para esta etapa; o L45 trocou o mock pela API de propósito)*
+- [x] Build/test verdes.
 
 ## 10. Verificação e evidência
 
@@ -97,3 +97,18 @@ npm run build
 
 Evidência: testes de rota/permissão, build e rota aberta em dev.  
 Contexto completo e decisões abertas: [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md).
+
+## 11. Auditoria (2026-11-28, Cauã)
+
+Lote implementado pelo Thierry e auditado pelo dono. Restrições de etapa (mock, sem `http`) foram substituídas de propósito pelo L45.
+
+**Conferido:** `router.jsx` aponta `resumo` para `DetalheObraPage`, protegida por `DETALHES_OBRA:VISUALIZAR`; `IndexObra` redireciona para `resumo`; página dentro de `AppShell` + `ObraLayout`, sem menu próprio; abas filtradas por permissão da obra; ações por `<Can obraId>` no `ObraAcoesMenu` (L47). Os 6 testes do contrato existem com os nomes do lote.
+
+**Decisões:**
+- **D1 — sem "plano B" no `ObraHeader`:** quando a página não passava ações, ele desenhava "Editar Parâmetros"/"Nova Ocorrência" sem `onClick` (código morto, a página sempre passa o `ObraAcoesMenu`). Removido junto com a prop `pode`; teste `ObraHeader renderiza dados e só as ações recebidas`.
+- **D2 — um `h1` por página:** o resumo tinha três `h1` (título do `AppShell`, "Obra #1" do `ObraLayout` e o invisível da página). `ObraLayout` e o título invisível do detalhe viraram `h2`; teste `umTituloPrincipalPorPagina`. **Pendente fora do L44:** `DiarioPage` (L37) e `ObrasPage` (L17) ainda têm `h1` próprio além do `AppShell`.
+- **Decisão do Cauã na revisão manual — "Nova Ocorrência" do painel:** deixou de ser link para a aba Diário; agora abre a ocorrência rápida (L33) no próprio painel e recarrega o painel ao salvar (`ObraAcoesMenu` do L47 + `DetalheObraPage`). Teste `novaOcorrenciaAbreFormularioNoPainel` (L50).
+
+**Observações:** o título das abas mostra "Obra #1" e não o nome da obra (exigiria buscar a obra no `ObraLayout`; melhoria futura). `401DisparaEventoDeSessao` foi adiado pelo lote para o L45.
+
+**Evidência:** `npm test` 286/286 e `npm run build` verde, em 2026-11-28.

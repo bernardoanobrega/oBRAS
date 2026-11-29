@@ -17,14 +17,12 @@ import br.com.obras.diario.repository.OcorrenciaRepository;
 import br.com.obras.diario.repository.ParalisacaoRepository;
 import br.com.obras.diario.repository.RegistroDiarioRepository;
 import br.com.obras.diario.repository.RegistroFotograficoRepository;
-import br.com.obras.obra.domain.AlocacaoObra;
-import br.com.obras.obra.domain.Obra;
-import br.com.obras.obra.service.ObraService;
 import br.com.obras.shared.exception.RegraNegocioException;
+import br.com.obras.shared.port.AlocacaoResumo;
+import br.com.obras.shared.port.ObraEquipePort;
 import br.com.obras.shared.security.UsuarioAutenticado;
 import br.com.obras.shared.storage.ArquivoArmazenado;
 import br.com.obras.shared.storage.ArquivoStorageService;
-import br.com.obras.usuario.domain.Usuario;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +41,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -60,10 +59,11 @@ class DiarioServiceTest {
     @Mock private OcorrenciaRepository ocorrencias;
     @Mock private ParalisacaoRepository paralisacoes;
     @Mock private RegistroFotograficoRepository fotos;
-    @Mock private ObraService obras;
+    @Mock private ObraEquipePort obras;
     @Mock private AuditoriaService auditoria;
     @Mock private ArquivoStorageService storage;
     @Mock private PlatformTransactionManager transacoes;
+    @Mock private jakarta.persistence.EntityManager em;
     @Spy private DiarioMapper mapper = new DiarioMapper();
     @InjectMocks private DiarioService service;
 
@@ -82,11 +82,11 @@ class DiarioServiceTest {
 
     @Test
     void criarDiarioSalvaEquipePresente() {
-        Obra obra = obra();
-        when(obras.obterEntidade(OBRA_ID)).thenReturn(obra);
+        Long obra = obra();
         when(diarios.buscarAtivoPorData(OBRA_ID, DATA)).thenReturn(Optional.empty());
-        AlocacaoObra alocacao = alocacao(7L);
+        AlocacaoResumo alocacao = alocacao(7L);
         when(obras.alocacoesAtivasPorIds(OBRA_ID, Set.of(7L))).thenReturn(List.of(alocacao));
+        when(obras.resumos(Set.of(7L))).thenReturn(Map.of(7L, alocacao)); // nomes em lote (ADR-21)
         when(auditoria.criar(any(AcaoAuditoria.class), isNull())).thenAnswer(i -> auditavel(100L));
         when(diarios.saveAndFlush(any(RegistroDiario.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -101,8 +101,7 @@ class DiarioServiceTest {
 
     @Test
     void criarDiarioDuplicadoLancaRegraNegocio() {
-        Obra obra = obra();
-        when(obras.obterEntidade(OBRA_ID)).thenReturn(obra);
+        Long obra = obra();
         when(diarios.buscarAtivoPorData(OBRA_ID, DATA)).thenReturn(Optional.of(diario(auditavel(1L), obra)));
 
         var dto = new NovoDiarioDto(DATA, Clima.NUBLADO, "Duplicado", Set.of());
@@ -116,8 +115,7 @@ class DiarioServiceTest {
 
     @Test
     void ocorrenciaRapidaSemDiarioExigeClima() {
-        Obra obra = obra();
-        when(obras.obterEntidade(OBRA_ID)).thenReturn(obra);
+        Long obra = obra();
         when(diarios.buscarAtivoPorData(OBRA_ID, DATA)).thenReturn(Optional.empty());
 
         var dto = new NovaOcorrenciaRapidaDto(
@@ -160,14 +158,13 @@ class DiarioServiceTest {
      */
     @Test
     void corridaNoDiarioRepeteEVinculaAoDiarioCriado() {
-        Obra obra = obra();
+        Long obra = obra();
         RegistroDiario daOutraRequisicao = diario(auditavel(100L), obra);
-        when(obras.obterEntidade(OBRA_ID)).thenReturn(obra);
         when(diarios.buscarAtivoPorData(OBRA_ID, DATA))
             .thenReturn(Optional.empty(), Optional.empty(), Optional.of(daOutraRequisicao));
         when(diarios.saveAndFlush(any(RegistroDiario.class))).thenThrow(new DataIntegrityViolationException(
             "duplicate key value violates unique constraint \"uk_registro_diario_obra_data_ativo\""));
-        AlocacaoObra autor = alocacao(7L);
+        AlocacaoResumo autor = alocacao(7L);
         when(obras.alocacaoAtiva(OBRA_ID, USUARIO_ID)).thenReturn(Optional.of(autor));
         when(auditoria.criar(any(AcaoAuditoria.class), isNull())).thenAnswer(i -> auditavel(200L));
         when(ocorrencias.saveAndFlush(any(Ocorrencia.class))).thenAnswer(i -> i.getArgument(0));
@@ -186,9 +183,9 @@ class DiarioServiceTest {
     /** L32: o autor é a alocação do usuário do token; o payload nem tem campo de autor. */
     @Test
     void autorNaoVemDoPayload() {
-        Obra obra = obra();
+        Long obra = obra();
         when(diarios.buscar(OBRA_ID, 100L)).thenReturn(Optional.of(diario(auditavel(100L), obra)));
-        AlocacaoObra doToken = alocacao(7L);
+        AlocacaoResumo doToken = alocacao(7L);
         when(obras.alocacaoAtiva(OBRA_ID, USUARIO_ID)).thenReturn(Optional.of(doToken));
         when(auditoria.criar(any(AcaoAuditoria.class), isNull())).thenAnswer(i -> auditavel(200L));
         when(ocorrencias.saveAndFlush(any(Ocorrencia.class))).thenAnswer(i -> i.getArgument(0));
@@ -199,7 +196,7 @@ class DiarioServiceTest {
         var salva = org.mockito.ArgumentCaptor.forClass(Ocorrencia.class);
         verify(ocorrencias).saveAndFlush(salva.capture());
         verify(obras).alocacaoAtiva(OBRA_ID, USUARIO_ID);
-        assertSame(doToken, salva.getValue().getAlocacaoObra(), "autor = alocação do usuário autenticado");
+        assertEquals(doToken.alocacaoId(), salva.getValue().getAlocacaoObraId(), "autor = alocação do usuário autenticado");
         assertEquals(7L, result.autor().alocacaoId());
         assertTrue(java.util.Arrays.stream(NovaOcorrenciaDto.class.getRecordComponents())
                 .noneMatch(c -> c.getName().toLowerCase().contains("autor")
@@ -208,46 +205,49 @@ class DiarioServiceTest {
     }
 
     private void prepararOcorrenciaRapidaEmDiarioExistente() {
-        Obra obra = obra();
-        when(obras.obterEntidade(OBRA_ID)).thenReturn(obra);
+        Long obra = obra();
         when(diarios.buscarAtivoPorData(OBRA_ID, DATA)).thenReturn(Optional.of(diario(auditavel(100L), obra)));
-        AlocacaoObra autor = alocacao(7L);
+        AlocacaoResumo autor = alocacao(7L);
         when(obras.alocacaoAtiva(OBRA_ID, USUARIO_ID)).thenReturn(Optional.of(autor));
         when(auditoria.criar(any(AcaoAuditoria.class), isNull())).thenAnswer(i -> auditavel(200L));
         when(ocorrencias.saveAndFlush(any(Ocorrencia.class))).thenAnswer(i -> i.getArgument(0));
     }
 
     @Test
-    void anexarFotoRejeitaPdfEDescarta() {
-        Obra obra = obra();
+    void anexarFotoRejeitaPdfEArquivoFalsoSemGravar() {
+        Long obra = obra();
         RegistroDiario diario = diario(auditavel(100L), obra);
         Ocorrencia ocorrencia = Ocorrencia.criar(
-            auditavel(200L), diario, alocacao(7L), DATA.atTime(9, 0), CategoriaOcorrencia.OUTRO, "Fachada"
+            auditavel(200L), diario, 7L, DATA.atTime(9, 0), CategoriaOcorrencia.OUTRO, "Fachada"
         );
         ReflectionTestUtils.setField(ocorrencia, "id", 300L);
         when(ocorrencias.buscar(OBRA_ID, 300L)).thenReturn(Optional.of(ocorrencia));
 
-        MultipartFile arquivo = mock(MultipartFile.class);
-        when(storage.armazenar(arquivo)).thenReturn(
-            new ArquivoArmazenado("fachada.pdf", "PDF", 10, "2026/11/x.pdf")
-        );
+        MultipartFile pdf = mock(MultipartFile.class);
+        MultipartFile falso = mock(MultipartFile.class);
+        when(storage.formatoReconhecido(pdf)).thenReturn(Optional.of("PDF"));
+        when(storage.formatoReconhecido(falso)).thenReturn(Optional.empty());
 
-        RegraNegocioException e = assertThrows(
-            RegraNegocioException.class, () -> service.anexarFoto(OBRA_ID, 300L, arquivo, "Fachada")
-        );
-        assertEquals("Fotos: use PNG ou JPG", e.getMessage());
-        verify(storage).descartar("2026/11/x.pdf");
+        // D3 (L35): a regra das fotos é conferida antes do storage gravar qualquer coisa
+        for (MultipartFile arquivo : List.of(pdf, falso)) {
+            RegraNegocioException e = assertThrows(
+                RegraNegocioException.class, () -> service.anexarFoto(OBRA_ID, 300L, arquivo, "Fachada")
+            );
+            assertEquals("Fotos: use PNG ou JPG", e.getMessage());
+        }
+        verify(storage, never()).armazenar(any());
+        verify(storage, never()).descartar(any());
         verifyNoInteractions(fotos);
     }
 
     @Test
     void excluirFotoMantemOcorrencia() {
-        Obra obra = obra();
+        Long obra = obra();
         Auditavel diarioAuditavel = auditavel(100L);
         RegistroDiario diario = diario(diarioAuditavel, obra);
         Auditavel ocorrenciaAuditavel = auditavel(200L);
         Ocorrencia ocorrencia = Ocorrencia.criar(
-            ocorrenciaAuditavel, diario, alocacao(7L), DATA.atTime(9, 0), CategoriaOcorrencia.OUTRO, "Fachada"
+            ocorrenciaAuditavel, diario, 7L, DATA.atTime(9, 0), CategoriaOcorrencia.OUTRO, "Fachada"
         );
         ReflectionTestUtils.setField(ocorrencia, "id", 300L);
         Auditavel fotoAuditavel = auditavel(400L);
@@ -278,7 +278,7 @@ class DiarioServiceTest {
         Auditavel auditavel = auditavel(400L);
         RegistroFotografico foto = RegistroFotografico.criar(
             auditavel,
-            Ocorrencia.criar(auditavel(200L), diario(auditavel(100L), obra()), alocacao(7L),
+            Ocorrencia.criar(auditavel(200L), diario(auditavel(100L), obra()), 7L,
                 DATA.atTime(9, 0), CategoriaOcorrencia.OUTRO, "Fachada"),
             "2026/11/foto.jpg", null
         );
@@ -315,7 +315,7 @@ class DiarioServiceTest {
 
     @Test
     void listarContaOcorrenciasNumaConsultaSo() {
-        Obra obra = obra();
+        Long obra = obra();
         RegistroDiario comOcorrencias = diario(auditavel(100L), obra);
         RegistroDiario semOcorrencias = diario(auditavel(101L), obra);
         when(diarios.listarPorObra(OBRA_ID)).thenReturn(List.of(comOcorrencias, semOcorrencias));
@@ -329,10 +329,42 @@ class DiarioServiceTest {
         verify(ocorrencias, times(1)).contarPorDiarios(anyCollection());
     }
 
-    private Obra obra() {
-        Obra obra = mock(Obra.class);
-        lenient().when(obra.getId()).thenReturn(OBRA_ID);
-        return obra;
+    // ---------- ADR-23: lock otimista ----------
+
+    @Test
+    void editarDiarioComVersaoDesatualizadaNaoGrava() {
+        RegistroDiario diario = diario(auditavel(100L), obra());
+        ReflectionTestUtils.setField(diario, "versao", 3L);
+        when(diarios.buscar(OBRA_ID, 100L)).thenReturn(Optional.of(diario));
+
+        assertThrows(org.springframework.dao.OptimisticLockingFailureException.class, () -> service.editar(
+            OBRA_ID, 100L, new br.com.obras.diario.dto.AlterarDiarioDto(Clima.CHUVA_FORTE, "Outra", Set.of(), 2L)));
+
+        assertEquals(Clima.NUBLADO, diario.getClima(), "a entidade não foi alterada");
+        verify(diarios, never()).saveAndFlush(any());
+        verifyNoInteractions(auditoria);
+    }
+
+    @Test
+    void editarOcorrenciaComVersaoDesatualizadaNaoGrava() {
+        Ocorrencia ocorrencia = Ocorrencia.criar(
+            auditavel(200L), diario(auditavel(100L), obra()), 7L, DATA.atTime(9, 0),
+            CategoriaOcorrencia.OUTRO, "Original"
+        );
+        ReflectionTestUtils.setField(ocorrencia, "versao", 5L);
+        when(ocorrencias.buscar(OBRA_ID, 200L)).thenReturn(Optional.of(ocorrencia));
+
+        assertThrows(org.springframework.dao.OptimisticLockingFailureException.class, () -> service.editarOcorrencia(
+            OBRA_ID, 200L, new br.com.obras.diario.dto.AlterarOcorrenciaDto(
+                CategoriaOcorrencia.SEGURANCA, "Outra", DATA.atTime(9, 0), null, 4L)));
+
+        assertEquals("Original", ocorrencia.getDescricao());
+        verify(ocorrencias, never()).saveAndFlush(any());
+        verify(em, never()).lock(any(), any());
+    }
+
+    private Long obra() {
+        return OBRA_ID; // ADR-21: o diário guarda só o id da obra
     }
 
     private Auditavel auditavel(Long id) {
@@ -341,17 +373,11 @@ class DiarioServiceTest {
         return auditavel;
     }
 
-    private AlocacaoObra alocacao(Long id) {
-        Usuario usuario = mock(Usuario.class);
-        lenient().when(usuario.getId()).thenReturn(USUARIO_ID);
-        lenient().when(usuario.getNome()).thenReturn("Maria");
-        AlocacaoObra alocacao = mock(AlocacaoObra.class);
-        lenient().when(alocacao.getId()).thenReturn(id);
-        lenient().when(alocacao.getUsuario()).thenReturn(usuario);
-        return alocacao;
+    private AlocacaoResumo alocacao(Long id) {
+        return new AlocacaoResumo(id, USUARIO_ID, "Maria");
     }
 
-    private RegistroDiario diario(Auditavel auditavel, Obra obra) {
+    private RegistroDiario diario(Auditavel auditavel, Long obra) {
         RegistroDiario diario = RegistroDiario.criar(
             auditavel, obra, DATA, Clima.NUBLADO, "Registro", Set.of()
         );

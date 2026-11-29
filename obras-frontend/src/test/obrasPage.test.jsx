@@ -88,6 +88,12 @@ describe('ObrasPage', () => {
     expect(comDados).toContain('tabindex="0"');
   });
 
+  it('paginaNaoTemTituloProprio', () => {
+    const html = renderPagina();
+    expect(html).not.toMatch(/<h[12][\s>]/);
+    expect(html).toContain('Obras que você pode visualizar');
+  });
+
   it('listaVaziaMostraEmptyState', () => {
     useObras.mockReturnValue(estadoLista({ obras: [] }));
     const html = renderPagina();

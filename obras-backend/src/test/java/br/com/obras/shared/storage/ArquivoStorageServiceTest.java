@@ -29,6 +29,22 @@ class ArquivoStorageServiceTest {
         storage = new ArquivoStorageService(diretorio.toString());
     }
 
+    /** L35: o detector informa o formato pela assinatura, sem gravar nada no disco. */
+    @Test
+    void formatoReconhecidoNaoGrava() throws Exception {
+        assertAll(
+                () -> assertEquals(java.util.Optional.of("JPG"),
+                        storage.formatoReconhecido(FotoFixtures.multipart("a.jpg", "image/jpeg", FotoFixtures.jpg()))),
+                () -> assertEquals(java.util.Optional.of("PNG"),
+                        storage.formatoReconhecido(FotoFixtures.multipart("a.png", "image/png", FotoFixtures.png()))),
+                () -> assertEquals(java.util.Optional.of("PDF"), storage.formatoReconhecido(FotoFixtures.pdf("a.pdf"))),
+                () -> assertEquals(java.util.Optional.empty(),
+                        storage.formatoReconhecido(FotoFixtures.extensaoFalsa("falso.jpg")), "extensão não conta"),
+                () -> { try (var arquivos = java.nio.file.Files.walk(diretorio)) {
+                            assertEquals(1L, arquivos.count(), "só a pasta base, nenhum arquivo"); } }
+        );
+    }
+
     @Test
     void aceitaJpegPelosMagicBytes() throws Exception {
         byte[] bytes = FotoFixtures.jpg();
