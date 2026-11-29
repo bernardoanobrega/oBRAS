@@ -75,6 +75,7 @@ equipamentos. Os dois endpoints exigem `DASHBOARD:VISUALIZAR` global.
 | `OBRA_PARALISADA` | atenção | obra com status `PARALISADA` |
 
 - Obra sem orçamento ou sem cronograma (ou com eles cancelados) fica com os indicadores nulos, nunca zerados.
+- Orçado, realizado e avanço médio da carteira somam só obras ativas (cancelar a obra não cancela o orçamento).
 
 ## Regras
 - Módulo nunca usa repository de outro módulo; use o service público ou um *port* em `shared`.

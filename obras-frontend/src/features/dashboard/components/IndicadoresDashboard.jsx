@@ -53,7 +53,7 @@ export default function IndicadoresDashboard({ resumo }) {
       <Indicador
         icone={Wallet}
         tom={acimaDoOrcado ? 'perigo' : 'brand'}
-        titulo="Orçamento consolidado"
+        titulo="Orçamento das obras ativas"
         valor={formatarMoeda(resumo.totalOrcado)}
         detalhe={`Realizado ${formatarMoeda(resumo.totalRealizado)} · ${formatarPercentual(
           resumo.percentualExecutado,
@@ -70,7 +70,7 @@ export default function IndicadoresDashboard({ resumo }) {
         tom="sucesso"
         titulo="Avanço físico médio"
         valor={formatarPercentual(resumo.avancoFisicoMedio)}
-        detalhe="Média das obras com cronograma"
+        detalhe="Média das obras ativas com cronograma"
       >
         <BarraProgresso percentual={resumo.avancoFisicoMedio} rotulo="Avanço físico médio" />
       </Indicador>
