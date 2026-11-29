@@ -3,7 +3,6 @@
 **Fase:** 4 · **Commit:** `feat(painel): aplicar cortes de escopo`  
 **Status:** Concluído  
 **Depende de:** L45 · **RF/UC:** RF-64 a RF-68, RF-73; UC21 · **ADR:** ADR-01, ADR-02, ADR-07, ADR-10  
-**Contexto completo da próxima sessão:** [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md)
 
 ## 1. Objetivo
 
@@ -78,19 +77,20 @@ Sem migration. Rollback: restaurar componentes removidos.
 
 ## 9. Critérios de aceite
 
-- [ ] Todos os cortes aplicados e verificados após L45.
-- [ ] Nenhum botão sem RF.
-- [ ] Layout responsivo.
-- [ ] Testes/build verdes.
-- [ ] Nenhum corte reintroduzido pela integração de dados.
+- [x] Todos os cortes aplicados e verificados após L45.
+- [x] Nenhum botão sem RF.
+- [x] Layout responsivo.
+- [x] Testes/build verdes.
+- [x] Nenhum corte reintroduzido pela integração de dados.
 
 ## 10. Verificação e evidência
 
 ```bash
-cd /home/costa/Estudos/ENG-SOFT/oBRAS/obras-frontend
+cd obras-frontend
 npm test
 npm run build
 ```
 
 Evidência: checklist ADR-10, testes de regressão dos cortes e smoke mobile.  
-Contexto completo: [`CONTEXTO-PROXIMA-SESSAO.md`](CONTEXTO-PROXIMA-SESSAO.md).
+
+**Auditoria do dono (Cauã, 2026-11-29):** lote implementado pelo Thierry e marcado `Concluído` por ele, **sem os critérios marcados e sem evidência registrada**; auditado e completado. Os cortes do ADR-10 estão cobertos num teste só, `detalheObra.test.jsx` → `naoRenderizaCortesDeEscopo` (Exportar Relatório, turnos, temperatura, sincronização, check-in, CREA, frentes, foto avulsa etc.), mais `ClimaDiaCard exibe clima único sem turno/temperatura`, `EquipeResumo lista profissionais sem frente/CREA` e `muralSemFotoAvulsa`. Nenhum botão de exportação no código (`features/obras`). Responsividade: `l50ContratoResponsividade.test.jsx` e `e2e/l50-responsividade.spec.js`. Os nomes de teste da seção 4 não existem um a um: o `naoRenderizaCortesDeEscopo` os substitui. Removidos o link para `CONTEXTO-PROXIMA-SESSAO.md` (arquivo inexistente) e o caminho da máquina do Thierry. Gates em 2026-11-29: front 304 testes e build ok.
