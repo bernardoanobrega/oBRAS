@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/equipamentos")
 @RequiredArgsConstructor
-@Tag(name = "Equipamentos")
+@Tag(name = "equipamento-controller")
 public class EquipamentoController {
 
     private final EquipamentoService equipamentoService;
