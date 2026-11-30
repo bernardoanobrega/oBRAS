@@ -5,7 +5,7 @@ import Button from '../../../../shared/components/ui/Button.jsx';
 import Input from '../../../../shared/components/ui/Input.jsx';
 import Modal from '../../../../shared/components/ui/Modal.jsx';
 import TextArea from '../../../../shared/components/ui/TextArea.jsx';
-import { CLIMAS, paraFormularioDiario } from '../../adapters/diarioF3.js';
+import { CLIMAS, paraFormularioDiario } from '../../adapters/diarioFormulario.js';
 import { estadoDoErro } from '../../adapters/estadoDoErro.js';
 import { validarDiario } from '../../adapters/validarDiario.js';
 import { useAlocacoesObra } from '../../hooks/useAlocacoesObra.js';

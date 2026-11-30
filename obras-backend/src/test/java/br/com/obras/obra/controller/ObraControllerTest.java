@@ -150,6 +150,18 @@ class ObraControllerTest {
     }
 
     @Test
+    void putComResponsavelRetorna400() throws Exception {
+        when(perm.pode(OBRA_ID, "DETALHES_OBRA", "EDITAR")).thenReturn(true);
+
+        mvc.perform(put(BASE + "/" + OBRA_ID).with(usuarioLogado())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(ATUALIZAR.replace("\"responsavelId\":null", "\"responsavelId\":10")))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.campos[0].campo").value("responsavelId"));
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void semTokenRecebe401() throws Exception {
         mvc.perform(get(BASE)).andExpect(status().isUnauthorized());
         verifyNoInteractions(service);

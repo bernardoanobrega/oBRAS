@@ -1,4 +1,5 @@
-import { CLIMAS, dataIsoDeHoje } from './diarioF3.js';
+import { CLIMAS } from './diarioFormulario.js';
+import { hojeIso } from '../../../shared/utils/formatadores.js';
 
 export const HORA_OBRIGATORIA = 'Informe o horário da ocorrência (obrigatório fora do dia de hoje).';
 
@@ -32,7 +33,7 @@ export function montarDataHora(data, hora) {
 // ADR-18: sem hora, o backend usa "agora", que só cai no mesmo dia se o diário for de hoje.
 function validarHora(formulario, erros) {
   const data = String(formulario?.data ?? '').trim().slice(0, 10);
-  if (!data || data === dataIsoDeHoje()) return;
+  if (!data || data === hojeIso()) return;
   if (!montarDataHora(data, formulario?.hora)) erros.hora = HORA_OBRIGATORIA;
 }
 

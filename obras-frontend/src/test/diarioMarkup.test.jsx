@@ -11,7 +11,8 @@ import DiarioPage from '../features/obras/pages/DiarioPage.jsx';
 import DiarioFormModal from '../features/obras/components/diario/DiarioFormModal.jsx';
 import DiarioLista from '../features/obras/components/diario/DiarioLista.jsx';
 import ErroFormulario from '../features/obras/components/diario/ErroFormulario.jsx';
-import MuralFotos from '../features/obras/components/diario/MuralFotos.jsx';
+import MuralFotos from '../features/obras/components/MuralFotos.jsx';
+import { fotosDoDiario } from '../features/obras/adapters/adaptadoresFoto.js';
 import OcorrenciaFormModal from '../features/obras/components/diario/OcorrenciaFormModal.jsx';
 import OcorrenciaList from '../features/obras/components/diario/OcorrenciaList.jsx';
 import OcorrenciaRapidaModal from '../features/obras/components/diario/OcorrenciaRapidaModal.jsx';
@@ -235,7 +236,7 @@ describe('ocorrência rápida', () => {
 
 describe('mural', () => {
   it('muralMostraSomenteFotosDeOcorrencias', () => {
-    const html = renderToStaticMarkup(<MuralFotos obraId="2" ocorrencias={[OCORRENCIA]} />);
+    const html = renderToStaticMarkup(<MuralFotos obraId="2" fotos={fotosDoDiario([OCORRENCIA])} />);
     expect(html).toContain('Foto real');
     expect(html).not.toContain('type="file"');
     expect(html).not.toContain('Anexar foto');

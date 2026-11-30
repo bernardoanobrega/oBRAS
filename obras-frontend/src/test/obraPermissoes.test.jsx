@@ -25,7 +25,7 @@ const cliente = (permutacoes = []) => ({
   permissoesDaObra: vi.fn().mockResolvedValue(new Set()),
 });
 
-describe('permissões e rota real F4', () => {
+describe('permissões e rota real da obra', () => {
   beforeEach(() => {
     useAuth.mockReturnValue(cliente(['DETALHES_OBRA:VISUALIZAR']));
   });

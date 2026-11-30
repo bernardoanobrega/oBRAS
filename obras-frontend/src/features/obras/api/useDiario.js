@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { escolherDiario } from './adaptadoresDiario.js';
+import { escolherDiario } from '../adapters/diarioExibicao.js';
 import { buscarDiario, listarDiarios } from './diarioApi.js';
 
 const VAZIO = { carregando: true, resumos: [], diario: null, erro: null };

@@ -38,7 +38,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,10 @@ class ObraServiceTest {
     private static final Long AUDITAVEL_ID = 91L;
     private static final LocalDate INICIO = LocalDate.of(2026, 1, 1);
     private static final LocalDate FIM = LocalDate.of(2026, 12, 31);
+    /** Relógio fixo (ADR-26): o teste não depende do dia nem do fuso da máquina. */
+    private static final LocalDate HOJE = LocalDate.of(2026, 6, 15);
+    private static final Clock CLOCK = Clock.fixed(
+            HOJE.atTime(10, 0).atZone(ZoneId.of("America/Sao_Paulo")).toInstant(), ZoneId.of("America/Sao_Paulo"));
     
     @Mock private ObraRepository obras;
     @Mock private AlocacaoObraRepository alocacoes;
@@ -70,7 +76,7 @@ class ObraServiceTest {
     void autenticar() {
         autenticar(USUARIO_ID, "ana");
         service = new ObraService(obras, alocacoes, autorizacao, mapper, equipeMapper, auditoria, usuarios, auditaveis,
-                new EquipeDados(usuarios, cargos));
+                new EquipeDados(usuarios, cargos), CLOCK);
     }
 
     private void autenticar(Long usuarioId, String nome) {
@@ -264,7 +270,7 @@ class ObraServiceTest {
         when(obras.buscarAtiva(1L)).thenReturn(Optional.of(obra));
         permitirAuditavel();
 
-        ObraDto resultado = service.atualizar(1L, atualizarObraDto(null));
+        ObraDto resultado = service.atualizar(1L, atualizarObraDto());
 
         assertAll(
                 () -> assertEquals("Obra atualizada", resultado.nome()),
@@ -273,16 +279,6 @@ class ObraServiceTest {
         );
         verify(auditoria).registrar(argThat(r -> r.getDetalhe().contains("\"campos\":\"parametros\"")));
         verify(obras).save(obra);
-    }
-
-    @Test
-    void rejeitaAtualizarComResponsavel() {
-        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
-                () -> service.atualizar(1L, atualizarObraDto(7L)));
-
-        assertEquals("Responsável muda por definirResponsavel", ex.getMessage());
-        verifyNoInteractions(auditoria);
-        verifyNoInteractions(obras);
     }
 
     @Test
@@ -453,7 +449,7 @@ class ObraServiceTest {
 
         service.concluir(1L);
 
-        assertEquals(LocalDate.now(), ativa.getDataFim());
+        assertEquals(HOJE, ativa.getDataFim());
     }
 
     @Test
@@ -502,9 +498,9 @@ class ObraServiceTest {
                 INICIO, FIM, null, responsavelId);
     }
 
-    private static AtualizarObraDto atualizarObraDto(Long responsavelId) {
+    private static AtualizarObraDto atualizarObraDto() {
         return new AtualizarObraDto("Obra atualizada", "desc nova", Tipologia.COMERCIAL,
-                "Rua nova", INICIO, FIM, "ART-2", responsavelId, null);
+                "Rua nova", INICIO, FIM, "ART-2", null, null);
     }
 
     private Obra obraEmAndamento() {
@@ -531,7 +527,7 @@ class ObraServiceTest {
     private static Obra obraReal(Long responsavelId) {
         Auditavel auditavel = Auditavel.novo();
         ReflectionTestUtils.setField(auditavel, "id", AUDITAVEL_ID);
-        Obra obra = Obra.cadastrar("Obra antiga", null, Tipologia.RESIDENCIAL, "Rua antiga",
+        Obra obra = Obra.criar("Obra antiga", null, Tipologia.RESIDENCIAL, "Rua antiga",
                 INICIO, FIM, null, responsavelId, auditavel);
         ReflectionTestUtils.setField(obra, "id", 1L);
         return obra;

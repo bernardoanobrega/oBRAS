@@ -122,13 +122,13 @@ class DiarioMapperTest {
 
     private Ocorrencia ocorrencia(Long id, RegistroDiario diario, AlocacaoResumo autor) {
         Ocorrencia o = Ocorrencia.criar(auditavel(id), diario, autor.alocacaoId(), HORA,
-                CategoriaOcorrencia.SEGURANCA, "Sem EPI");
+                CategoriaOcorrencia.SEGURANCA, "Sem EPI", HORA);
         ReflectionTestUtils.setField(o, "id", id);
         return o;
     }
 
     private RegistroFotografico foto(Long id, Ocorrencia ocorrencia, String arquivo) {
-        RegistroFotografico f = RegistroFotografico.criar(auditavel(id), ocorrencia, arquivo, "Laje");
+        RegistroFotografico f = RegistroFotografico.criar(auditavel(id), ocorrencia, arquivo, "Laje", HORA);
         ReflectionTestUtils.setField(f, "id", id);
         return f;
     }

@@ -17,7 +17,8 @@ import DiarioPage, {
   excluirDiarioComConfirmacao,
   excluirFotoComConfirmacao,
 } from '../features/obras/pages/DiarioPage.jsx';
-import MuralFotos from '../features/obras/components/diario/MuralFotos.jsx';
+import MuralFotos from '../features/obras/components/MuralFotos.jsx';
+import { fotosDoDiario } from '../features/obras/adapters/adaptadoresFoto.js';
 import DiarioFormModal from '../features/obras/components/diario/DiarioFormModal.jsx';
 
 describe('excluir diário', () => {
@@ -70,7 +71,7 @@ describe('excluir foto', () => {
   const FOTO = { id: 42, legenda: 'Fachada norte' };
   const OCORRENCIAS = [{ id: 4, descricao: 'Trinca', fotos: [FOTO] }];
   const mural = (props = {}) =>
-    renderToStaticMarkup(<MuralFotos obraId="2" ocorrencias={OCORRENCIAS} onExcluirFoto={() => {}} {...props} />);
+    renderToStaticMarkup(<MuralFotos obraId="2" fotos={fotosDoDiario(OCORRENCIAS)} onExcluirFoto={() => {}} {...props} />);
 
   it('voltarNaoChamaApi', async () => {
     const excluir = vi.fn();

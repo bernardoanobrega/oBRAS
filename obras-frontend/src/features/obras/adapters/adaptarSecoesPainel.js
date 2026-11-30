@@ -1,4 +1,4 @@
-import { paraClimaDia, paraOcorrencia } from '../api/adaptadoresDiario.js';
+import { paraClimaDia, paraOcorrencia } from '../adapters/diarioExibicao.js';
 import { sigla, tomEquipe } from '../api/adaptadores.js';
 import { fotosDeOcorrencias, fotoParaExibir } from './adaptadoresFoto.js';
 
