@@ -99,7 +99,8 @@ test.describe('fluxo do detalhe de obra', () => {
     await page.getByLabel('Data').fill(hoje());
     await page.getByLabel('Clima *').selectOption({ label: 'Ensolarado' });
     await page.getByLabel('Descrição do dia').fill('Diário E2E pela interface');
-    await page.getByLabel('Selecionar equipe presente').selectOption({ label: admin.usuario.nome });
+    await page.getByRole('button', { name: 'Adicionar presentes' }).click();
+    await page.getByRole('checkbox', { name: admin.usuario.nome }).check();
     await page.getByRole('button', { name: 'Salvar diário' }).click();
 
     await expect(page.getByText('Diário E2E pela interface')).toBeVisible();
