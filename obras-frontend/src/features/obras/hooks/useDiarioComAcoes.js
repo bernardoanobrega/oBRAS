@@ -10,7 +10,7 @@ import {
   excluirOcorrencia,
 } from '../api/diarioApi.js';
 import { useDiario } from '../api/useDiario.js';
-import { normalizarDiarioDto } from '../adapters/diarioF3.js';
+import { normalizarDiarioDto } from '../adapters/diarioFormulario.js';
 import { payloadAlterarDiario, payloadNovoDiario } from '../adapters/validarDiario.js';
 
 /** Mensagem do 409 (ADR-23): outra pessoa salvou o mesmo registro depois que esta tela o leu. */
@@ -34,7 +34,8 @@ async function comConflitoRecarregando(acao, recarregar) {
   }
 }
 
-export function useDiarioF3(obraId) {
+/** Diário selecionado (useDiario) mais as ações de criar, editar e excluir diário, ocorrência e foto. */
+export function useDiarioComAcoes(obraId) {
   const dados = useDiario(obraId);
   const diario = useMemo(() => normalizarDiarioDto(dados.diario), [dados.diario]);
 

@@ -62,7 +62,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
-        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+        DiarioService.class, OcorrenciaService.class, FotoService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
         ObraMapper.class, EquipeMembroMapper.class, ArquivoStorageService.class})
 class FotoServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -79,6 +79,8 @@ class FotoServiceIntegracaoTest {
     }
 
     @Autowired private DiarioService service;
+    @Autowired private OcorrenciaService ocorrenciaService;
+    @Autowired private FotoService fotoService;
     @Autowired private ArquivoStorageService storage;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private EntityManager em;
@@ -110,9 +112,9 @@ class FotoServiceIntegracaoTest {
         long ocorrencia = ocorrencia(obraA, diario(obraA));
 
         RegraNegocioException pdf = assertThrows(RegraNegocioException.class,
-                () -> service.anexarFoto(obraA, ocorrencia, FotoFixtures.pdf("invalido.pdf"), null));
+                () -> fotoService.anexar(obraA, ocorrencia, FotoFixtures.pdf("invalido.pdf"), null));
         RegraNegocioException extensaoFalsa = assertThrows(RegraNegocioException.class,
-                () -> service.anexarFoto(obraA, ocorrencia,
+                () -> fotoService.anexar(obraA, ocorrencia,
                         FotoFixtures.extensaoFalsa("extensao-falsa.jpg"), null));
         em.flush();
 
@@ -130,10 +132,10 @@ class FotoServiceIntegracaoTest {
         long ocorrencia = ocorrencia(obraA, diario(obraA));
         byte[] bytes = FotoFixtures.jpg();
 
-        var foto = service.anexarFoto(obraA, ocorrencia,
+        var foto = fotoService.anexar(obraA, ocorrencia,
                 FotoFixtures.multipart("fachada.jpg", "image/jpeg", bytes), "Fachada leste");
         em.flush();
-        var download = service.buscarFoto(obraA, foto.id());
+        var download = fotoService.buscar(obraA, foto.id());
 
         assertAll(
                 () -> assertTrue(foto.nomeArquivo().endsWith(".jpg")),
@@ -157,7 +159,7 @@ class FotoServiceIntegracaoTest {
         TransactionTemplate transacao = new TransactionTemplate(transacoes);
 
         long fotoId = transacao.execute(status -> {
-            long id = service.anexarFoto(obraA, ocorrencia, FotoFixtures.jpg("fachada.jpg"), null).id();
+            long id = fotoService.anexar(obraA, ocorrencia, FotoFixtures.jpg("fachada.jpg"), null).id();
             assertEquals(1, contarArquivos(), "o arquivo foi gravado no disco");
             status.setRollbackOnly(); // a transação falha depois que o método já retornou
             return id;
@@ -174,7 +176,7 @@ class FotoServiceIntegracaoTest {
     void uploadAuditaCriacao() throws Exception {
         long ocorrencia = ocorrencia(obraA, diario(obraA));
 
-        var foto = service.anexarFoto(obraA, ocorrencia, FotoFixtures.png("planta.png"), null);
+        var foto = fotoService.anexar(obraA, ocorrencia, FotoFixtures.png("planta.png"), null);
         em.flush();
 
         assertAll(
@@ -191,7 +193,7 @@ class FotoServiceIntegracaoTest {
         long ocorrenciaB = ocorrencia(obraB, diario(obraB));
 
         assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.anexarFoto(obraA, ocorrenciaB, FotoFixtures.jpg("fachada.jpg"), null));
+                () -> fotoService.anexar(obraA, ocorrenciaB, FotoFixtures.jpg("fachada.jpg"), null));
 
         assertAll(
                 () -> assertEquals(0L, contar("SELECT count(*) FROM registro_fotografico")),
@@ -209,7 +211,7 @@ class FotoServiceIntegracaoTest {
     }
 
     private long ocorrencia(long obra, long diario) {
-        return service.adicionarOcorrencia(obra, diario,
+        return ocorrenciaService.adicionar(obra, diario,
                 new NovaOcorrenciaDto(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
     }
 

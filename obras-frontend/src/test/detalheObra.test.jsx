@@ -13,19 +13,6 @@ vi.mock('../shared/auth/useAuth.js', () => ({
   useAuth: () => ({ usuario: { nome: 'Teste' }, sair: () => {} }),
 }));
 
-vi.mock('../features/obras/api/useDetalheObra.js', async () => {
-  const { OBRA, EQUIPE } = await import('../features/obras/mocks/detalheObraMock.js');
-  return {
-    useDetalheObra: vi.fn(() => ({
-      obra: OBRA,
-      equipe: EQUIPE,
-      carregando: false,
-      erro: null,
-      recarregar: vi.fn(),
-    })),
-  };
-});
-
 vi.mock('../features/obras/api/useDiario.js', () => ({
   useDiario: vi.fn(),
 }));
@@ -35,7 +22,6 @@ vi.mock('../features/obras/hooks/usePainelObra.js', () => ({
 }));
 
 import { usePermissao } from '../shared/auth/usePermissao.js';
-import { useDetalheObra } from '../features/obras/api/useDetalheObra.js';
 import { useDiario } from '../features/obras/api/useDiario.js';
 import { usePainelObra } from '../features/obras/hooks/usePainelObra.js';
 import { adaptarPainel } from '../features/obras/adapters/adaptarPainel.js';
@@ -47,8 +33,8 @@ import ClimaDiaCard from '../features/obras/components/detalhe/ClimaDiaCard.jsx'
 import KpiCard, { KpiGrid } from '../features/obras/components/detalhe/KpiCard.jsx';
 import EquipeResumo from '../features/obras/components/detalhe/EquipeResumo.jsx';
 import OcorrenciasRecentes from '../features/obras/components/detalhe/OcorrenciasRecentes.jsx';
-import MuralFotos from '../features/obras/components/detalhe/MuralFotos.jsx';
-import { OBRA, CLIMA_DIA, KPIS, EQUIPE, OCORRENCIAS, FOTOS } from '../features/obras/mocks/detalheObraMock.js';
+import MuralFotos from '../features/obras/components/MuralFotos.jsx';
+import { OBRA, CLIMA_DIA, KPIS, EQUIPE, OCORRENCIAS, FOTOS } from '../features/obras/fixtures/detalheObra.fixture.js';
 import { painelComDados } from '../features/obras/fixtures/painel.fixture.js';
 
 const DIARIO_REAL = {
@@ -112,13 +98,6 @@ function renderPagina() {
 beforeEach(() => {
   vi.stubGlobal('navigator', { onLine: true });
   usePermissao.mockReturnValue({ pode: () => false, carregando: false });
-  useDetalheObra.mockReturnValue({
-    obra: OBRA,
-    equipe: EQUIPE,
-    carregando: false,
-    erro: null,
-    recarregar: vi.fn(),
-  });
   useDiario.mockReturnValue({
     resumos: [],
     diario: null,
@@ -186,7 +165,6 @@ describe('DetalheObraPage', () => {
   });
 
   it('loadingInicial', () => {
-    useDetalheObra.mockReturnValue({ obra: null, equipe: [], carregando: true, erro: null, recarregar: vi.fn() });
     usePainelObra.mockReturnValue({ painel: null, carregando: true, erro: null, recarregar: vi.fn() });
     const html = renderPagina();
     expect(html).toContain('aria-label="Carregando"');
@@ -194,13 +172,6 @@ describe('DetalheObraPage', () => {
   });
 
   it('erroMostraErrorState', () => {
-    useDetalheObra.mockReturnValue({
-      obra: null,
-      equipe: [],
-      carregando: false,
-      erro: { response: { status: 500, data: { mensagem: 'Erro interno. Tente novamente.' } } },
-      recarregar: vi.fn(),
-    });
     usePainelObra.mockReturnValue({
       painel: null,
       carregando: false,
@@ -401,7 +372,6 @@ describe('DetalheObraPage', () => {
   });
 
   it('mostraCarregandoEnquantoApiResponde', () => {
-    useDetalheObra.mockReturnValue({ obra: null, equipe: [], carregando: true, erro: null, recarregar: vi.fn() });
     usePainelObra.mockReturnValue({ painel: null, carregando: true, erro: null, recarregar: vi.fn() });
     const html = renderPagina();
     expect(html).toContain('aria-label="Carregando"');
@@ -409,13 +379,6 @@ describe('DetalheObraPage', () => {
   });
 
   it('mostraErroDaApiComRepeticao', () => {
-    useDetalheObra.mockReturnValue({
-      obra: null,
-      equipe: [],
-      carregando: false,
-      erro: { response: { status: 500, data: { mensagem: 'Erro interno. Tente novamente.' } } },
-      recarregar: vi.fn(),
-    });
     usePainelObra.mockReturnValue({
       painel: null,
       carregando: false,
@@ -428,13 +391,6 @@ describe('DetalheObraPage', () => {
   });
 
   it('naoOfereceRepeticaoPara403', () => {
-    useDetalheObra.mockReturnValue({
-      obra: null,
-      equipe: [],
-      carregando: false,
-      erro: { response: { status: 403 } },
-      recarregar: vi.fn(),
-    });
     usePainelObra.mockReturnValue({
       painel: null,
       carregando: false,
@@ -447,13 +403,6 @@ describe('DetalheObraPage', () => {
   });
 
   it('mostraMensagemDeObraInexistente', () => {
-    useDetalheObra.mockReturnValue({
-      obra: null,
-      equipe: [],
-      carregando: false,
-      erro: { response: { status: 404 } },
-      recarregar: vi.fn(),
-    });
     usePainelObra.mockReturnValue({
       painel: null,
       carregando: false,

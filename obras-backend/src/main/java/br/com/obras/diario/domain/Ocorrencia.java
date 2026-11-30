@@ -1,6 +1,8 @@
 package br.com.obras.diario.domain;
 
+import br.com.obras.auditoria.domain.AcaoAuditoria;
 import br.com.obras.auditoria.domain.Auditavel;
+import br.com.obras.auditoria.domain.RegistroAuditoria;
 import br.com.obras.shared.exception.RegraNegocioException;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,6 +11,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "ocorrencia")
@@ -58,7 +61,8 @@ public class Ocorrencia {
         Long alocacaoObraId,
         LocalDateTime dataHora,
         CategoriaOcorrencia categoria,
-        String descricao
+        String descricao,
+        LocalDateTime agora
     ) {
         if (registroDiario == null) {
             throw new RegraNegocioException("Ocorrência precisa estar vinculada a um diário");
@@ -68,7 +72,7 @@ public class Ocorrencia {
         }
         exigirCategoria(categoria);
         exigirDescricao(descricao);
-        LocalDateTime momento = dataHora == null ? LocalDateTime.now() : dataHora;
+        LocalDateTime momento = dataHora == null ? agora : dataHora;
         exigirMesmoDiaDoDiario(registroDiario, momento);
         Ocorrencia o = new Ocorrencia();
         o.auditavel = auditavel;
@@ -80,19 +84,44 @@ public class Ocorrencia {
         return o;
     }
 
-    public void editar(LocalDateTime dataHora, CategoriaOcorrencia categoria, String descricao) {
+    /**
+     * Edita a ocorrência e devolve o registro de auditoria com os campos que mudaram (ADR-25).
+     * A paralisação mora em outra tabela e é trocada pelo service; ele avisa se ela mudou.
+     */
+    public RegistroAuditoria editar(
+        LocalDateTime dataHora,
+        CategoriaOcorrencia categoria,
+        String descricao,
+        boolean paralisacaoAlterada,
+        Long usuarioId,
+        LocalDateTime agora
+    ) {
         exigirCategoria(categoria);
         exigirDescricao(descricao);
         LocalDateTime momento = dataHora == null ? this.dataHora : dataHora;
         exigirMesmoDiaDoDiario(this.registroDiario, momento);
+
+        List<String> alterados = new ArrayList<>();
+        if (!Objects.equals(this.dataHora, momento)) alterados.add("dataHora");
+        if (this.categoria != categoria) alterados.add("categoria");
+        if (!Objects.equals(this.descricao, descricao)) alterados.add("descricao");
+        if (paralisacaoAlterada) alterados.add("paralisacao");
+
         this.dataHora = momento;
         this.categoria = categoria;
         this.descricao = descricao;
+        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, DetalheAuditoria.campos(alterados), agora);
+    }
+
+    /** Exclusão lógica: marca o auditável da ocorrência e devolve o registro EXCLUSAO. */
+    public RegistroAuditoria excluir(Long usuarioId, LocalDateTime agora) {
+        auditavel.excluir();
+        return auditavel.registrar(AcaoAuditoria.EXCLUSAO, usuarioId, null, agora);
     }
 
     /**
      * ADR-18: a ocorrência pertence ao diário de um dia, então a data dela é a
-     * desse dia. Sem padrão especial: se a dataHora não vier, vale "agora", e no
+     * desse dia. Sem padrão especial: se a dataHora não vier, vale "agora" (do Clock, ADR-26), e no
      * diário de um dia passado isso é recusado; quem registra atrasado informa o horário.
      */
     private static void exigirMesmoDiaDoDiario(RegistroDiario diario, LocalDateTime momento) {

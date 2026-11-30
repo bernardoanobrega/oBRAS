@@ -35,12 +35,13 @@ public class RegistroAuditoria {
     @Column(name = "detalhe", columnDefinition = "jsonb")
     private String detalhe;
 
-    public static RegistroAuditoria de(Auditavel auditavel, Long usuarioId, AcaoAuditoria acao, String detalhe) {
+    public static RegistroAuditoria de(Auditavel auditavel, Long usuarioId, AcaoAuditoria acao, String detalhe,
+                                       LocalDateTime momento) {
         RegistroAuditoria r = new RegistroAuditoria();
         r.auditavel = auditavel;
         r.usuarioId = usuarioId;
         r.acao = acao;
-        r.dataHora = LocalDateTime.now();
+        r.dataHora = momento;
         r.detalhe = detalhe;
         return r;
     }

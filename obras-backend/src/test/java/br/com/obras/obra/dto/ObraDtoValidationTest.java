@@ -56,4 +56,18 @@ class ObraDtoValidationTest {
                 () -> assertTrue(VALIDATOR.validate(semStatus).isEmpty())
         );
     }
+
+    @Test
+    void atualizarObraDtoNaoAceitaResponsavel() {
+        AtualizarObraDto comResponsavel = new AtualizarObraDto("Obra", null, Tipologia.RESIDENCIAL, "Rua X",
+                INICIO, FIM, null, 7L, null);
+
+        Set<ConstraintViolation<AtualizarObraDto>> violacoes = VALIDATOR.validate(comResponsavel);
+
+        assertAll(
+                () -> assertEquals(Set.of("responsavelId"), campos(violacoes)),
+                () -> assertEquals("O responsável é definido por uma ação própria, não na edição",
+                        violacoes.iterator().next().getMessage())
+        );
+    }
 }

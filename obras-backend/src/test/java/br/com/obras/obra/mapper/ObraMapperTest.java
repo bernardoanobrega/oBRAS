@@ -31,7 +31,7 @@ class ObraMapperTest {
 
     @Test
     void mapeiaObraParaDtoSemExporEntidade() {
-        Obra obra = Obra.cadastrar("Obra teste", "desc", Tipologia.RESIDENCIAL, "Rua teste",
+        Obra obra = Obra.criar("Obra teste", "desc", Tipologia.RESIDENCIAL, "Rua teste",
                 INICIO, FIM, "ART-1", 10L, auditavel(99L));
         ReflectionTestUtils.setField(obra, "id", 5L);
 
@@ -75,7 +75,7 @@ class ObraMapperTest {
 
     @Test
     void mapeiaNomeDoResponsavelQuandoInformado() {
-        Obra obra = Obra.cadastrar("Obra teste", "desc", Tipologia.COMERCIAL, "Rua teste",
+        Obra obra = Obra.criar("Obra teste", "desc", Tipologia.COMERCIAL, "Rua teste",
                 INICIO, FIM, "ART-3", 10L, auditavel(99L));
 
         assertEquals("Ana", mapper.paraDto(obra, "Ana").responsavelNome());

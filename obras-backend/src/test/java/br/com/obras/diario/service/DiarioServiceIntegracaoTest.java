@@ -66,7 +66,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
-        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
+        DiarioService.class, OcorrenciaService.class, FotoService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class,
         ObraMapper.class, EquipeMembroMapper.class, DiarioServiceIntegracaoTest.PausaNaChecagem.class})
 @Testcontainers(disabledWithoutDocker = true)
 class DiarioServiceIntegracaoTest {

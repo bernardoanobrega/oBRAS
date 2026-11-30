@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { paraClimaDia, paraFoto, paraOcorrencia } from '../features/obras/api/adaptadoresDiario.js';
+import { paraClimaDia, paraFoto, paraOcorrencia } from '../features/obras/adapters/diarioExibicao.js';
 import ClimaDiaCard from '../features/obras/components/detalhe/ClimaDiaCard.jsx';
 import OcorrenciasRecentes from '../features/obras/components/detalhe/OcorrenciasRecentes.jsx';
-import MuralFotos from '../features/obras/components/detalhe/MuralFotos.jsx';
+import MuralFotos from '../features/obras/components/MuralFotos.jsx';
 
 const clima = paraClimaDia({ data: '2026-11-18', clima: 'ENSOLARADO' });
 const ocorrencia = paraOcorrencia({

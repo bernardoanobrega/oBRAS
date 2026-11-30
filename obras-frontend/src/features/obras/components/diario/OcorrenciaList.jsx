@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Can from '../../../../shared/auth/Can.jsx';
 import EmptyState from '../../../../shared/components/feedback/EmptyState.jsx';
 import Button from '../../../../shared/components/ui/Button.jsx';
-import { paraOcorrencia } from '../../api/adaptadoresDiario.js';
+import { paraOcorrencia } from '../../adapters/diarioExibicao.js';
 import { Badge } from '../detalhe/primitivos.jsx';
 import { CARD } from '../detalhe/tokens.js';
 import FotoUpload from './FotoUpload.jsx';
