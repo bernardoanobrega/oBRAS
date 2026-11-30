@@ -1,6 +1,7 @@
-import { formatarDataHoraIso, formatarDataIso } from '../../../shared/utils/formatadores.js';
+import { formatarDataHoraIso, formatarDataIso, hojeIso } from '../../../shared/utils/formatadores.js';
 
-const CLIMA = {
+/** Rótulo e aparência de cada clima do diário: fonte única (o formulário deriva dela). */
+export const CLIMA = {
   ENSOLARADO: { rotulo: 'Ensolarado', badge: 'Canteiro praticável', tom: 'green', icone: 'sun' },
   NUBLADO: { rotulo: 'Nublado', badge: 'Canteiro praticável', tom: 'amber', icone: 'cloud' },
   CHUVA_FRACA: { rotulo: 'Chuva fraca', badge: 'Atenção no canteiro', tom: 'amber', icone: 'cloudRain' },
@@ -22,14 +23,6 @@ function capitalizar(v) {
     .split('_')
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
     .join(' ');
-}
-
-export function hojeIso() {
-  const agora = new Date();
-  const ano = agora.getFullYear();
-  const mes = String(agora.getMonth() + 1).padStart(2, '0');
-  const dia = String(agora.getDate()).padStart(2, '0');
-  return `${ano}-${mes}-${dia}`;
 }
 
 export function escolherDiario(resumos, hoje = hojeIso()) {

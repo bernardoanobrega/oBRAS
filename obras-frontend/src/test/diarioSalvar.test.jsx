@@ -16,7 +16,7 @@ vi.mock('../features/obras/api/useDiario.js', () => ({ useDiario: vi.fn() }));
 
 import { criarDiario, editarDiario, excluirDiario, excluirFoto } from '../features/obras/api/diarioApi.js';
 import { useDiario } from '../features/obras/api/useDiario.js';
-import { useDiarioF3 } from '../features/obras/hooks/useDiarioF3.js';
+import { useDiarioComAcoes } from '../features/obras/hooks/useDiarioComAcoes.js';
 
 const FORM = { data: '2026-11-20', clima: 'NUBLADO', descricao: 'Concretagem', equipePresenteIds: [] };
 
@@ -36,16 +36,16 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe('useDiarioF3.salvarDiario', () => {
+describe('useDiarioComAcoes.salvarDiario', () => {
   it('novoDiarioCriaMesmoComOutroSelecionado', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.salvarDiario(FORM, null);
     expect(criarDiario).toHaveBeenCalledWith('1', expect.objectContaining({ data: '2026-11-20', clima: 'NUBLADO' }));
     expect(editarDiario).not.toHaveBeenCalled();
   });
 
   it('editarUsaODiarioDoModalENaoOSelecionado', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     // o card clicado é o diário 5, mas o selecionado na lista é o 3
     await result.current.salvarDiario(FORM, { id: 5 });
     expect(editarDiario).toHaveBeenCalledWith('1', 5, expect.objectContaining({ clima: 'NUBLADO' }));
@@ -53,31 +53,31 @@ describe('useDiarioF3.salvarDiario', () => {
   });
 });
 
-describe('useDiarioF3.removerDiario', () => {
+describe('useDiarioComAcoes.removerDiario', () => {
   it('excluiODiarioDoModalENaoOSelecionado', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     // o selecionado na lista é o 3, mas o modal aberto é o do diário 5
     await result.current.removerDiario({ id: 5 });
     expect(excluirDiario).toHaveBeenCalledWith('1', 5);
   });
 
   it('semDiarioNaoChamaApi', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.removerDiario(null);
     expect(excluirDiario).not.toHaveBeenCalled();
   });
 });
 
-describe('useDiarioF3.removerFoto', () => {
+describe('useDiarioComAcoes.removerFoto', () => {
   it('excluiAFotoDaObraERecarrega', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.removerFoto({ id: 42, legenda: 'Fachada' });
     expect(excluirFoto).toHaveBeenCalledWith('1', 42);
     expect(useDiario.mock.results[0].value.recarregar).toHaveBeenCalled();
   });
 
   it('fotoSemIdNaoChamaApi', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.removerFoto({ legenda: 'sem id' });
     expect(excluirFoto).not.toHaveBeenCalled();
   });

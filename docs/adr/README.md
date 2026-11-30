@@ -25,6 +25,8 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 | [ADR-22](./ADR-22-ports-falam-dto.md) | Ports em `shared` falam em records, não em entidades | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
 | [ADR-23](./ADR-23-lock-otimista-diario.md) | Lock otimista na edição do diário e da ocorrência | Proposto (Cauã), aguarda Thierry | 2026-11-28 |
 | [ADR-24](./ADR-24-confirmacao-sem-window-confirm.md) | Confirmações pelo ConfirmDialog compartilhado, sem `window.confirm` | Proposto (Cauã), aguarda Thierry | 2026-11-30 |
+| [ADR-25](./ADR-25-auditoria-gerada-pelo-dominio.md) | Auditoria gerada pela entidade e um service por agregado no diário | Proposto (Cauã), aguarda Thierry | 2026-11-30 |
+| [ADR-26](./ADR-26-tempo-pelo-clock.md) | Tempo atual sempre pelo `Clock` injetado | Proposto (Cauã), aguarda Thierry | 2026-11-30 |
 
 ## Confirmações (sem ADR novo)
 | Data | Item | Decisão |
@@ -60,6 +62,7 @@ Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 | 2026-11-26 | L33 / diário automático | **Nasce sem descrição**: antes recebia o texto da ocorrência, misturando o resumo do dia com o registro pontual. Equipe presente vazia, clima do payload |
 | 2026-11-27 | L41 / pacote do painel | **Usar camadas do módulo `obra`**: `PainelObraDto` em `br.com.obras.obra.dto` e `PainelObraService` em `br.com.obras.obra.service`; sem subpacote `obra.painel`. RF-73 continua em Detalhe de Obra, distinto de `dashboard`. ADR-13 permanece inalterado; plano L41 ajustado |
 | 2026-11-28 | Permissões / CRIAR x EDITAR | **Ações independentes, sem hierarquia**: ter `CRIAR` não dá `EDITAR`. No Detalhe de Obra, `CRIAR` libera registrar no diário e alocar; `EDITAR` libera parâmetros e status da obra (inclusive cancelar), responsável e encerrar alocação. Uma hierarquia daria a quem só registra o diário o poder de cancelar a obra. Corrigida só a incoerência real: `GET /api/cargos` aceita `CRIAR` **ou** `EDITAR`, porque alocar precisa listar os cargos |
+| 2026-11-30 | Análise de qualidade / renomes e limpeza | **Sem ADR (só nomes e estrutura, sem regra nova)**: `Obra.cadastrar` → `Obra.criar` (convenção `criar(...)`, como `AlocacaoObra`, `RegistroDiario` e `Ocorrencia`); métodos do `ObraService` que devolvem entidade (`obterEntidade`, `alocacaoAtiva`, `alocacoesAtivasPorIds`) passam a package-private; `AtualizarObraDto` recusa `responsavelId` com 400 por `@Null`, como já fazia com `status` (antes era 422 no service); front sem nomes de fase (`useDiarioF3` → `useDiarioComAcoes`, `diarioF3.js` → `diarioFormulario.js`, testes `f3*`/`f4*` renomeados), mural de fotos único e `usePainelObra` com a guarda `vivo` |
 
 | 2026-11-30 | Exclusões no diário (tela) | **A tela exclui nos três níveis do L36** (diário, ocorrência e foto; RF-68, UC21), sempre com confirmação (`ConfirmDialog`, ADR-24) e só para quem tem `DETALHES_OBRA:EXCLUIR` (L51). **Diário:** botão "Excluir diário" no modal de edição; o caso típico é a data errada, que não se edita, e excluir libera a data para um novo diário (índice único parcial do L26). A confirmação avisa que as ocorrências e fotos do dia vão junto (cascata lógica). **Foto:** X no canto, no mural do diário (não no painel, que é só leitura). Corrige o registro anterior do mesmo dia, que dizia que o diário não se excluía pela tela |
 

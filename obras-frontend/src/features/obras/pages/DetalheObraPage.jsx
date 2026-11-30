@@ -13,7 +13,6 @@ import {
 } from '../adapters/adaptarSecoesPainel.js';
 import { paraHeader } from '../api/adaptadores.js';
 import { criarOcorrenciaRapida } from '../api/diarioApi.js';
-import { dataIsoDeHoje } from '../adapters/diarioF3.js';
 import OcorrenciaRapidaModal from '../components/diario/OcorrenciaRapidaModal.jsx';
 import { usePainelObra } from '../hooks/usePainelObra.js';
 import EditarParametrosModal from '../components/EditarParametrosModal.jsx';
@@ -21,10 +20,11 @@ import ObraAcoesMenu from '../components/ObraAcoesMenu.jsx';
 import ClimaDiaCard from '../components/detalhe/ClimaDiaCard.jsx';
 import EquipeResumo from '../components/detalhe/EquipeResumo.jsx';
 import { KpiGrid } from '../components/detalhe/KpiCard.jsx';
-import MuralFotos from '../components/detalhe/MuralFotos.jsx';
+import MuralFotos from '../components/MuralFotos.jsx';
 import ObraHeader from '../components/detalhe/ObraHeader.jsx';
 import OcorrenciasRecentes from '../components/detalhe/OcorrenciasRecentes.jsx';
 import { BOTAO_VERDE } from '../components/detalhe/tokens.js';
+import { hojeIso } from '../../../shared/utils/formatadores.js';
 
 function mensagemFalha(erro) {
   if (erro?.mensagem) return erro.mensagem;
@@ -160,13 +160,13 @@ export default function DetalheObraPage() {
             }
           />
         </div>
-        <MuralFotos obraId={obraId} fotos={fotos} />
+        <MuralFotos obraId={obraId} fotos={fotos} destaque />
       </div>
 
       {/* O modal só pergunta o clima se não houver diário de hoje: o painel informa a data do diário que conhece. */}
       <OcorrenciaRapidaModal
         aberto={novaOcorrencia}
-        data={dataIsoDeHoje()}
+        data={hojeIso()}
         resumos={painel?.clima?.data ? [{ data: painel.clima.data }] : []}
         onFechar={() => setNovaOcorrencia(false)}
         onSalvar={(payload) => criarOcorrenciaRapida(obraId, payload)}

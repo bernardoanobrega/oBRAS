@@ -70,7 +70,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
-        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
+        DiarioService.class, OcorrenciaService.class, FotoService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
 @Testcontainers(disabledWithoutDocker = true)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class OcorrenciaRapidaIntegracaoTest {
@@ -82,6 +82,7 @@ class OcorrenciaRapidaIntegracaoTest {
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @Autowired private DiarioService service;
+    @Autowired private OcorrenciaService ocorrenciaService;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PlatformTransactionManager transacoes;
     @MockBean private ArquivoStorageService storage;
@@ -110,7 +111,7 @@ class OcorrenciaRapidaIntegracaoTest {
     void criaOcorrenciaRapidaComDiarioExistente() {
         long diario = diario(Clima.ENSOLARADO);
 
-        OcorrenciaDto dto = service.ocorrenciaRapida(obra, rapida(null, "Fachada leste", DEZ_HORAS));
+        OcorrenciaDto dto = ocorrenciaService.registrarRapida(obra, rapida(null, "Fachada leste", DEZ_HORAS));
 
         assertAll(
                 () -> assertEquals(diario, dto.diarioId()),
@@ -120,7 +121,7 @@ class OcorrenciaRapidaIntegracaoTest {
 
     @Test
     void criaDiarioQuandoNaoExiste() {
-        OcorrenciaDto dto = service.ocorrenciaRapida(obra, rapida(Clima.CHUVA_FRACA, "Fachada leste", DEZ_HORAS));
+        OcorrenciaDto dto = ocorrenciaService.registrarRapida(obra, rapida(Clima.CHUVA_FRACA, "Fachada leste", DEZ_HORAS));
 
         DiarioDto diario = service.buscar(obra, dto.diarioId());
         assertAll(
@@ -135,7 +136,7 @@ class OcorrenciaRapidaIntegracaoTest {
     @Test
     void exigeClimaQuandoDiarioNaoExiste() {
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
-                () -> service.ocorrenciaRapida(obra, rapida(null, "Sem clima", DEZ_HORAS)));
+                () -> ocorrenciaService.registrarRapida(obra, rapida(null, "Sem clima", DEZ_HORAS)));
 
         assertAll(
                 () -> assertEquals("Clima é obrigatório quando não existe diário no dia", erro.getMessage()),
@@ -148,14 +149,14 @@ class OcorrenciaRapidaIntegracaoTest {
     void ignoraClimaQuandoDiarioExiste() {
         long diario = diario(Clima.ENSOLARADO);
 
-        service.ocorrenciaRapida(obra, rapida(Clima.CHUVA_FORTE, "Céu fechou", DEZ_HORAS));
+        ocorrenciaService.registrarRapida(obra, rapida(Clima.CHUVA_FORTE, "Céu fechou", DEZ_HORAS));
 
         assertEquals("ENSOLARADO", service.buscar(obra, diario).clima(), "um clima por dia (ADR-01)");
     }
 
     @Test
     void categoriaPadraoOutro() {
-        assertEquals("OUTRO", service.ocorrenciaRapida(obra,
+        assertEquals("OUTRO", ocorrenciaService.registrarRapida(obra,
                 rapida(Clima.NUBLADO, "Sem categoria", DEZ_HORAS)).categoria(), "ADR-14");
     }
 
@@ -167,7 +168,7 @@ class OcorrenciaRapidaIntegracaoTest {
                 () -> assertEquals(Set.of("descricao"), camposInvalidos(semDescricao), "DTO barra com 400"),
                 () -> assertEquals("Descrição da ocorrência é obrigatória",
                         assertThrows(RegraNegocioException.class,
-                                () -> service.ocorrenciaRapida(obra, semDescricao)).getMessage(),
+                                () -> ocorrenciaService.registrarRapida(obra, semDescricao)).getMessage(),
                         "se o DTO for contornado, o domínio barra com 422"),
                 () -> assertEquals(0L, diariosDaObra(), "e o diário automático é desfeito junto")
         );
@@ -176,7 +177,7 @@ class OcorrenciaRapidaIntegracaoTest {
     @Test
     void autorEDataHoraSaoDoMomento() {
         LocalDateTime antes = LocalDateTime.now();
-        OcorrenciaDto dto = service.ocorrenciaRapida(obra,
+        OcorrenciaDto dto = ocorrenciaService.registrarRapida(obra,
                 new NovaOcorrenciaRapidaDto(LocalDate.now(), Clima.ENSOLARADO, null, "Agora", null));
         LocalDateTime depois = LocalDateTime.now();
 
@@ -189,7 +190,7 @@ class OcorrenciaRapidaIntegracaoTest {
 
     @Test
     void auditaCriacao() {
-        OcorrenciaDto dto = service.ocorrenciaRapida(obra, rapida(Clima.NUBLADO, "Auditada", DEZ_HORAS));
+        OcorrenciaDto dto = ocorrenciaService.registrarRapida(obra, rapida(Clima.NUBLADO, "Auditada", DEZ_HORAS));
 
         assertAll(
                 () -> assertEquals(List.of("CRIACAO"), acoesAuditadas(dto.diarioId()), "diário automático"),
@@ -205,7 +206,7 @@ class OcorrenciaRapidaIntegracaoTest {
     @Test
     void transacaoUnicaDesfazDiarioSeOcorrenciaFalhar() {
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
-                () -> service.ocorrenciaRapida(obra, rapida(Clima.NUBLADO, "Sem horário", null)));
+                () -> ocorrenciaService.registrarRapida(obra, rapida(Clima.NUBLADO, "Sem horário", null)));
 
         assertAll(
                 () -> assertEquals("A ocorrência deve ser do mesmo dia do diário", erro.getMessage()),
@@ -237,7 +238,7 @@ class OcorrenciaRapidaIntegracaoTest {
             assertTrue(diarioCriado.await(10, SECONDS), "A criou o diário (ainda sem confirmar)");
 
             Future<OcorrenciaDto> b = threads.submit(() -> comUsuario(() ->
-                    service.ocorrenciaRapida(obra, rapida(Clima.CHUVA_FORTE, "Registro de B", DEZ_HORAS))));
+                    ocorrenciaService.registrarRapida(obra, rapida(Clima.CHUVA_FORTE, "Registro de B", DEZ_HORAS))));
             aguardarBloqueioNoBanco(b);
             liberarA.countDown();
 

@@ -21,7 +21,7 @@ class ParalisacaoTest {
 
     private final Ocorrencia ocorrencia = Ocorrencia.criar(
         Auditavel.novo(), diarioDoDia(INICIO), 7L,
-        INICIO, CategoriaOcorrencia.INTEMPERIE, "Chuva forte parou a concretagem"
+        INICIO, CategoriaOcorrencia.INTEMPERIE, "Chuva forte parou a concretagem", INICIO
     );
 
     @Test

@@ -61,6 +61,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class, DiarioService.class,
+        OcorrenciaService.class, FotoService.class,
         DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
 @Testcontainers(disabledWithoutDocker = true)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -73,6 +74,7 @@ class LockOtimistaIntegracaoTest {
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @Autowired private DiarioService service;
+    @Autowired private OcorrenciaService ocorrenciaService;
     @Autowired private JdbcTemplate jdbc;
     @MockBean private ArquivoStorageService storage;
     @MockBean private AutorizacaoPort autorizacao;
@@ -171,8 +173,8 @@ class LockOtimistaIntegracaoTest {
     void edicaoDaOcorrenciaComVersaoDesatualizadaEhRecusadaENaoApagaAOutra() {
         OcorrenciaDto lidaPorAmbos = ocorrencia(null);
 
-        service.editarOcorrencia(obra, lidaPorAmbos.id(), alterar("Edição de B", null, lidaPorAmbos.versao()));
-        assertThrows(OptimisticLockingFailureException.class, () -> service.editarOcorrencia(obra,
+        ocorrenciaService.editar(obra, lidaPorAmbos.id(), alterar("Edição de B", null, lidaPorAmbos.versao()));
+        assertThrows(OptimisticLockingFailureException.class, () -> ocorrenciaService.editar(obra,
                 lidaPorAmbos.id(), alterar("Edição de A", null, lidaPorAmbos.versao())));
 
         assertEquals("Edição de B", jdbc.queryForObject(
@@ -185,14 +187,14 @@ class LockOtimistaIntegracaoTest {
         ParalisacaoDto manha = new ParalisacaoDto(DEZ_HORAS, DEZ_HORAS.plusHours(2));
         OcorrenciaDto criada = ocorrencia(manha);
 
-        OcorrenciaDto editada = service.editarOcorrencia(obra, criada.id(),
+        OcorrenciaDto editada = ocorrenciaService.editar(obra, criada.id(),
                 alterar("Chuva", new ParalisacaoDto(DEZ_HORAS, DEZ_HORAS.plusHours(5)), criada.versao()));
 
         assertAll(
                 () -> assertNotEquals(criada.versao(), editada.versao(), "versão mudou"),
                 () -> assertEquals(versaoNoBanco("ocorrencia", criada.id()), editada.versao(),
                         "a versão devolvida é a do banco, não uma que só mudaria no commit"),
-                () -> assertThrows(OptimisticLockingFailureException.class, () -> service.editarOcorrencia(
+                () -> assertThrows(OptimisticLockingFailureException.class, () -> ocorrenciaService.editar(
                         obra, criada.id(), alterar("Chuva", manha, criada.versao())),
                         "quem leu antes da mudança de paralisação leva 409")
         );
@@ -202,7 +204,7 @@ class LockOtimistaIntegracaoTest {
 
     private OcorrenciaDto ocorrencia(ParalisacaoDto paralisacao) {
         long diario = service.criar(obra, new NovoDiarioDto(DIA, Clima.CHUVA_FORTE, "Dia", Set.of())).id();
-        return service.adicionarOcorrencia(obra, diario,
+        return ocorrenciaService.adicionar(obra, diario,
                 new NovaOcorrenciaDto(CategoriaOcorrencia.INTEMPERIE, "Chuva", DEZ_HORAS, paralisacao));
     }
 

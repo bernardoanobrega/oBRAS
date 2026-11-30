@@ -1,4 +1,4 @@
-import { CLIMAS } from './diarioF3.js';
+import { CLIMAS } from './diarioFormulario.js';
 
 export function validarDiario(formulario) {
   const erros = {};

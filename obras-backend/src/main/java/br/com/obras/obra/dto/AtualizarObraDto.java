@@ -8,6 +8,10 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
+/**
+ * Edição dos parâmetros da obra. {@code responsavelId} e {@code status} existem só para serem
+ * recusados com 400 se o cliente os enviar: cada um muda pela própria rota.
+ */
 public record AtualizarObraDto(
     @NotBlank(message = "O nome da obra é obrigatório")
     @Size(max = 200, message = "O nome deve ter no máximo 200 caracteres")
@@ -32,6 +36,7 @@ public record AtualizarObraDto(
     @Size(max = 50, message = "A ART deve ter no máximo 50 caracteres")
     String art,
 
+    @Null(message = "O responsável é definido por uma ação própria, não na edição")
     Long responsavelId,
 
     @Null(message = "status só muda por transição")

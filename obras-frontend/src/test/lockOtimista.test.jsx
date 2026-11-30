@@ -15,7 +15,7 @@ vi.mock('../features/obras/api/useDiario.js', () => ({ useDiario: vi.fn() }));
 
 import { criarDiario, criarOcorrencia, editarDiario, editarOcorrencia } from '../features/obras/api/diarioApi.js';
 import { useDiario } from '../features/obras/api/useDiario.js';
-import { MENSAGEM_CONFLITO, useDiarioF3 } from '../features/obras/hooks/useDiarioF3.js';
+import { MENSAGEM_CONFLITO, useDiarioComAcoes } from '../features/obras/hooks/useDiarioComAcoes.js';
 import { mensagemErro } from '../shared/api/http.js';
 
 const FORM = { data: '2026-11-18', clima: 'NUBLADO', descricao: 'Concretagem', equipePresenteIds: [] };
@@ -44,25 +44,25 @@ afterEach(cleanup);
 
 describe('lock otimista no diário (ADR-23)', () => {
   it('editarDiarioEnviaAVersaoLida', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.salvarDiario(FORM, { id: 3, versao: 4 });
     expect(editarDiario).toHaveBeenCalledWith('1', 3, expect.objectContaining({ clima: 'NUBLADO', versao: 4 }));
   });
 
   it('criarDiarioNaoEnviaVersao', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.salvarDiario(FORM, null);
     expect(criarDiario.mock.calls[0][1]).not.toHaveProperty('versao');
   });
 
   it('editarOcorrenciaEnviaAVersaoLida', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.salvarOcorrencia(OCORRENCIA, { id: 7, versao: 1 });
     expect(editarOcorrencia).toHaveBeenCalledWith('1', 7, expect.objectContaining({ descricao: 'Fachada', versao: 1 }));
   });
 
   it('criarOcorrenciaNaoEnviaVersao', async () => {
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
     await result.current.salvarOcorrencia(OCORRENCIA, null);
     expect(criarOcorrencia.mock.calls[0][2]).not.toHaveProperty('versao');
   });
@@ -70,7 +70,7 @@ describe('lock otimista no diário (ADR-23)', () => {
   it('conflito409RecarregaEAvisaOQueFazer', async () => {
     editarDiario.mockRejectedValueOnce(conflito());
     editarOcorrencia.mockRejectedValueOnce(conflito());
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
 
     const erroDiario = await result.current.salvarDiario(FORM, { id: 3, versao: 4 }).catch((e) => e);
     const erroOcorrencia = await result.current.salvarOcorrencia(OCORRENCIA, { id: 7, versao: 1 }).catch((e) => e);
@@ -83,7 +83,7 @@ describe('lock otimista no diário (ADR-23)', () => {
   it('outroErroNaoRecarregaNemTrocaMensagem', async () => {
     const erro422 = Object.assign(new Error('422'), { response: { status: 422, data: { mensagem: 'Clima obrigatório' } } });
     editarDiario.mockRejectedValueOnce(erro422);
-    const { result } = renderHook(() => useDiarioF3('1'));
+    const { result } = renderHook(() => useDiarioComAcoes('1'));
 
     const erro = await result.current.salvarDiario(FORM, { id: 3, versao: 4 }).catch((e) => e);
 
@@ -92,7 +92,7 @@ describe('lock otimista no diário (ADR-23)', () => {
   });
 
   it('normalizarMantemAVersaoDoDiarioEDasOcorrencias', async () => {
-    const { normalizarDiarioDto } = await import('../features/obras/adapters/diarioF3.js');
+    const { normalizarDiarioDto } = await import('../features/obras/adapters/diarioFormulario.js');
     const d = normalizarDiarioDto({ id: 3, versao: 4, equipePresente: [], ocorrencias: [{ id: 7, versao: 1 }] });
     expect(d.versao).toBe(4);
     expect(d.ocorrencias[0].versao).toBe(1);

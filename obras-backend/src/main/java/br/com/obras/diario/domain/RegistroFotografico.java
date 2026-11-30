@@ -1,6 +1,8 @@
 package br.com.obras.diario.domain;
 
+import br.com.obras.auditoria.domain.AcaoAuditoria;
 import br.com.obras.auditoria.domain.Auditavel;
+import br.com.obras.auditoria.domain.RegistroAuditoria;
 import br.com.obras.shared.exception.RegraNegocioException;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -38,7 +40,8 @@ public class RegistroFotografico {
         Auditavel auditavel,
         Ocorrencia ocorrencia,
         String arquivo,
-        String legenda
+        String legenda,
+        LocalDateTime agora
     ) {
         if (ocorrencia == null) {
             throw new RegraNegocioException("Foto precisa estar vinculada a uma ocorrência");
@@ -51,7 +54,13 @@ public class RegistroFotografico {
         f.ocorrencia = ocorrencia;
         f.arquivo = arquivo;
         f.legenda = legenda;
-        f.dataEnvio = LocalDateTime.now();
+        f.dataEnvio = agora;
         return f;
+    }
+
+    /** Exclusão lógica: marca o auditável da foto e devolve o registro EXCLUSAO (ADR-25). */
+    public RegistroAuditoria excluir(Long usuarioId, LocalDateTime agora) {
+        auditavel.excluir();
+        return auditavel.registrar(AcaoAuditoria.EXCLUSAO, usuarioId, null, agora);
     }
 }

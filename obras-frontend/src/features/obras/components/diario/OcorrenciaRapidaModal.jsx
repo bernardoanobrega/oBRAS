@@ -4,15 +4,16 @@ import Input from '../../../../shared/components/ui/Input.jsx';
 import Modal from '../../../../shared/components/ui/Modal.jsx';
 import TextArea from '../../../../shared/components/ui/TextArea.jsx';
 import { estadoDoErro } from '../../adapters/estadoDoErro.js';
-import { CLIMAS, dataIsoDeHoje, temDiarioParaData } from '../../adapters/diarioF3.js';
+import { CLIMAS, temDiarioParaData } from '../../adapters/diarioFormulario.js';
 import { CATEGORIAS, payloadOcorrenciaRapida, validarOcorrenciaRapida } from '../../adapters/validarOcorrencia.js';
 import ErroFormulario from './ErroFormulario.jsx';
+import { hojeIso } from '../../../../shared/utils/formatadores.js';
 
 const CAMPO = 'min-h-[44px] w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none md:min-h-[36px]';
 
 export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = [], onFechar, onSalvar, onSalvo }) {
   const [form, setForm] = useState(() => ({
-    data: data || dataIsoDeHoje(),
+    data: data || hojeIso(),
     descricao: '',
     categoria: '',
     clima: '',
@@ -23,11 +24,11 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
   const [enviando, setEnviando] = useState(false);
   const requerClima = !temDiarioParaData(resumos, form.data);
   // ADR-18: fora de hoje, "agora" cairia em outro dia, então a hora real é obrigatória
-  const requerHora = String(form.data).slice(0, 10) !== dataIsoDeHoje();
+  const requerHora = String(form.data).slice(0, 10) !== hojeIso();
 
   useEffect(() => {
     if (!aberto) return;
-    setForm({ data: data || dataIsoDeHoje(), descricao: '', categoria: '', clima: '', hora: '' });
+    setForm({ data: data || hojeIso(), descricao: '', categoria: '', clima: '', hora: '' });
     setErros({});
     setErroGeral(null);
   }, [aberto, data]);

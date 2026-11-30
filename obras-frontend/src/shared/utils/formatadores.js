@@ -40,3 +40,11 @@ export function formatarDataHoraIso(v) {
   const [hora, minuto] = partes.horaIso.split(':');
   return hora && minuto ? `${partes.data} · ${hora}:${minuto}` : partes.data;
 }
+
+/** Data de hoje no fuso do navegador, em ISO (aaaa-mm-dd), para comparar com as datas da API. */
+export function hojeIso(agora = new Date()) {
+  const ano = agora.getFullYear();
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}

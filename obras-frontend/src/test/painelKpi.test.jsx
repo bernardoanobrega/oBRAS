@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { KpiGrid } from '../features/obras/components/detalhe/KpiCard.jsx';
-import MuralFotos from '../features/obras/components/detalhe/MuralFotos.jsx';
+import MuralFotos from '../features/obras/components/MuralFotos.jsx';
 import { adaptarFotosPainel } from '../features/obras/adapters/adaptarSecoesPainel.js';
 import { painelComDados, painelComNulos } from '../features/obras/fixtures/painel.fixture.js';
 
-describe('KPIs e fotos no SSR F4', () => {
+describe('KPIs e fotos do painel no SSR', () => {
   it('fonteSimuladoEhVisivel', () => {
     const markup = renderToStaticMarkup(React.createElement(KpiGrid, { kpis: painelComDados.kpis }));
     expect(markup).toContain('SIMULADO');

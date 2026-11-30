@@ -20,7 +20,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,10 +56,15 @@ class AlocacaoObraServiceTest {
     private final Long usuario = USUARIO_ID;
     private final Long cargo = CARGO_ID;
 
+    /** Relógio fixo (ADR-26): o teste não depende do dia nem do fuso da máquina. */
+    private static final LocalDate HOJE = LocalDate.of(2026, 6, 15);
+    private static final Clock CLOCK = Clock.fixed(
+            HOJE.atTime(10, 0).atZone(ZoneId.of("America/Sao_Paulo")).toInstant(), ZoneId.of("America/Sao_Paulo"));
+
     @BeforeEach
     void setup() {
         service = new AlocacaoObraService(obras, alocacoes, usuarios, cargos,
-                new AlocacaoObraMapper(), new EquipeDados(usuarios, cargos));
+                new AlocacaoObraMapper(), new EquipeDados(usuarios, cargos), CLOCK);
 
         when(obras.obterEntidade(anyLong())).thenReturn(obra);
         when(usuarios.estaAtivo(USUARIO_ID)).thenReturn(true);
@@ -74,7 +81,7 @@ class AlocacaoObraServiceTest {
         assertAll(
                 () -> assertEquals("Ana", dto.nome()),
                 () -> assertEquals(List.of(CARGO_ID), dto.cargos().stream().map(c -> c.id()).toList()),
-                () -> assertTrue(dto.dataInicio().equals(LocalDate.now()))
+                () -> assertTrue(dto.dataInicio().equals(HOJE))
         );
     }
 
@@ -121,7 +128,7 @@ class AlocacaoObraServiceTest {
 
         ArgumentCaptor<AlocacaoObra> captor = ArgumentCaptor.forClass(AlocacaoObra.class);
         org.mockito.Mockito.verify(alocacoes).saveAndFlush(captor.capture());
-        assertEquals(LocalDate.now(), captor.getValue().getDataInicio());
+        assertEquals(HOJE, captor.getValue().getDataInicio());
     }
 
     @Test
@@ -145,7 +152,7 @@ class AlocacaoObraServiceTest {
         ArgumentCaptor<AlocacaoObra> captor = ArgumentCaptor.forClass(AlocacaoObra.class);
         org.mockito.Mockito.verify(alocacoes).save(captor.capture());
         assertAll(
-                () -> assertEquals(LocalDate.now(), captor.getValue().getDataFim()),
+                () -> assertEquals(HOJE, captor.getValue().getDataFim()),
                 () -> org.junit.jupiter.api.Assertions.assertFalse(captor.getValue().estaAtiva())
         );
     }
@@ -172,7 +179,7 @@ class AlocacaoObraServiceTest {
     @Test
     void novaAlocacaoAposEncerramentoEhPermitida() {
         AlocacaoObra encerrada = alocacaoAtiva();
-        encerrada.encerrar(LocalDate.now());
+        encerrada.encerrar(HOJE);
         when(alocacoes.buscarAtiva(OBRA_ID, 100L)).thenReturn(Optional.empty());
 
         AlocacaoObraDto nova = service.alocar(OBRA_ID, nova(Set.of(CARGO_ID)));
