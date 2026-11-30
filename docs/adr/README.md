@@ -1,7 +1,7 @@
 # ADRs: Architecture Decision Records
 
 Registro das decisões de arquitetura e de escopo do módulo Detalhe de Obra.
-Os ADR-01 a ADR-11 estão no `PLANO.md`, seção 3; o índice de status está em [`../plano/L01-premissas-adrs.md`](../plano/L01-premissas-adrs.md).
+Os ADR-01 a ADR-11 estão no `PLANO.md`, seção 3; o índice de status está em [`00-premissas-adrs.md`](00-premissas-adrs.md).
 Os ADRs a partir do 12 ficam nesta pasta, um arquivo por decisão.
 
 ## Regras (conforme L01, seção 3)

@@ -39,15 +39,15 @@ O texto de ADR-01 a ADR-11 fica no `PLANO.md` §3; de ADR-12 em diante, em `docs
 | ADR-09 — Permissões e mobile desde as primeiras fases | Aceito | ADR-11 registra a exceção explícita para criação sem `obraId`. |
 | ADR-10 — Cortes de escopo do mockup | Aceito | Sem contradição com a seção 10. |
 | [ADR-11 — Criação de obra exige permissão global](../../PLANO.md#adr-11--criação-de-obra-exige-permissão-global) | Aceito | Exceção ao ADR-09; criador não recebe acesso automático. Pendência residual de permissão global por cargo vai para F6/L51. |
-| [ADR-12 — RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03](../adr/ADR-12-rf70-modulo-usuarios.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-13 — Painel da obra agrega dados de outros módulos via ports](../adr/ADR-13-painel-agrega-modulos.md) | Aceito | Aprovado em 2026-11-27; inalterado. |
-| [ADR-14 — Ocorrência rápida: categoria opcional com padrão `OUTRO`](../adr/ADR-14-categoria-padrao-ocorrencia-rapida.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-15 — V5_1: integridade entre obras no diário e exclusão física em cascata](../adr/ADR-15-v5-integridade-obra-diario.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-16 — Conversão entidade → DTO em classe mapper](../adr/ADR-16-mapper-entidade-dto.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-17 — DTOs do diário expõem nome da equipe presente e do autor](../adr/ADR-17-diario-expoe-nomes.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-18 — Ocorrência sempre no mesmo dia do diário](../adr/ADR-18-ocorrencia-mesmo-dia-diario.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-19 — Ocorrência rápida em corrida: vincular ao diário já criado](../adr/ADR-19-corrida-ocorrencia-rapida.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
-| [ADR-20 — ART do responsável técnico como texto na obra](../adr/ADR-20-art-texto-na-obra.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-12 — RF-70 pertence ao módulo Usuários; acesso por obra é RNF-03](ADR-12-rf70-modulo-usuarios.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-13 — Painel da obra agrega dados de outros módulos via ports](ADR-13-painel-agrega-modulos.md) | Aceito | Aprovado em 2026-11-27; inalterado. |
+| [ADR-14 — Ocorrência rápida: categoria opcional com padrão `OUTRO`](ADR-14-categoria-padrao-ocorrencia-rapida.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-15 — V5_1: integridade entre obras no diário e exclusão física em cascata](ADR-15-v5-integridade-obra-diario.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-16 — Conversão entidade → DTO em classe mapper](ADR-16-mapper-entidade-dto.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-17 — DTOs do diário expõem nome da equipe presente e do autor](ADR-17-diario-expoe-nomes.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-18 — Ocorrência sempre no mesmo dia do diário](ADR-18-ocorrencia-mesmo-dia-diario.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-19 — Ocorrência rápida em corrida: vincular ao diário já criado](ADR-19-corrida-ocorrencia-rapida.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
+| [ADR-20 — ART do responsável técnico como texto na obra](ADR-20-art-texto-na-obra.md) | Aceito | Aprovado por Thierry e Cauã em 2026-11-28. |
 
 ## 5. Premissas
 
@@ -122,9 +122,9 @@ Vale o critério da seção 3: ADR novo, com motivo, impacto e referência ao AD
 
 ## 11. Evidência
 
-- Este documento: `docs/plano/L01-premissas-adrs.md`.
+- Este documento: `docs/adr/00-premissas-adrs.md` (antes em `docs/plano/L01-premissas-adrs.md`).
 - `PLANO.md`: ADR-11 na §3, autorização de criação na §4.5, contrato na §6.1, §2 corrigida, §11 atualizada e cabeçalho na versão 3.
-- Lote: `docs/plano/lotes/L01-premissas-adrs.md` aponta para este documento.
+- Lote: `docs/plano/lotes/L01-premissas-adrs.md` (removido do repositório na reorganização da documentação; consultar o histórico do Git).
 - Lote documental: sem `mvn test` ou `npm test`; a verificação é revisão cruzada contra `PLANO.md` §3, §10 e §11.
 
 ## 12. Fora da L01
