@@ -4,6 +4,7 @@ import Button from '../../../shared/components/ui/Button.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import EmptyState from '../../../shared/components/feedback/EmptyState.jsx';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import { mensagemErro, requisicaoCancelada } from '../../../shared/api/http.js';
 import { usePermissao } from '../../../shared/auth/usePermissao.js';
 import {
@@ -55,6 +56,7 @@ export default function PainelCronograma({ obraId }) {
   const [faseSelecionada, setFaseSelecionada] = useState('');
   const [mostrarTodas, setMostrarTodas] = useState(false);
   const [versaoMedicoes, setVersaoMedicoes] = useState(0);
+  const confirmar = useConfirmar();
 
   const hoje = useMemo(() => hojeIso(), []);
   const pode = useCallback((acao) => podeNoSistema(MODULO, acao), [podeNoSistema]);
@@ -110,10 +112,14 @@ export default function PainelCronograma({ obraId }) {
     }
   }
 
-  function cancelarDoCronograma() {
-    const mensagem =
-      'Cancelar este cronograma? As fases não concluídas serão canceladas e ele não poderá mais ser alterado.';
-    if (window.confirm(mensagem)) executar(() => cancelarCronograma(obraId));
+  async function cancelarDoCronograma() {
+    const ok = await confirmar({
+      titulo: 'Cancelar cronograma?',
+      mensagem: 'As fases não concluídas serão canceladas e o cronograma não poderá mais ser alterado.',
+      textoConfirmar: 'Cancelar cronograma',
+      perigo: true,
+    });
+    if (ok) executar(() => cancelarCronograma(obraId));
   }
 
   if (erro) return <ErrorState mensagem={erro} onTentarNovamente={() => carregar()} />;
@@ -169,20 +175,28 @@ export default function PainelCronograma({ obraId }) {
     if (editavel && pode('EXCLUIR')) {
       acoes.push({
         rotulo: 'Cancelar fase',
-        aoClicar: () => {
-          if (window.confirm(`Cancelar a fase ${fase.codigo} - ${fase.nome}?`)) {
-            executar(() => cancelarFase(obraId, fase.id));
-          }
+        aoClicar: async () => {
+          const ok = await confirmar({
+            titulo: 'Cancelar fase?',
+            mensagem: `A fase ${fase.codigo} - ${fase.nome} será cancelada.`,
+            textoConfirmar: 'Cancelar fase',
+            perigo: true,
+          });
+          if (ok) executar(() => cancelarFase(obraId, fase.id));
         },
         desabilitada: faseEncerrada(fase),
         dica: faseEncerrada(fase) ? 'Fase concluída ou já cancelada' : undefined,
       });
       acoes.push({
         rotulo: 'Remover fase',
-        aoClicar: () => {
-          if (window.confirm(`Remover a fase ${fase.codigo} - ${fase.nome}?`)) {
-            executar(() => removerFase(obraId, fase.id));
-          }
+        aoClicar: async () => {
+          const ok = await confirmar({
+            titulo: 'Remover fase?',
+            mensagem: `A fase ${fase.codigo} - ${fase.nome} será removida do cronograma.`,
+            textoConfirmar: 'Remover fase',
+            perigo: true,
+          });
+          if (ok) executar(() => removerFase(obraId, fase.id));
         },
         desabilitada: !podeRemover(fase),
         dica: podeRemover(fase) ? undefined : 'Só fases não iniciadas podem ser removidas',

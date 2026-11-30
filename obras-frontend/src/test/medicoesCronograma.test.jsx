@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../features/cronograma/api/cronogramaApi.js', () => ({
@@ -14,6 +14,7 @@ import {
   rejeitarMedicao,
 } from '../features/cronograma/api/cronogramaApi.js';
 import MedicoesCronograma from '../features/cronograma/components/MedicoesCronograma.jsx';
+import { ConfirmacaoProvider } from '../shared/components/feedback/Confirmacao.jsx';
 
 const PENDENTE = {
   id: 1,
@@ -39,16 +40,19 @@ const REJEITADA = {
   motivoRejeicao: 'Quantidade acima do executado',
 };
 
+// o "Aprovar" pede confirmação pelo ConfirmDialog (ADR-24), que vem do provider
 const renderizar = (props = {}) =>
   render(
-    <MedicoesCronograma
-      obraId={4}
-      versao={0}
-      podeRegistrar
-      podeAvaliar
-      onRegistrar={vi.fn()}
-      {...props}
-    />,
+    <ConfirmacaoProvider>
+      <MedicoesCronograma
+        obraId={4}
+        versao={0}
+        podeRegistrar
+        podeAvaliar
+        onRegistrar={vi.fn()}
+        {...props}
+      />
+    </ConfirmacaoProvider>,
   );
 
 afterEach(() => {
@@ -83,13 +87,25 @@ describe('MedicoesCronograma', () => {
   it('dado um clique em Aprovar e a confirmação, então aprova e recarrega a lista', async () => {
     listarMedicoes.mockResolvedValue([PENDENTE]);
     aprovarMedicao.mockResolvedValue({ ...PENDENTE, status: 'APROVADA' });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     renderizar();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Aprovar' }));
+    const dialogo = await screen.findByRole('dialog', { name: 'Aprovar medição?' });
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Aprovar medição' }));
 
     await waitFor(() => expect(aprovarMedicao).toHaveBeenCalledWith(4, 1));
     await waitFor(() => expect(listarMedicoes).toHaveBeenCalledTimes(2));
+  });
+
+  it('dado um clique em Aprovar e Voltar na confirmação, então não aprova', async () => {
+    listarMedicoes.mockResolvedValue([PENDENTE]);
+    renderizar();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Aprovar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Voltar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Aprovar medição?' })).toBeNull());
+    expect(aprovarMedicao).not.toHaveBeenCalled();
   });
 
   it('dado a rejeição com motivo, então envia o motivo ao backend', async () => {

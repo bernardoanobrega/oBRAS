@@ -27,6 +27,7 @@ import Modal from '../../../shared/components/ui/Modal.jsx';
 import Badge from '../../../shared/components/ui/Badge.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import Can from '../../../shared/auth/Can.jsx';
 import { mensagemErro } from '../../../shared/api/http.js';
 import { formatarData, formatarDataHora, formatarMoeda } from '../../../shared/utils/formatadores.js';
@@ -91,6 +92,7 @@ const COLUNAS_KANBAN = [
 export default function ComprasPage() {
   const { obraId } = useParams();
   const [pedidos, setPedidos] = useState(null);
+  const confirmar = useConfirmar();
   const [fornecedores, setFornecedores] = useState([]);
   const [materiais, setMateriais] = useState([]);
   const [exibirCancelados, setExibirCancelados] = useState(false);
@@ -270,7 +272,13 @@ export default function ComprasPage() {
   }
 
   async function handleCancelarPedido() {
-    if (!window.confirm(`Cancelar o pedido #${pedidoDetalhe.id}?`)) return;
+    const ok = await confirmar({
+      titulo: 'Cancelar pedido?',
+      mensagem: `O pedido #${pedidoDetalhe.id} será cancelado.`,
+      textoConfirmar: 'Cancelar pedido',
+      perigo: true,
+    });
+    if (!ok) return;
     setErroDetalhe(null);
     try {
       const atualizado = await cancelarPedidoCompra(obraId, pedidoDetalhe.id);

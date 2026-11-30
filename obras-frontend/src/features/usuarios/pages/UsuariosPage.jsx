@@ -5,6 +5,7 @@ import Badge from '../../../shared/components/ui/Badge.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import Can from '../../../shared/auth/Can.jsx';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import EmptyState from '../../../shared/components/feedback/EmptyState.jsx';
 import { mensagemErro } from '../../../shared/api/http.js';
 import { formatarDataHora } from '../../../shared/utils/formatadores.js';
@@ -17,6 +18,7 @@ export default function UsuariosPage() {
   const [erro, setErro] = useState(null);
   const [form, setForm] = useState({ aberto: false, usuario: null });
   const [permissoes, setPermissoes] = useState(null);
+  const confirmar = useConfirmar();
 
   const carregar = useCallback(async () => {
     setErro(null);
@@ -30,7 +32,13 @@ export default function UsuariosPage() {
   useEffect(() => { carregar(); }, [carregar]);
 
   async function desativar(u) {
-    if (!window.confirm(`Desativar ${u.nome}? O usuário não poderá mais entrar, mas o histórico é mantido.`)) return;
+    const ok = await confirmar({
+      titulo: 'Desativar usuário?',
+      mensagem: `${u.nome} não poderá mais entrar, mas o histórico é mantido.`,
+      textoConfirmar: 'Desativar usuário',
+      perigo: true,
+    });
+    if (!ok) return;
     try {
       await desativarUsuario(u.id);
       carregar();
