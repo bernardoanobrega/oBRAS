@@ -133,11 +133,13 @@ describe('ocorrências na tela', () => {
     );
     expect(html).toContain('Editar ocorrência');
     expect(html).toContain('Ocorrência real');
-    expect(html).toContain('value="2026-11-18T10:30"');
+    expect(html).toContain('value="10:30"');
+    expect(html).toContain('type="time"');
+    expect(html).not.toContain('Data e hora');
     expect(html).toContain('Logística');
   });
 
-  it('edicaoForaDeHojeExigeDataHora', () => {
+  it('edicaoForaDeHojeExigeHora', () => {
     const html = renderToStaticMarkup(
       <OcorrenciaFormModal
         aberto
@@ -147,7 +149,7 @@ describe('ocorrências na tela', () => {
         onSalvar={async () => {}}
       />,
     );
-    expect(html).toContain('Data e hora *');
+    expect(html).toContain('Hora *');
   });
 
   it('erroDoBackendEhExibido', () => {
@@ -211,7 +213,10 @@ describe('ocorrência rápida', () => {
       />,
     );
     expect(html).not.toContain('id="rapida-clima"');
-    expect(html).toContain('Data e hora *');
+    // um só campo de dia ("Data") e um só de horário ("Hora"): sem "Data e hora" repetindo o dia
+    expect(html).toContain('Hora *');
+    expect(html).toContain('id="rapida-hora"');
+    expect(html).not.toContain('datetime-local');
     expect(html).toContain('value="OUTRO"');
   });
 });
