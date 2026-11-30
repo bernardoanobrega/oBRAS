@@ -168,6 +168,18 @@ describe('botão de ocorrência na página (auditoria L39)', () => {
     expect(html).not.toContain('Ocorrência rápida');
   });
 
+  it('novaOcorrenciaFicaNoCardDeOcorrenciasERespeitaPermissao', () => {
+    const html = renderPagina();
+    const card = html.match(/<section[^>]*aria-labelledby="t-ocorrencias-diario"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(card).toContain('Registro de ocorrências e imprevistos');
+    expect(contar(card)).toBe(1);
+    // o topo do diário fica só com o que é do diário inteiro
+    expect(html.slice(0, html.indexOf('t-ocorrencias-diario'))).not.toMatch(/>Nova ocorrência</);
+
+    usePermissao.mockReturnValue({ pode: () => false, carregando: false });
+    expect(contar(renderPagina())).toBe(0);
+  });
+
   it('umSoNovaOcorrenciaSemDiario', () => {
     useDiario.mockReturnValue({
       resumos: [], diario: null, selecionadoId: null, carregando: false, erro: null,

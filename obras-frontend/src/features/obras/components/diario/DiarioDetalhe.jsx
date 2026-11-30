@@ -62,9 +62,6 @@ export default function DiarioDetalhe({
           <Can modulo="DETALHES_OBRA" acao="EDITAR" obraId={obraId}>
             <Button type="button" variante="secundario" onClick={() => onEditar?.(diario)}>Editar diário</Button>
           </Can>
-          <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={obraId}>
-            <Button type="button" onClick={onNovaOcorrencia}>Nova ocorrência</Button>
-          </Can>
         </div>
       </div>
       <ErroFormulario erroGeral={erroAcao} />
@@ -72,6 +69,11 @@ export default function DiarioDetalhe({
       <OcorrenciaList
         obraId={obraId}
         ocorrencias={diario.ocorrencias}
+        acao={
+          <Can modulo="DETALHES_OBRA" acao="CRIAR" obraId={obraId}>
+            <Button type="button" onClick={onNovaOcorrencia}>Nova ocorrência</Button>
+          </Can>
+        }
         onEditar={onEditarOcorrencia}
         onExcluir={onExcluirOcorrencia}
         onRecarregar={onRecarregar}
