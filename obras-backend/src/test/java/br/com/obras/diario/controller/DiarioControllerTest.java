@@ -8,6 +8,8 @@ import br.com.obras.diario.dto.FotoDto;
 import br.com.obras.diario.dto.MembroDiarioDto;
 import br.com.obras.diario.dto.OcorrenciaDto;
 import br.com.obras.diario.service.DiarioService;
+import br.com.obras.diario.service.FotoService;
+import br.com.obras.diario.service.OcorrenciaService;
 import br.com.obras.shared.exception.RecursoNaoEncontradoException;
 import br.com.obras.shared.exception.RegraNegocioException;
 import br.com.obras.shared.security.JwtService;
@@ -65,7 +67,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * JSON e GlobalExceptionHandler); o service e a permissão são mocks. A regra de
  * negócio e o isolamento real entre obras estão provados nos testes do service.
  */
-@WebMvcTest(controllers = DiarioController.class)
+@WebMvcTest(controllers = {DiarioController.class, OcorrenciaController.class, FotoController.class})
 @Import(SecurityConfig.class)
 @TestPropertySource(properties = "app.cors.allowed-origins=http://localhost:5173")
 class DiarioControllerTest {
@@ -92,6 +94,8 @@ class DiarioControllerTest {
 
     @Autowired private MockMvc mvc;
     @MockBean private DiarioService service;
+    @MockBean private OcorrenciaService ocorrenciaService;
+    @MockBean private FotoService fotoService;
     @MockBean(name = "perm") private PermissaoEvaluator perm;
     @MockBean private JwtService jwtService;
 
@@ -100,7 +104,7 @@ class DiarioControllerTest {
     @Test
     void semTokenRetorna401() throws Exception {
         mvc.perform(get(OBRA + "/diarios")).andExpect(status().isUnauthorized());
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     /**
@@ -119,7 +123,7 @@ class DiarioControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
                 .andExpect(jsonPath("$.mensagem").value("Você não tem permissão para esta operação"));
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     static Stream<Arguments> rotasDoContrato() {
@@ -146,7 +150,7 @@ class DiarioControllerTest {
 
         mvc.perform(get(OBRA + "/diarios/1").with(usuarioLogado()))
                 .andExpect(status().isForbidden());
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     @Test
@@ -156,7 +160,7 @@ class DiarioControllerTest {
 
         mvc.perform(get(OBRA + "/diarios/1").with(usuarioLogado()))
                 .andExpect(status().isForbidden());
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     @Test
@@ -178,7 +182,7 @@ class DiarioControllerTest {
 
         mvc.perform(delete(OBRA + "/diarios/1").with(usuarioLogado()))
                 .andExpect(status().isForbidden());
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     /**
@@ -222,7 +226,7 @@ class DiarioControllerTest {
     @Test
     void postOcorrenciaRetorna201() throws Exception {
         permitir("CRIAR");
-        when(service.adicionarOcorrencia(eq(OBRA_ID), eq(1L), any())).thenReturn(ocorrenciaDto());
+        when(ocorrenciaService.adicionar(eq(OBRA_ID), eq(1L), any())).thenReturn(ocorrenciaDto());
 
         mvc.perform(json(post(OBRA + "/diarios/1/ocorrencias"), OCORRENCIA).with(usuarioLogado()))
                 .andExpect(status().isCreated())
@@ -233,8 +237,8 @@ class DiarioControllerTest {
     @Test
     void postOcorrenciaRapidaEFotoRetornam201() throws Exception {
         permitir("CRIAR");
-        when(service.ocorrenciaRapida(eq(OBRA_ID), any())).thenReturn(ocorrenciaDto());
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), isNull()))
+        when(ocorrenciaService.registrarRapida(eq(OBRA_ID), any())).thenReturn(ocorrenciaDto());
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), isNull()))
                 .thenReturn(new FotoDto(30L, 7L, "foto.jpg", null, DEZ_HORAS, "image/jpeg"));
 
         mvc.perform(json(post(OBRA + "/ocorrencias-rapidas"), RAPIDA_SEM_CLIMA).with(usuarioLogado()))
@@ -247,7 +251,7 @@ class DiarioControllerTest {
     @Test
     void uploadJpgValidoRetorna201() throws Exception {
         permitir("CRIAR");
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class))).thenReturn(fotoDto());
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), nullable(String.class))).thenReturn(fotoDto());
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
                         .file(FotoFixtures.jpg("fachada.jpg"))
@@ -255,26 +259,26 @@ class DiarioControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(30))
                 .andExpect(jsonPath("$.nomeArquivo").value("foto.jpg"));
-        verify(service).anexarFoto(eq(OBRA_ID), eq(7L), any(), isNull());
+        verify(fotoService).anexar(eq(OBRA_ID), eq(7L), any(), isNull());
     }
 
     @Test
     void uploadPngValidoRetorna201() throws Exception {
         permitir("CRIAR");
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class))).thenReturn(fotoDto());
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), nullable(String.class))).thenReturn(fotoDto());
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
                         .file(FotoFixtures.png("fachada.png"))
                         .with(usuarioLogado()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(30));
-        verify(service).anexarFoto(eq(OBRA_ID), eq(7L), any(), isNull());
+        verify(fotoService).anexar(eq(OBRA_ID), eq(7L), any(), isNull());
     }
 
     @Test
     void rejeitaPdfNoMural() throws Exception {
         permitir("CRIAR");
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
                 .thenThrow(new RegraNegocioException("Fotos: use PNG ou JPG"));
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
@@ -287,7 +291,7 @@ class DiarioControllerTest {
     @Test
     void rejeitaArquivoComExtensaoFalsa() throws Exception {
         permitir("CRIAR");
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
                 .thenThrow(new RegraNegocioException("Fotos: use PNG ou JPG"));
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
@@ -301,7 +305,7 @@ class DiarioControllerTest {
     void rejeitaArquivoAcimaDe10Mb() throws Exception {
         permitir("CRIAR");
         byte[] bytes = FotoFixtures.acimaDe10Mb();
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
                 .thenThrow(new MaxUploadSizeExceededException(ArquivoStorageService.TAMANHO_MAXIMO));
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
@@ -310,13 +314,13 @@ class DiarioControllerTest {
                 .andExpect(status().isPayloadTooLarge())
                 .andExpect(jsonPath("$.status").value(413))
                 .andExpect(jsonPath("$.mensagem").value("Arquivo excede o limite de 10 MB"));
-        verify(service).anexarFoto(eq(OBRA_ID), eq(7L), any(), isNull());
+        verify(fotoService).anexar(eq(OBRA_ID), eq(7L), any(), isNull());
     }
 
     @Test
     void rejeitaOcorrenciaDeOutraObra() throws Exception {
         permitir("CRIAR");
-        when(service.anexarFoto(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
+        when(fotoService.anexar(eq(OBRA_ID), eq(7L), any(), nullable(String.class)))
                 .thenThrow(new RecursoNaoEncontradoException("Ocorrencia", 7L));
 
         mvc.perform(multipart(OBRA + "/ocorrencias/7/fotos")
@@ -324,7 +328,7 @@ class DiarioControllerTest {
                         .with(usuarioLogado()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
-        verify(service).anexarFoto(eq(OBRA_ID), eq(7L), any(), isNull());
+        verify(fotoService).anexar(eq(OBRA_ID), eq(7L), any(), isNull());
     }
 
     @Test
@@ -334,14 +338,14 @@ class DiarioControllerTest {
         mvc.perform(get(OBRA + "/fotos/30").with(usuarioLogado()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403));
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     @Test
     void downloadRetornaBytesCorretos() throws Exception {
         permitir("VISUALIZAR");
         byte[] bytes = FotoFixtures.jpg();
-        when(service.buscarFoto(OBRA_ID, 30L)).thenReturn(
+        when(fotoService.buscar(OBRA_ID, 30L)).thenReturn(
                 new FotoDownloadDto(new ByteArrayResource(bytes), MediaType.IMAGE_JPEG, "fachada.jpg"));
 
         mvc.perform(get(OBRA + "/fotos/30").with(usuarioLogado()))
@@ -349,7 +353,7 @@ class DiarioControllerTest {
                 .andExpect(content().contentType(MediaType.IMAGE_JPEG))
                 .andExpect(header().string("Content-Disposition", "inline; filename=\"fachada.jpg\""))
                 .andExpect(content().bytes(bytes));
-        verify(service).buscarFoto(OBRA_ID, 30L);
+        verify(fotoService).buscar(OBRA_ID, 30L);
     }
 
     @Test
@@ -357,7 +361,7 @@ class DiarioControllerTest {
         for (String rota : rotasDeExclusao()) {
             mvc.perform(delete(rota)).andExpect(status().isUnauthorized());
         }
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     @Test
@@ -369,13 +373,13 @@ class DiarioControllerTest {
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.status").value(403));
         }
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     @Test
     void postOcorrenciaRapidaSemClimaRetorna422() throws Exception {
         permitir("CRIAR");
-        when(service.ocorrenciaRapida(eq(OBRA_ID), any()))
+        when(ocorrenciaService.registrarRapida(eq(OBRA_ID), any()))
                 .thenThrow(new RegraNegocioException("Clima é obrigatório quando não existe diário no dia"));
 
         mvc.perform(json(post(OBRA + "/ocorrencias-rapidas"), RAPIDA_SEM_CLIMA).with(usuarioLogado()))
@@ -389,7 +393,7 @@ class DiarioControllerTest {
     @Test
     void erroSegueApiError() throws Exception {
         permitir("CRIAR");
-        when(service.ocorrenciaRapida(eq(OBRA_ID), any()))
+        when(ocorrenciaService.registrarRapida(eq(OBRA_ID), any()))
                 .thenThrow(new RegraNegocioException("Clima é obrigatório quando não existe diário no dia"));
 
         mvc.perform(json(post(OBRA + "/ocorrencias-rapidas"), RAPIDA_SEM_CLIMA).with(usuarioLogado()))
@@ -408,7 +412,7 @@ class DiarioControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Dados inválidos"))
                 .andExpect(jsonPath("$.campos[*].campo", containsInAnyOrder("data", "clima")));
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     // ---------- L36 / ADR-23: lock otimista e DELETE 204 ----------
@@ -419,7 +423,7 @@ class DiarioControllerTest {
         permitir("EDITAR");
         when(service.editar(eq(OBRA_ID), eq(1L), any()))
                 .thenThrow(new OptimisticLockingFailureException("Versão 0 desatualizada; a atual é 1"));
-        when(service.editarOcorrencia(eq(OBRA_ID), eq(7L), any()))
+        when(ocorrenciaService.editar(eq(OBRA_ID), eq(7L), any()))
                 .thenThrow(new OptimisticLockingFailureException("Versão 0 desatualizada; a atual é 1"));
 
         for (var req : List.of(json(put(OBRA + "/diarios/1"), ALTERAR_DIARIO),
@@ -443,7 +447,7 @@ class DiarioControllerTest {
         mvc.perform(json(put(OBRA + "/ocorrencias/7"), OCORRENCIA).with(usuarioLogado()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos[*].campo", containsInAnyOrder("versao")));
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, ocorrenciaService, fotoService);
     }
 
     /** Padronização com orçamento e alocações: DELETE bem-sucedido responde 204, sem corpo. */
@@ -456,8 +460,8 @@ class DiarioControllerTest {
                     .andExpect(status().isNoContent());
         }
         verify(service).excluir(OBRA_ID, 1L);
-        verify(service).excluirOcorrencia(OBRA_ID, 7L);
-        verify(service).excluirFoto(OBRA_ID, 30L);
+        verify(ocorrenciaService).excluir(OBRA_ID, 7L);
+        verify(fotoService).excluir(OBRA_ID, 30L);
     }
 
     // ---------- apoio ----------

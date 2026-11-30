@@ -62,7 +62,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
-        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
+        DiarioService.class, OcorrenciaService.class, FotoService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
 @Testcontainers(disabledWithoutDocker = true)
 class OcorrenciaServiceIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -73,6 +73,8 @@ class OcorrenciaServiceIntegracaoTest {
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @Autowired private DiarioService service;
+    @Autowired private OcorrenciaService ocorrenciaService;
+    @Autowired private FotoService fotoService;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private EntityManager em;
     @MockBean private ArquivoStorageService storage;
@@ -106,7 +108,7 @@ class OcorrenciaServiceIntegracaoTest {
     void criaOcorrenciaNoDiarioDaObra() {
         long diario = diario(obraA);
 
-        OcorrenciaDto dto = service.adicionarOcorrencia(obraA, diario,
+        OcorrenciaDto dto = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.LOGISTICA, "Atraso na entrega de aço", DEZ_HORAS, null));
 
         assertAll(
@@ -125,7 +127,7 @@ class OcorrenciaServiceIntegracaoTest {
     void rejeitaDiarioDeOutraObra() {
         long diarioB = diario(obraB);
 
-        assertThrows(RecursoNaoEncontradoException.class, () -> service.adicionarOcorrencia(obraA, diarioB,
+        assertThrows(RecursoNaoEncontradoException.class, () -> ocorrenciaService.adicionar(obraA, diarioB,
                 nova(CategoriaOcorrencia.OUTRO, "Tentativa pela obra errada", DEZ_HORAS, null)));
 
         assertEquals(0L, contar("SELECT count(*) FROM ocorrencia WHERE registro_diario_id = ?", diarioB));
@@ -140,7 +142,7 @@ class OcorrenciaServiceIntegracaoTest {
                 () -> assertEquals(Set.of("categoria"), camposInvalidos(semCategoria), "DTO barra com 400"),
                 () -> assertEquals("Categoria da ocorrência é obrigatória",
                         assertThrows(RegraNegocioException.class,
-                                () -> service.adicionarOcorrencia(obraA, diario, semCategoria)).getMessage(),
+                                () -> ocorrenciaService.adicionar(obraA, diario, semCategoria)).getMessage(),
                         "se o DTO for contornado, o domínio barra com 422")
         );
     }
@@ -154,7 +156,7 @@ class OcorrenciaServiceIntegracaoTest {
                 () -> assertEquals(Set.of("descricao"), camposInvalidos(semDescricao), "DTO barra com 400"),
                 () -> assertEquals("Descrição da ocorrência é obrigatória",
                         assertThrows(RegraNegocioException.class,
-                                () -> service.adicionarOcorrencia(obraA, diario, semDescricao)).getMessage(),
+                                () -> ocorrenciaService.adicionar(obraA, diario, semDescricao)).getMessage(),
                         "se o DTO for contornado, o domínio barra com 422")
         );
     }
@@ -164,7 +166,7 @@ class OcorrenciaServiceIntegracaoTest {
     void criaParalisacaoComCategoria() {
         long diario = diario(obraA);
 
-        OcorrenciaDto dto = service.adicionarOcorrencia(obraA, diario, nova(CategoriaOcorrencia.INTEMPERIE,
+        OcorrenciaDto dto = ocorrenciaService.adicionar(obraA, diario, nova(CategoriaOcorrencia.INTEMPERIE,
                 "Chuva forte, obra parada", DEZ_HORAS, new ParalisacaoDto(DEZ_HORAS, DEZ_HORAS.plusHours(3))));
 
         assertAll(
@@ -184,7 +186,7 @@ class OcorrenciaServiceIntegracaoTest {
         long diario = diario(obraA);
         ParalisacaoDto invertida = new ParalisacaoDto(DEZ_HORAS, DEZ_HORAS.minusMinutes(1));
 
-        RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> service.adicionarOcorrencia(
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> ocorrenciaService.adicionar(
                 obraA, diario, nova(CategoriaOcorrencia.INTEMPERIE, "Período invertido", DEZ_HORAS, invertida)));
 
         assertAll(
@@ -193,19 +195,19 @@ class OcorrenciaServiceIntegracaoTest {
                         "rollback: nem a ocorrência fica gravada")
         );
 
-        OcorrenciaDto valida = service.adicionarOcorrencia(obraA, diario,
+        OcorrenciaDto valida = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.INTEMPERIE, "Chuva", DEZ_HORAS, null));
-        assertThrows(RegraNegocioException.class, () -> service.editarOcorrencia(obraA, valida.id(),
+        assertThrows(RegraNegocioException.class, () -> ocorrenciaService.editar(obraA, valida.id(),
                 alterar(CategoriaOcorrencia.INTEMPERIE, "Chuva", DEZ_HORAS, invertida, valida.versao())),
                 "também na edição");
     }
 
     @Test
     void atualizacaoAudita() {
-        OcorrenciaDto criada = service.adicionarOcorrencia(obraA, diario(obraA),
+        OcorrenciaDto criada = ocorrenciaService.adicionar(obraA, diario(obraA),
                 nova(CategoriaOcorrencia.OUTRO, "Texto original", DEZ_HORAS, null));
 
-        OcorrenciaDto editada = service.editarOcorrencia(obraA, criada.id(),
+        OcorrenciaDto editada = ocorrenciaService.editar(obraA, criada.id(),
                 alterar(CategoriaOcorrencia.SEGURANCA, "Texto corrigido", DEZ_HORAS, null, criada.versao()));
         em.flush();
 
@@ -221,7 +223,7 @@ class OcorrenciaServiceIntegracaoTest {
     @Test
     void excluirDiarioMarcaOcorrenciasEFotos() {
         long diario = diario(obraA);
-        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+        long ocorrencia = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
         long foto = foto(ocorrencia);
 
@@ -235,7 +237,7 @@ class OcorrenciaServiceIntegracaoTest {
                 () -> assertEquals(List.of("CRIACAO", "EXCLUSAO"), acoesAuditadas(ocorrencia)),
                 () -> assertEquals(1L, contar("SELECT count(*) FROM ocorrencia WHERE id = ?", ocorrencia),
                         "nada é apagado fisicamente"),
-                () -> assertThrows(RecursoNaoEncontradoException.class, () -> service.editarOcorrencia(obraA,
+                () -> assertThrows(RecursoNaoEncontradoException.class, () -> ocorrenciaService.editar(obraA,
                         ocorrencia, alterar(CategoriaOcorrencia.OUTRO, "Editar depois", DEZ_HORAS, null, 0L)),
                         "ocorrência de diário excluído não pode mais ser editada")
         );
@@ -244,11 +246,11 @@ class OcorrenciaServiceIntegracaoTest {
     @Test
     void excluirOcorrenciaMarcaFotos() {
         long diario = diario(obraA);
-        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+        long ocorrencia = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
         long foto = foto(ocorrencia);
 
-        service.excluirOcorrencia(obraA, ocorrencia);
+        ocorrenciaService.excluir(obraA, ocorrencia);
         em.flush();
 
         assertAll(
@@ -261,12 +263,12 @@ class OcorrenciaServiceIntegracaoTest {
     @Test
     void consultaNaoRetornaFotoExcluida() {
         long diario = diario(obraA);
-        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+        long ocorrencia = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
         long foto = foto(ocorrencia);
         assertEquals(1, service.buscar(obraA, diario).ocorrencias().get(0).fotos().size());
 
-        service.excluirFoto(obraA, foto);
+        fotoService.excluir(obraA, foto);
         em.flush();
 
         assertAll(
@@ -279,11 +281,11 @@ class OcorrenciaServiceIntegracaoTest {
     @Test
     void exclusaoLogicaNaoApaga() {
         long diario = diario(obraA);
-        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+        long ocorrencia = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
         long foto = foto(ocorrencia);
 
-        service.excluirOcorrencia(obraA, ocorrencia);
+        ocorrenciaService.excluir(obraA, ocorrencia);
         em.flush();
 
         assertAll(
@@ -297,7 +299,7 @@ class OcorrenciaServiceIntegracaoTest {
     @Test
     void auditoriaDeDiarioOcorrenciaFoto() {
         long diario = diario(obraA);
-        long ocorrencia = service.adicionarOcorrencia(obraA, diario,
+        long ocorrencia = ocorrenciaService.adicionar(obraA, diario,
                 nova(CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
         long foto = foto(ocorrencia);
 

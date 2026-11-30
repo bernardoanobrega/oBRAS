@@ -1,9 +1,8 @@
-export const CLIMAS = {
-  ENSOLARADO: 'Ensolarado',
-  NUBLADO: 'Nublado',
-  CHUVA_FRACA: 'Chuva fraca',
-  CHUVA_FORTE: 'Chuva forte',
-};
+import { hojeIso } from '../../../shared/utils/formatadores.js';
+import { CLIMA } from './diarioExibicao.js';
+
+/** Opções do select de clima ({ CODIGO: 'Rótulo' }), derivadas do mapa único de clima. */
+export const CLIMAS = Object.fromEntries(Object.entries(CLIMA).map(([codigo, { rotulo }]) => [codigo, rotulo]));
 
 function exigirArray(valor, campo) {
   if (valor == null) return [];
@@ -48,14 +47,6 @@ export function normalizarListaDiarios(dtos) {
   return dtos.map(normalizarDiarioDto);
 }
 
-export function dataIsoDeHoje() {
-  const agora = new Date();
-  const ano = agora.getFullYear();
-  const mes = String(agora.getMonth() + 1).padStart(2, '0');
-  const dia = String(agora.getDate()).padStart(2, '0');
-  return `${ano}-${mes}-${dia}`;
-}
-
 export function paraDateTimeLocal(valor) {
   if (valor == null || valor === '') return '';
   const texto = String(valor);
@@ -67,7 +58,7 @@ export function paraDateTimeLocal(valor) {
 export function paraFormularioDiario(dto) {
   const normalizado = normalizarDiarioDto(dto);
   return {
-    data: normalizado?.data ? String(normalizado.data).slice(0, 10) : dataIsoDeHoje(),
+    data: normalizado?.data ? String(normalizado.data).slice(0, 10) : hojeIso(),
     clima: normalizado?.clima ?? '',
     descricao: normalizado?.descricao ?? '',
     equipePresenteIds: (normalizado?.equipePresenteIds ?? []).map(String),

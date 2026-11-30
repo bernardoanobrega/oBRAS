@@ -1,6 +1,7 @@
 package br.com.obras.diario.service;
 
 import br.com.obras.auditoria.domain.Auditavel;
+import br.com.obras.auditoria.domain.RegistroAuditoria;
 import br.com.obras.auditoria.service.AuditoriaService;
 import br.com.obras.diario.domain.CategoriaOcorrencia;
 import br.com.obras.diario.domain.Clima;
@@ -52,7 +53,7 @@ import static org.mockito.Mockito.doAnswer;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PortsDoBancoDeTeste.class, EquipeDados.class, ObraEquipeAdapter.class,
-        DiarioService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
+        DiarioService.class, OcorrenciaService.class, FotoService.class, DiarioMapper.class, AuditoriaService.class, ObraService.class, ObraMapper.class, EquipeMembroMapper.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class ExclusaoDiarioAtomicidadeIntegracaoTest {
     private static final LocalDate DIA = LocalDate.of(2026, 11, 18);
@@ -63,6 +64,7 @@ class ExclusaoDiarioAtomicidadeIntegracaoTest {
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @Autowired private DiarioService service;
+    @Autowired private OcorrenciaService ocorrenciaService;
     @Autowired private JdbcTemplate jdbc;
     @SpyBean private AuditoriaService auditoria;
     @MockBean private ArquivoStorageService storage;
@@ -97,7 +99,7 @@ class ExclusaoDiarioAtomicidadeIntegracaoTest {
         autenticar();
 
         diario = service.criar(obra, new NovoDiarioDto(DIA, Clima.ENSOLARADO, "Diário", Set.of())).id();
-        ocorrencia = service.adicionarOcorrencia(obra, diario, new NovaOcorrenciaDto(
+        ocorrencia = ocorrenciaService.adicionar(obra, diario, new NovaOcorrenciaDto(
                 CategoriaOcorrencia.OUTRO, "Com foto", DEZ_HORAS, null)).id();
         foto = id("INSERT INTO auditavel DEFAULT VALUES RETURNING id");
         jdbc.update("INSERT INTO registro_fotografico (id, ocorrencia_id, arquivo) VALUES (?, ?, ?)",
@@ -109,7 +111,7 @@ class ExclusaoDiarioAtomicidadeIntegracaoTest {
             }
             invocacao.callRealMethod();
             return null;
-        }).when(auditoria).excluir(any(Auditavel.class));
+        }).when(auditoria).registrar(any(RegistroAuditoria.class)); // ADR-25: a exclusão grava o registro gerado pela entidade
     }
 
     @AfterEach

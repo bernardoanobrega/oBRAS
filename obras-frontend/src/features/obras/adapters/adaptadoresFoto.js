@@ -21,3 +21,10 @@ export function fotosDeOcorrencias(ocorrencias = []) {
 export function fotoParaExibir(foto) {
   return !!foto && foto.id != null && foto.ocorrenciaId != null;
 }
+
+/** Fotos ativas das ocorrências de um diário, prontas para o mural (legenda cai na descrição da ocorrência). */
+export function fotosDoDiario(ocorrencias = []) {
+  return fotosDeOcorrencias(ocorrencias)
+    .filter(fotoParaExibir)
+    .map((foto) => ({ ...foto, legenda: legendaEfetiva(foto.legenda, foto.descricaoOcorrencia) }));
+}

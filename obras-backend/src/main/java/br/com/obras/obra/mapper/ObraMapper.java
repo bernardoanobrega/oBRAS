@@ -31,7 +31,7 @@ public class ObraMapper {
     }
 
     public Obra paraEntidade(NovaObraDto dto, Auditavel auditavel) {
-        return Obra.cadastrar(
+        return Obra.criar(
             dto.nome(),
             dto.descricao(),
             dto.tipologia(),

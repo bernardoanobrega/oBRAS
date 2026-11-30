@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { adaptarDiario, adaptarListaDiarios } from '../adapters/adaptadoresDiario.js';
-import { dataIsoDeHoje } from '../adapters/diarioF3.js';
+import { normalizarDiarioDto, normalizarListaDiarios } from '../adapters/diarioFormulario.js';
 import { payloadAlterarDiario, payloadNovoDiario } from '../adapters/validarDiario.js';
 import { payloadOcorrencia, payloadOcorrenciaRapida } from '../adapters/validarOcorrencia.js';
+import { hojeIso } from '../../../shared/utils/formatadores.js';
 
-describe('contrato real do backend F3', () => {
+describe('contrato real do backend do diário', () => {
   it('usa alocacaoId como equipePresenteIds e usuarioId do autor', () => {
-    const diario = adaptarDiario({
+    const diario = normalizarDiarioDto({
       id: 3,
       equipePresente: [{ alocacaoId: 11, usuarioId: 7, nome: 'Ana' }],
       ocorrencias: [{ id: 4, autor: { alocacaoId: 11, usuarioId: 7 } }],
@@ -14,7 +14,7 @@ describe('contrato real do backend F3', () => {
     expect(diario.equipePresenteIds).toEqual([11]);
     expect(diario.equipePresenteUsuarioIds).toEqual([7]);
     expect(diario.ocorrencias[0].autorUsuarioId).toBe(7);
-    expect(adaptarListaDiarios([diario])[0].ocorrencias[0].autorUsuarioId).toBe(7);
+    expect(normalizarListaDiarios([diario])[0].ocorrencias[0].autorUsuarioId).toBe(7);
   });
 
   it('payload de criação usa somente campos do NovaDiarioDto', () => {
@@ -56,7 +56,7 @@ describe('contrato real do backend F3', () => {
   });
 
   it('ocorrência rápida usa categoria padrão OUTRO', () => {
-    const data = dataIsoDeHoje();
+    const data = hojeIso();
     expect(payloadOcorrenciaRapida({ data, descricao: 'Fenda' })).toEqual({
       data,
       descricao: 'Fenda',

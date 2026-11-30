@@ -6,7 +6,7 @@ import {
   paraFoto,
   paraOcorrencia,
   paraResumoDiario,
-} from '../features/obras/api/adaptadoresDiario.js';
+} from '../features/obras/adapters/diarioExibicao.js';
 
 const resumos = [
   { id: 1, data: '2026-11-16', clima: 'NUBLADO', descricao: 'Anterior', totalOcorrencias: 1 },

@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('diarioApi F3', () => {
+describe('diarioApi', () => {
   it('cria e edita diário com payload real', async () => {
     http.post.mockResolvedValue({ data: { id: 1 } });
     http.put.mockResolvedValue({ data: { id: 1, clima: 'NUBLADO' } });

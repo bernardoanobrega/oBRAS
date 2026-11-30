@@ -70,7 +70,7 @@ class ObraRepositoryTest {
     @Test
     void repositorySalvaEBuscaObraComAuditavel() {
         Auditavel auditavel = auditaveis.saveAndFlush(Auditavel.novo());
-        Obra nova = Obra.cadastrar("Obra repo", "desc", Tipologia.RESIDENCIAL, "Rua repo",
+        Obra nova = Obra.criar("Obra repo", "desc", Tipologia.RESIDENCIAL, "Rua repo",
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), null, null, auditavel);
 
         Obra salva = obras.saveAndFlush(nova);

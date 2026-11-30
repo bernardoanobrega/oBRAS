@@ -1,14 +1,20 @@
 package br.com.obras.diario.domain;
 
+import br.com.obras.auditoria.domain.AcaoAuditoria;
 import br.com.obras.auditoria.domain.Auditavel;
+import br.com.obras.auditoria.domain.RegistroAuditoria;
 import br.com.obras.shared.exception.RegraNegocioException;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -75,16 +81,35 @@ public class RegistroDiario {
         return d;
     }
 
-    public void editar(Clima clima, String descricao, Collection<Long> equipePresenteIds) {
+    /** Edita o diário e devolve o registro de auditoria com os campos que mudaram (ADR-25). */
+    public RegistroAuditoria editar(
+        Clima clima,
+        String descricao,
+        Collection<Long> equipePresenteIds,
+        Long usuarioId,
+        LocalDateTime agora
+    ) {
         exigirClima(clima);
+        List<String> alterados = new ArrayList<>();
+        if (this.clima != clima) alterados.add("clima");
+        if (!Objects.equals(this.descricao, descricao)) alterados.add("descricao");
+        if (!this.equipePresenteIds.equals(new HashSet<>(equipePresenteIds))) alterados.add("equipePresente");
+
         this.clima = clima;
         this.descricao = descricao;
         this.equipePresenteIds.clear();
         this.equipePresenteIds.addAll(equipePresenteIds);
+        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, DetalheAuditoria.campos(alterados), agora);
     }
 
-    public void excluirLogico() {
+    /**
+     * Exclusão lógica: marca o diário e o auditável dele e devolve o registro EXCLUSAO.
+     * A coluna {@code excluido} do diário existe para o índice único da RN-07 (V4).
+     */
+    public RegistroAuditoria excluir(Long usuarioId, LocalDateTime agora) {
+        auditavel.excluir();
         this.excluido = true;
+        return auditavel.registrar(AcaoAuditoria.EXCLUSAO, usuarioId, null, agora);
     }
 
     private static void exigirClima(Clima clima) {
