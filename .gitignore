@@ -1,0 +1,5 @@
+# IDE (configuração local de cada máquina)
+.idea/
+
+# evidências geradas pelos testes E2E
+docs/evidencias/

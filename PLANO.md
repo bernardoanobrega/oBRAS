@@ -1,7 +1,7 @@
 # Plano de Implementação — Módulo Detalhe de Obra (oBRAS)
 
 **Versão:** 3  
-**Status:** plano executável; premissas e pendências formalizadas na L01 (`docs/plano/L01-premissas-adrs.md`); ADR-11 na seção 3  
+**Status:** plano executável; premissas e pendências formalizadas na L01 (`docs/adr/00-premissas-adrs.md`); ADR-11 na seção 3  
 **Fonte canônica de requisitos:** `oBRAS - Documento de Requisitos.docx` (mais atualizado)  
 **Documento de casos de uso:** remapeado em `docs/requisitos/casos-uso-detalhe-obra.md`; 22 UCs canônicas, 4 UCs do módulo detalhadas  
 **Base de código:** `/home/costa/Estudos/ENG-SOFT/oBRAS`
