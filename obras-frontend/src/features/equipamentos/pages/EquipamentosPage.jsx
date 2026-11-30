@@ -7,6 +7,7 @@ import Select from "../../../shared/components/ui/Select.jsx";
 import Spinner from "../../../shared/components/ui/Spinner.jsx";
 import EmptyState from "../../../shared/components/feedback/EmptyState.jsx";
 import ErrorState from "../../../shared/components/feedback/ErrorState.jsx";
+import { useConfirmar } from "../../../shared/components/feedback/Confirmacao.jsx";
 import { mensagemErro } from "../../../shared/api/http.js";
 import {
   desativarEquipamento,
@@ -39,6 +40,7 @@ export default function EquipamentosPage() {
   const [form, setForm] = useState({ aberto: false, equipamento: null });
   const [historico, setHistorico] = useState(null);
   const [erroAcao, setErroAcao] = useState(null);
+  const confirmar = useConfirmar();
 
   const { resultado, carregando, erro, recarregar } = useEquipamentos({
     status,
@@ -61,8 +63,9 @@ export default function EquipamentosPage() {
     setNumeroPagina(0);
   };
 
+  // confirmacao: pedido do ConfirmDialog ({ titulo, mensagem, ... }); sem ele, segue direto
   async function alterarSituacao(equipamento, acao, confirmacao) {
-    if (confirmacao && !window.confirm(confirmacao)) return;
+    if (confirmacao && !(await confirmar(confirmacao))) return;
     setErroAcao(null);
     try {
       await acao(equipamento.id);
@@ -195,12 +198,14 @@ export default function EquipamentosPage() {
                             variante="perigo"
                             className={BOTAO_ACAO}
                             onClick={() =>
-                              alterarSituacao(
-                                e,
-                                desativarEquipamento,
-                                `Desativar ${e.codigoPatrimonio}? O equipamento não poderá ser alocado, ` +
+                              alterarSituacao(e, desativarEquipamento, {
+                                titulo: "Desativar equipamento?",
+                                mensagem:
+                                  `${e.codigoPatrimonio} não poderá ser alocado, ` +
                                   "mas o histórico é mantido.",
-                              )
+                                textoConfirmar: "Desativar equipamento",
+                                perigo: true,
+                              })
                             }
                           >
                             Desativar

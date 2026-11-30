@@ -24,5 +24,5 @@ As ações que pedem confirmação (cancelar cronograma, cancelar ou remover fas
 
 ## Consequências (migrations / API / UI / lotes afetados)
 - **Migrations / API:** nenhuma.
-- **UI:** etapa A (branch `painel-obra`) migra o módulo Detalhe de Obra (`ObraAcoesMenu`, `EquipeObraPage`). A etapa B (branch `ajustes-finais`) migra cronograma, orçamento, compras, equipamentos e usuários.
+- **UI:** etapa A (branch `painel-obra`) migra o módulo Detalhe de Obra (`ObraAcoesMenu`, `EquipeObraPage`) e acrescenta as confirmações de exclusão do diário. A etapa B (branch `ajustes-finais`, 2026-11-30) migra os demais: cronograma (`PainelCronograma`: cancelar cronograma, cancelar e remover fase; `MedicoesCronograma`: aprovar medição), orçamento (`PainelOrcamento`: remover item e cancelar orçamento; `CustosItemModal`: remover lançamento), compras (`ComprasPage`: cancelar pedido; `FornecedoresPage`: desativar fornecedor), equipamentos (`EquipamentosPage`: desativar) e usuários (`UsuariosPage`: desativar). Depois da etapa B não resta `window.confirm` no front. "Aprovar medição" não é perigosa (botão verde); as demais são.
 - **Testes:** funções que confirmam recebem `confirmar` assíncrono por parâmetro. O E2E clica no botão do diálogo, em vez de `page.on('dialog')`.

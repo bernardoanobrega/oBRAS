@@ -3,6 +3,7 @@ import Button from '../../../shared/components/ui/Button.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import EmptyState from '../../../shared/components/feedback/EmptyState.jsx';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import { mensagemErro, requisicaoCancelada } from '../../../shared/api/http.js';
 import { usePermissao } from '../../../shared/auth/usePermissao.js';
 import { buscarOrcamento, cancelarOrcamento, removerItem } from '../api/orcamentoApi.js';
@@ -26,6 +27,7 @@ export default function PainelOrcamento({ obraId }) {
   const [semOrcamento, setSemOrcamento] = useState(false);
   const [erro, setErro] = useState(null);
   const [modal, setModal] = useState(SEM_MODAL);
+  const confirmar = useConfirmar();
 
   const pode = useCallback((acao) => podeNoSistema(MODULO, acao), [podeNoSistema]);
 
@@ -69,20 +71,28 @@ export default function PainelOrcamento({ obraId }) {
     }
   }
 
-  function aoAcionarItem(tipo, item) {
+  async function aoAcionarItem(tipo, item) {
     if (tipo !== 'remover') {
       setModal({ tipo, item });
       return;
     }
-    if (window.confirm(`Remover o item ${item.codigo} - ${item.descricao}?`)) {
-      executar(() => removerItem(obraId, item.id));
-    }
+    const ok = await confirmar({
+      titulo: 'Remover item?',
+      mensagem: `O item ${item.codigo} - ${item.descricao} será removido da planilha orçamentária.`,
+      textoConfirmar: 'Remover item',
+      perigo: true,
+    });
+    if (ok) executar(() => removerItem(obraId, item.id));
   }
 
-  function cancelar() {
-    const mensagem =
-      'Cancelar este orçamento? Depois de cancelado ele não poderá mais ser alterado.';
-    if (window.confirm(mensagem)) executar(() => cancelarOrcamento(obraId));
+  async function cancelar() {
+    const ok = await confirmar({
+      titulo: 'Cancelar orçamento?',
+      mensagem: 'Depois de cancelado, o orçamento não poderá mais ser alterado.',
+      textoConfirmar: 'Cancelar orçamento',
+      perigo: true,
+    });
+    if (ok) executar(() => cancelarOrcamento(obraId));
   }
 
   if (erro) return <ErrorState mensagem={erro} onTentarNovamente={() => carregar()} />;

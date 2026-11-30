@@ -3,6 +3,7 @@ import Badge from '../../../shared/components/ui/Badge.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import { mensagemErro, requisicaoCancelada } from '../../../shared/api/http.js';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import { formatarDataIso } from '../../../shared/utils/formatadores.js';
 import { aprovarMedicao, listarMedicoes } from '../api/cronogramaApi.js';
 import {
@@ -69,6 +70,7 @@ export default function MedicoesCronograma({
   const [filtro, setFiltro] = useState('TODAS');
   const [avaliando, setAvaliando] = useState(false);
   const [rejeitando, setRejeitando] = useState(null);
+  const confirmar = useConfirmar();
 
   const carregar = useCallback(
     async (signal) => {
@@ -89,7 +91,12 @@ export default function MedicoesCronograma({
   }, [carregar, versao]);
 
   async function aprovar(medicao) {
-    if (!window.confirm(`Aprovar a medição "${medicao.descricaoServico}"?`)) return;
+    const ok = await confirmar({
+      titulo: 'Aprovar medição?',
+      mensagem: `A medição "${medicao.descricaoServico}" será aprovada.`,
+      textoConfirmar: 'Aprovar medição',
+    });
+    if (!ok) return;
     setAvaliando(true);
     try {
       await aprovarMedicao(obraId, medicao.id);

@@ -42,7 +42,8 @@ describe('acessibilidade do detalhe de obra', () => {
     expect(temLabelAssociado(diario, 'diario-data')).toBe(true);
     expect(temLabelAssociado(diario, 'diario-clima')).toBe(true);
     expect(temLabelAssociado(diario, 'diario-descricao')).toBe(true);
-    expect(temLabelAssociado(diario, 'diario-equipe')).toBe(true);
+    // equipe presente: grupo com legenda; cada caixa de marcar tem seu label (ver equipePresenteSeletor.test)
+    expect(diario).toMatch(/<legend[^>]*>Equipe presente<\/legend>/);
     expect(temLabelAssociado(ocorrencia, 'ocorrencia-categoria')).toBe(true);
     expect(temLabelAssociado(ocorrencia, 'ocorrencia-descricao')).toBe(true);
     expect(temLabelAssociado(ocorrencia, 'ocorrencia-hora')).toBe(true);

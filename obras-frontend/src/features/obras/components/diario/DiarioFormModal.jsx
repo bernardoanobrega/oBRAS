@@ -9,6 +9,7 @@ import { CLIMAS, paraFormularioDiario } from '../../adapters/diarioFormulario.js
 import { estadoDoErro } from '../../adapters/estadoDoErro.js';
 import { validarDiario } from '../../adapters/validarDiario.js';
 import { useAlocacoesObra } from '../../hooks/useAlocacoesObra.js';
+import EquipePresenteSeletor from './EquipePresenteSeletor.jsx';
 import ErroFormulario from './ErroFormulario.jsx';
 
 const CAMPO = 'min-h-[44px] w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none md:min-h-[36px]';
@@ -100,26 +101,12 @@ export default function DiarioFormModal({ aberto = false, obraId, diario = null,
         />
         <fieldset className="md:col-span-2">
           <legend className="mb-1 text-sm font-medium text-texto">Equipe presente</legend>
-          <label htmlFor="diario-equipe" className="sr-only">Selecionar equipe presente</label>
-          <select
-            id="diario-equipe"
-            name="equipePresenteIds"
-            multiple
-            size={Math.min(Math.max(alocacoes.length, 2), 5)}
-            value={form.equipePresenteIds}
-            onChange={(e) =>
-              setForm((atual) => ({
-                ...atual,
-                equipePresenteIds: Array.from(e.target.selectedOptions, (opcao) => opcao.value),
-              }))
-            }
-            className={`${CAMPO} h-auto py-1 ${erros.equipePresenteIds ? 'border-perigo' : 'border-borda-forte'}`}
-          >
-            {alocacoes.map((alocacao) => (
-              <option key={alocacao.id} value={alocacao.id}>{alocacao.nome}</option>
-            ))}
-          </select>
-          {alocacoes.length === 0 && <p className="mt-1 text-xs text-texto-fraco">Sem profissionais alocados.</p>}
+          <EquipePresenteSeletor
+            alocacoes={alocacoes}
+            selecionados={form.equipePresenteIds}
+            erro={erros.equipePresenteIds}
+            onChange={(equipePresenteIds) => setForm((atual) => ({ ...atual, equipePresenteIds }))}
+          />
         </fieldset>
         <div className="md:col-span-2">
           <ErroFormulario erroGeral={erroGeral ?? erroEquipe} />
