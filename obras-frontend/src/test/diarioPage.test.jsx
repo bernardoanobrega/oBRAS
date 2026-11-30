@@ -12,7 +12,125 @@ vi.mock('../features/obras/api/useDiario.js', () => ({
 
 import { usePermissao } from '../shared/auth/usePermissao.js';
 import { useDiario } from '../features/obras/api/useDiario.js';
-import DiarioPage from '../features/obras/pages/DiarioPage.jsx';
+import DiarioPage, {
+  excluirComConfirmacao,
+  excluirDiarioComConfirmacao,
+  excluirFotoComConfirmacao,
+} from '../features/obras/pages/DiarioPage.jsx';
+import MuralFotos from '../features/obras/components/diario/MuralFotos.jsx';
+import DiarioFormModal from '../features/obras/components/diario/DiarioFormModal.jsx';
+
+describe('excluir diário', () => {
+  const DIARIO_29 = { id: 9, data: '2026-11-29', clima: 'CHUVA_FRACA', ocorrencias: [{ id: 1 }, { id: 2 }] };
+  const modal = (props = {}) =>
+    renderToStaticMarkup(
+      <DiarioFormModal aberto obraId="2" diario={DIARIO_29} onFechar={() => {}} onSalvar={async () => {}}
+                       onExcluir={async () => {}} {...props} />,
+    );
+
+  it('voltarNaoChamaApi', async () => {
+    const excluir = vi.fn();
+    expect(await excluirDiarioComConfirmacao(DIARIO_29, { confirmar: async () => false, excluir })).toBe(false);
+    expect(excluir).not.toHaveBeenCalled();
+  });
+
+  it('confirmadoExcluiODiarioDoModal', async () => {
+    const excluir = vi.fn(async () => {});
+    expect(await excluirDiarioComConfirmacao(DIARIO_29, { confirmar: async () => true, excluir })).toBe(true);
+    expect(excluir).toHaveBeenCalledWith(DIARIO_29);
+  });
+
+  it('pedidoCitaDataOcorrenciasEAuditoria', async () => {
+    const confirmar = vi.fn(async () => false);
+    await excluirDiarioComConfirmacao(DIARIO_29, { confirmar, excluir: vi.fn() });
+    const pedido = confirmar.mock.calls[0][0];
+    expect(pedido).toMatchObject({ titulo: 'Excluir diário de 29/11/2026?', textoConfirmar: 'Excluir diário', perigo: true });
+    expect(pedido.mensagem).toContain('As 2 ocorrências');
+    expect(pedido.mensagem).toMatch(/auditoria/);
+    expect(pedido.mensagem).toMatch(/data fica livre/);
+  });
+
+  it('edicaoMostraExcluirParaQuemPode', () => {
+    usePermissao.mockReturnValue({ pode: () => true, carregando: false });
+    expect(modal()).toContain('Excluir diário');
+  });
+
+  it('semPermissaoDeExcluirNaoMostraBotao', () => {
+    usePermissao.mockReturnValue({ pode: (_m, acao) => acao !== 'EXCLUIR', carregando: false });
+    expect(modal()).not.toContain('Excluir diário');
+  });
+
+  it('novoDiarioNaoMostraExcluir', () => {
+    usePermissao.mockReturnValue({ pode: () => true, carregando: false });
+    expect(modal({ diario: null })).not.toContain('Excluir diário');
+  });
+});
+
+describe('excluir foto', () => {
+  const FOTO = { id: 42, legenda: 'Fachada norte' };
+  const OCORRENCIAS = [{ id: 4, descricao: 'Trinca', fotos: [FOTO] }];
+  const mural = (props = {}) =>
+    renderToStaticMarkup(<MuralFotos obraId="2" ocorrencias={OCORRENCIAS} onExcluirFoto={() => {}} {...props} />);
+
+  it('voltarNaoChamaApi', async () => {
+    const excluir = vi.fn();
+    expect(await excluirFotoComConfirmacao(FOTO, { confirmar: async () => false, excluir })).toBe(false);
+    expect(excluir).not.toHaveBeenCalled();
+  });
+
+  it('confirmadoExcluiAFotoCertaComPedidoPerigoso', async () => {
+    const confirmar = vi.fn(async () => true);
+    const excluir = vi.fn(async () => {});
+    expect(await excluirFotoComConfirmacao(FOTO, { confirmar, excluir })).toBe(true);
+    expect(excluir).toHaveBeenCalledWith(FOTO);
+    const pedido = confirmar.mock.calls[0][0];
+    expect(pedido).toMatchObject({ titulo: 'Excluir foto?', textoConfirmar: 'Excluir foto', perigo: true });
+    expect(pedido.mensagem).toContain('Fachada norte');
+  });
+
+  it('muralMostraXComRotuloDaFotoParaQuemPodeExcluir', () => {
+    usePermissao.mockReturnValue({ pode: () => true, carregando: false });
+    const html = mural();
+    expect(html).toContain('aria-label="Excluir foto: Fachada norte"');
+  });
+
+  it('muralOcultaXSemPermissaoDeExcluir', () => {
+    usePermissao.mockReturnValue({ pode: (_m, acao) => acao !== 'EXCLUIR', carregando: false });
+    expect(mural()).not.toContain('Excluir foto');
+  });
+
+  it('muralSemAcaoDeExcluirNaoMostraX', () => {
+    usePermissao.mockReturnValue({ pode: () => true, carregando: false });
+    expect(mural({ onExcluirFoto: undefined })).not.toContain('Excluir foto');
+  });
+});
+
+describe('excluirComConfirmacao', () => {
+  const OCORRENCIA = { id: 4, descricao: 'Atraso na entrega de cimento' };
+
+  it('voltarNaoChamaApi', async () => {
+    const confirmar = vi.fn(async () => false);
+    const excluir = vi.fn();
+    expect(await excluirComConfirmacao(OCORRENCIA, { confirmar, excluir })).toBe(false);
+    expect(excluir).not.toHaveBeenCalled();
+  });
+
+  it('confirmadoExcluiAOcorrenciaCerta', async () => {
+    const excluir = vi.fn(async () => {});
+    expect(await excluirComConfirmacao(OCORRENCIA, { confirmar: async () => true, excluir })).toBe(true);
+    expect(excluir).toHaveBeenCalledWith(OCORRENCIA);
+  });
+
+  it('pedidoEhPerigosoECitaDescricaoEFotos', async () => {
+    const confirmar = vi.fn(async () => false);
+    await excluirComConfirmacao(OCORRENCIA, { confirmar, excluir: vi.fn() });
+    const pedido = confirmar.mock.calls[0][0];
+    expect(pedido.perigo).toBe(true);
+    expect(pedido.textoConfirmar).toBe('Excluir ocorrência');
+    expect(pedido.mensagem).toContain('Atraso na entrega de cimento');
+    expect(pedido.mensagem).toMatch(/fotos/);
+  });
+});
 
 const RESUMOS = [
   { id: 3, data: '2026-11-18', clima: 'ENSOLARADO', descricao: 'Diário real', totalOcorrencias: 1 },
