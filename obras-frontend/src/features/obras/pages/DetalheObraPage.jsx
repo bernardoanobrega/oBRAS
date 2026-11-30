@@ -149,7 +149,16 @@ export default function DetalheObraPage() {
               </Can>
             }
           />
-          <OcorrenciasRecentes ocorrencias={ocorrencias} />
+          <OcorrenciasRecentes
+            ocorrencias={ocorrencias}
+            acao={
+              <Can modulo="DETALHES_OBRA" acao="VISUALIZAR" obraId={obraId}>
+                <Link to={`/obras/${obraId}/diario`} className={BOTAO_VERDE}>
+                  Ver diário <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </Can>
+            }
+          />
         </div>
         <MuralFotos obraId={obraId} fotos={fotos} />
       </div>

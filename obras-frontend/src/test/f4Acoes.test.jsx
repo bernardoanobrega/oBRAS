@@ -78,20 +78,32 @@ describe('ações L47', () => {
     expect(markup).not.toContain('A equipe será encerrada');
   });
 
-  it('concluirPedeConfirmacao', () => {
+  it('concluirPedeConfirmacao', async () => {
     const perguntas = [];
-    const resultado = confirmarAcao('concluir', (pergunta) => {
-      perguntas.push(pergunta);
+    const resultado = await confirmarAcao('concluir', async (pedido) => {
+      perguntas.push(pedido);
       return false;
     });
     expect(resultado).toBe(false);
-    expect(perguntas[0]).toMatch(/equipe será encerrada/i);
+    expect(perguntas[0].mensagem).toMatch(/equipe será encerrada/i);
+    expect(perguntas[0].textoConfirmar).toBe('Concluir obra');
   });
 
-  it('cancelarPedeConfirmacao', () => {
+  it('cancelarPedeConfirmacaoComoAcaoPerigosa', async () => {
     const perguntas = [];
-    confirmarAcao('cancelar', (pergunta) => perguntas.push(pergunta));
-    expect(perguntas[0]).toMatch(/equipe será encerrada/i);
+    const resultado = await confirmarAcao('cancelar', async (pedido) => {
+      perguntas.push(pedido);
+      return true;
+    });
+    expect(resultado).toBe(true);
+    expect(perguntas[0].mensagem).toMatch(/equipe será encerrada/i);
+    expect(perguntas[0].perigo).toBe(true);
+  });
+
+  it('acaoSemPerguntaSegueDireto', async () => {
+    const confirmar = vi.fn();
+    expect(await confirmarAcao('paralisar', confirmar)).toBe(true);
+    expect(confirmar).not.toHaveBeenCalled();
   });
 
   it('acaoSemPermissaoNaoAparece', () => {

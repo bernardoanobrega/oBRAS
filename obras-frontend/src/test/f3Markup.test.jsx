@@ -133,11 +133,13 @@ describe('ocorrências na tela', () => {
     );
     expect(html).toContain('Editar ocorrência');
     expect(html).toContain('Ocorrência real');
-    expect(html).toContain('value="2026-11-18T10:30"');
+    expect(html).toContain('value="10:30"');
+    expect(html).toContain('type="time"');
+    expect(html).not.toContain('Data e hora');
     expect(html).toContain('Logística');
   });
 
-  it('edicaoForaDeHojeExigeDataHora', () => {
+  it('edicaoForaDeHojeExigeHora', () => {
     const html = renderToStaticMarkup(
       <OcorrenciaFormModal
         aberto
@@ -147,7 +149,7 @@ describe('ocorrências na tela', () => {
         onSalvar={async () => {}}
       />,
     );
-    expect(html).toContain('Data e hora *');
+    expect(html).toContain('Hora *');
   });
 
   it('erroDoBackendEhExibido', () => {
@@ -164,6 +166,18 @@ describe('botão de ocorrência na página (auditoria L39)', () => {
     const html = renderPagina();
     expect(contar(html)).toBe(1);
     expect(html).not.toContain('Ocorrência rápida');
+  });
+
+  it('novaOcorrenciaFicaNoCardDeOcorrenciasERespeitaPermissao', () => {
+    const html = renderPagina();
+    const card = html.match(/<section[^>]*aria-labelledby="t-ocorrencias-diario"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(card).toContain('Registro de ocorrências e imprevistos');
+    expect(contar(card)).toBe(1);
+    // o topo do diário fica só com o que é do diário inteiro
+    expect(html.slice(0, html.indexOf('t-ocorrencias-diario'))).not.toMatch(/>Nova ocorrência</);
+
+    usePermissao.mockReturnValue({ pode: () => false, carregando: false });
+    expect(contar(renderPagina())).toBe(0);
   });
 
   it('umSoNovaOcorrenciaSemDiario', () => {
@@ -211,7 +225,10 @@ describe('ocorrência rápida', () => {
       />,
     );
     expect(html).not.toContain('id="rapida-clima"');
-    expect(html).toContain('Data e hora *');
+    // um só campo de dia ("Data") e um só de horário ("Hora"): sem "Data e hora" repetindo o dia
+    expect(html).toContain('Hora *');
+    expect(html).toContain('id="rapida-hora"');
+    expect(html).not.toContain('datetime-local');
     expect(html).toContain('value="OUTRO"');
   });
 });

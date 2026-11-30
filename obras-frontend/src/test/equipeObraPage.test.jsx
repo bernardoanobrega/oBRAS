@@ -144,17 +144,21 @@ describe('encerrarComConfirmacao', () => {
   const ana = ALOCACOES[0];
 
   it('encerrarPedeConfirmacao', async () => {
-    const confirmar = vi.fn(() => false);
+    const confirmar = vi.fn(async () => false);
     const encerrar = vi.fn();
     expect(await encerrarComConfirmacao(ana, { confirmar, encerrar })).toBe(false);
-    expect(confirmar).toHaveBeenCalledWith(expect.stringContaining('Ana Souza'));
+    expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({
+      mensagem: expect.stringContaining('Ana Souza'),
+      textoConfirmar: 'Encerrar alocação',
+      perigo: true,
+    }));
     // cancelou: a API não é chamada
     expect(encerrar).not.toHaveBeenCalled();
   });
 
   it('confirmadoChamaApiComIdDaAlocacao', async () => {
     const encerrar = vi.fn(async () => {});
-    expect(await encerrarComConfirmacao(ana, { confirmar: () => true, encerrar })).toBe(true);
+    expect(await encerrarComConfirmacao(ana, { confirmar: async () => true, encerrar })).toBe(true);
     expect(encerrar).toHaveBeenCalledWith(10);
   });
 });

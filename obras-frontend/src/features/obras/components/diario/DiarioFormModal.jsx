@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import Can from '../../../../shared/auth/Can.jsx';
 import Button from '../../../../shared/components/ui/Button.jsx';
 import Input from '../../../../shared/components/ui/Input.jsx';
 import Modal from '../../../../shared/components/ui/Modal.jsx';
@@ -11,7 +13,7 @@ import ErroFormulario from './ErroFormulario.jsx';
 
 const CAMPO = 'min-h-[44px] w-full rounded-lg border bg-fundo px-3 text-sm text-texto outline-none md:min-h-[36px]';
 
-export default function DiarioFormModal({ aberto = false, obraId, diario = null, onFechar, onSalvar, onSalvo }) {
+export default function DiarioFormModal({ aberto = false, obraId, diario = null, onFechar, onSalvar, onSalvo, onExcluir }) {
   const [form, setForm] = useState(() => paraFormularioDiario(diario));
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState(null);
@@ -45,6 +47,15 @@ export default function DiarioFormModal({ aberto = false, obraId, diario = null,
       setErroGeral(estado.erroGeral);
     } finally {
       setEnviando(false);
+    }
+  }
+
+  async function excluir() {
+    setErroGeral(null);
+    try {
+      await onExcluir(diario);
+    } catch (err) {
+      setErroGeral(estadoDoErro(err).erroGeral);
     }
   }
 
@@ -113,9 +124,26 @@ export default function DiarioFormModal({ aberto = false, obraId, diario = null,
         <div className="md:col-span-2">
           <ErroFormulario erroGeral={erroGeral ?? erroEquipe} />
         </div>
-        <footer className="flex flex-wrap justify-end gap-2 md:col-span-2">
-          <Button type="button" variante="secundario" onClick={onFechar}>Cancelar</Button>
-          <Button type="submit" disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar diário'}</Button>
+        <footer className="flex flex-wrap items-center justify-between gap-2 md:col-span-2">
+          {/* excluir fica à esquerda, longe de Salvar; só na edição e para quem tem EXCLUIR (RF-68, L36) */}
+          <div>
+            {diario?.id && onExcluir && (
+              <Can modulo="DETALHES_OBRA" acao="EXCLUIR" obraId={obraId}>
+                <button
+                  type="button"
+                  onClick={excluir}
+                  disabled={enviando}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-perigo hover:bg-perigo-fundo md:min-h-[36px]"
+                >
+                  <Trash2 size={16} aria-hidden="true" /> Excluir diário
+                </button>
+              </Can>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variante="secundario" onClick={onFechar}>Cancelar</Button>
+            <Button type="submit" disabled={enviando}>{enviando ? 'Salvando...' : 'Salvar diário'}</Button>
+          </div>
         </footer>
       </form>
     </Modal>

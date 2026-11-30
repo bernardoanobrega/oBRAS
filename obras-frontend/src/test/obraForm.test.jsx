@@ -128,3 +128,14 @@ describe('ART no formulário (ADR-20)', () => {
     expect(html).toContain('ART (Anotação de Responsabilidade Técnica)');
   });
 });
+
+describe('ObraFormulario: campos de data', () => {
+  it('camposDeDataSeguemOTemaAtivoSemForcarColorScheme', () => {
+    // Forçar color-scheme no input deixa o ícone do calendário invisível no tema oposto.
+    // Sem a classe, o campo herda o color-scheme do tema (index.css): claro, escuro ou contraste.
+    const html = renderFormulario();
+    const datas = html.match(/<input[^>]*type="date"[^>]*>/g) ?? [];
+    expect(datas).toHaveLength(2);
+    datas.forEach((input) => expect(input).not.toMatch(/color-scheme/));
+  });
+});

@@ -6,6 +6,7 @@ import {
   editarDiario,
   editarOcorrencia,
   excluirDiario,
+  excluirFoto,
   excluirOcorrencia,
 } from '../api/diarioApi.js';
 import { useDiario } from '../api/useDiario.js';
@@ -56,11 +57,15 @@ export function useDiarioF3(obraId) {
     [obraId, dados],
   );
 
-  const removerDiario = useCallback(async () => {
-    if (!diario?.id) return;
-    await excluirDiario(obraId, diario.id);
-    dados.recarregar();
-  }, [obraId, diario?.id, dados]);
+  // recebe o diário aberto no modal: o selecionado na lista pode ser outro (mesmo cuidado do salvarDiario)
+  const removerDiario = useCallback(
+    async (alvo) => {
+      if (!alvo?.id) return;
+      await excluirDiario(obraId, alvo.id);
+      dados.recarregar();
+    },
+    [obraId, dados],
+  );
 
   const salvarOcorrencia = useCallback(
     async (payload, ocorrencia) => {
@@ -95,6 +100,15 @@ export function useDiarioF3(obraId) {
     [obraId, dados],
   );
 
+  const removerFoto = useCallback(
+    async (foto) => {
+      if (!foto?.id) return;
+      await excluirFoto(obraId, foto.id);
+      dados.recarregar();
+    },
+    [obraId, dados],
+  );
+
   return {
     ...dados,
     diario,
@@ -102,6 +116,7 @@ export function useDiarioF3(obraId) {
     removerDiario,
     salvarOcorrencia,
     removerOcorrencia,
+    removerFoto,
     salvarOcorrenciaRapida,
   };
 }

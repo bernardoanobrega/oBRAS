@@ -74,15 +74,21 @@ export function paraFormularioDiario(dto) {
   };
 }
 
+/**
+ * O formulário guarda o dia (`data`) e o horário (`hora`) separados: o dia vem do
+ * diário e o usuário só informa a hora. A `dataHora` da API é montada no envio.
+ */
 export function paraFormularioOcorrencia(dto) {
   if (!dto || typeof dto !== 'object') {
-    return { categoria: 'OUTRO', descricao: '', dataHora: '', paralisacao: null };
+    return { categoria: 'OUTRO', descricao: '', data: '', hora: '', paralisacao: null };
   }
   const paralisacao = dto.paralisacao;
+  const dataHora = paraDateTimeLocal(dto.dataHora);
   return {
     categoria: dto.categoria ?? 'OUTRO',
     descricao: dto.descricao ?? '',
-    dataHora: paraDateTimeLocal(dto.dataHora),
+    data: dataHora.slice(0, 10),
+    hora: dataHora.includes('T') ? dataHora.slice(11, 16) : '',
     paralisacao: paralisacao
       ? { inicio: paraDateTimeLocal(paralisacao.inicio), fim: paraDateTimeLocal(paralisacao.fim) }
       : null,

@@ -224,6 +224,19 @@ describe('DetalheObraPage', () => {
     expect(card).toContain('btn-pill-solido');
   });
 
+  it('botaoVerDiarioFicaNoCardDeOcorrenciasERespeitaPermissao', () => {
+    usePermissao.mockReturnValue({ pode: () => false, carregando: false });
+    expect(renderPagina()).not.toContain('Ver diário');
+
+    usePermissao.mockReturnValue({ pode: () => true, carregando: false });
+    const html = renderPagina();
+    const card = html.match(/<section[^>]*aria-labelledby="t-ocorrencias"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(card).toContain('Registro de ocorrências e imprevistos');
+    expect(card).toContain('Ver diário');
+    expect(card).toContain('href="/obras/1/diario"');
+    expect(card).toContain('btn-pill-solido');
+  });
+
   it('painelRespeitaPermissao', () => {
     usePermissao.mockReturnValue({ pode: () => false, carregando: false });
     const sem = renderPagina();

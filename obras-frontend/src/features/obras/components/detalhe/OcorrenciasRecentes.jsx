@@ -10,16 +10,18 @@ const ICONES = {
   clipboard: FileText,
 };
 
-export default function OcorrenciasRecentes({ ocorrencias = [] }) {
+/** `acao`: elemento opcional no canto do cabeçalho (ex.: botão para o diário), decidido pela página. */
+export default function OcorrenciasRecentes({ ocorrencias = [], acao = null }) {
   const itens = Array.isArray(ocorrencias) ? ocorrencias : [];
 
   return (
-    <section className={`${CARD} p-5`}>
+    <section aria-labelledby="t-ocorrencias" className={`${CARD} p-5`}>
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-texto">Registro de ocorrências e imprevistos</h3>
+          <h3 id="t-ocorrencias" className="text-sm font-semibold text-texto">Registro de ocorrências e imprevistos</h3>
           <p className="text-xs text-texto-fraco">Registro do diário selecionado</p>
         </div>
+        {acao}
       </header>
 
       {itens.length === 0 ? (

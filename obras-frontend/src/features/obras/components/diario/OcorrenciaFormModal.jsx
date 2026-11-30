@@ -18,14 +18,19 @@ export default function OcorrenciaFormModal({
   onSalvar,
   onSalvo,
 }) {
-  const [form, setForm] = useState(() => ({ ...paraFormularioOcorrencia(ocorrencia), data: dataDiario }));
+  // o dia vem do diário; sem ele (edição avulsa), vale o dia já salvo na ocorrência
+  const formularioInicial = () => {
+    const base = paraFormularioOcorrencia(ocorrencia);
+    return { ...base, data: dataDiario || base.data };
+  };
+  const [form, setForm] = useState(formularioInicial);
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
     if (!aberto) return;
-    setForm({ ...paraFormularioOcorrencia(ocorrencia), data: dataDiario });
+    setForm(formularioInicial());
     setErros({});
     setErroGeral(null);
   }, [aberto, ocorrencia, dataDiario]);
@@ -87,13 +92,13 @@ export default function OcorrenciaFormModal({
         />
 
         <Input
-          label={String(form.data).slice(0, 10) !== dataIsoDeHoje() ? 'Data e hora *' : 'Data e hora (opcional)'}
-          id="ocorrencia-data-hora"
-          name="dataHora"
-          type="datetime-local"
-          value={form.dataHora}
-          erro={erros.dataHora}
-          onChange={(e) => setForm((atual) => ({ ...atual, dataHora: e.target.value }))}
+          label={String(form.data).slice(0, 10) !== dataIsoDeHoje() ? 'Hora *' : 'Hora (opcional, padrão: agora)'}
+          id="ocorrencia-hora"
+          name="hora"
+          type="time"
+          value={form.hora}
+          erro={erros.hora ?? erros.dataHora}
+          onChange={(e) => setForm((atual) => ({ ...atual, hora: e.target.value }))}
         />
 
         <fieldset className="rounded-lg border border-borda p-3">

@@ -8,12 +8,13 @@ vi.mock('../features/obras/api/diarioApi.js', () => ({
   criarOcorrencia: vi.fn(),
   criarOcorrenciaRapida: vi.fn(),
   editarOcorrencia: vi.fn(),
-  excluirDiario: vi.fn(),
+  excluirDiario: vi.fn(async () => {}),
   excluirOcorrencia: vi.fn(),
+  excluirFoto: vi.fn(async () => {}),
 }));
 vi.mock('../features/obras/api/useDiario.js', () => ({ useDiario: vi.fn() }));
 
-import { criarDiario, editarDiario } from '../features/obras/api/diarioApi.js';
+import { criarDiario, editarDiario, excluirDiario, excluirFoto } from '../features/obras/api/diarioApi.js';
 import { useDiario } from '../features/obras/api/useDiario.js';
 import { useDiarioF3 } from '../features/obras/hooks/useDiarioF3.js';
 
@@ -49,5 +50,35 @@ describe('useDiarioF3.salvarDiario', () => {
     await result.current.salvarDiario(FORM, { id: 5 });
     expect(editarDiario).toHaveBeenCalledWith('1', 5, expect.objectContaining({ clima: 'NUBLADO' }));
     expect(criarDiario).not.toHaveBeenCalled();
+  });
+});
+
+describe('useDiarioF3.removerDiario', () => {
+  it('excluiODiarioDoModalENaoOSelecionado', async () => {
+    const { result } = renderHook(() => useDiarioF3('1'));
+    // o selecionado na lista é o 3, mas o modal aberto é o do diário 5
+    await result.current.removerDiario({ id: 5 });
+    expect(excluirDiario).toHaveBeenCalledWith('1', 5);
+  });
+
+  it('semDiarioNaoChamaApi', async () => {
+    const { result } = renderHook(() => useDiarioF3('1'));
+    await result.current.removerDiario(null);
+    expect(excluirDiario).not.toHaveBeenCalled();
+  });
+});
+
+describe('useDiarioF3.removerFoto', () => {
+  it('excluiAFotoDaObraERecarrega', async () => {
+    const { result } = renderHook(() => useDiarioF3('1'));
+    await result.current.removerFoto({ id: 42, legenda: 'Fachada' });
+    expect(excluirFoto).toHaveBeenCalledWith('1', 42);
+    expect(useDiario.mock.results[0].value.recarregar).toHaveBeenCalled();
+  });
+
+  it('fotoSemIdNaoChamaApi', async () => {
+    const { result } = renderHook(() => useDiarioF3('1'));
+    await result.current.removerFoto({ legenda: 'sem id' });
+    expect(excluirFoto).not.toHaveBeenCalled();
   });
 });
