@@ -125,10 +125,10 @@ export function ObraFormulario({ form, erros = {}, erroGeral = null, enviando = 
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo rotulo="Início previsto *" nome="inicioPrevisto" erro={erros.inicioPrevisto}>
-          <input type="date" {...props('inicioPrevisto')} className={`${classeCampo(erros.inicioPrevisto)} [color-scheme:dark]`} />
+          <input type="date" {...props('inicioPrevisto')} className={classeCampo(erros.inicioPrevisto)} />
         </Campo>
         <Campo rotulo="Fim previsto *" nome="fimPrevisto" erro={erros.fimPrevisto}>
-          <input type="date" {...props('fimPrevisto')} className={`${classeCampo(erros.fimPrevisto)} [color-scheme:dark]`} />
+          <input type="date" {...props('fimPrevisto')} className={classeCampo(erros.fimPrevisto)} />
         </Campo>
       </div>
 
