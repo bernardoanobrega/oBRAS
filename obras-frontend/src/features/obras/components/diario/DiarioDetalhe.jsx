@@ -18,6 +18,7 @@ export default function DiarioDetalhe({
   onOcorrenciaRapida,
   onEditarOcorrencia,
   onExcluirOcorrencia,
+  onExcluirFoto,
   onRecarregar,
 }) {
   const dados = paraDiario(diario);
@@ -75,7 +76,7 @@ export default function DiarioDetalhe({
         onExcluir={onExcluirOcorrencia}
         onRecarregar={onRecarregar}
       />
-      <MuralFotos obraId={obraId} ocorrencias={diario.ocorrencias} />
+      <MuralFotos obraId={obraId} ocorrencias={diario.ocorrencias} onExcluirFoto={onExcluirFoto} />
     </section>
   );
 }

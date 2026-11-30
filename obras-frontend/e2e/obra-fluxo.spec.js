@@ -151,10 +151,10 @@ test.describe('fluxo do detalhe de obra', () => {
   test('e2eConcluiEEncerraEquipe', async ({ page, request }) => {
     const contexto = await prepararObra(request, admin.token, admin);
     await iniciarObra(request, admin.token, contexto.obra.id);
-    page.on('dialog', (dialog) => dialog.accept());
-
     await page.goto(`/obras/${contexto.obra.id}/resumo`);
     await page.getByRole('button', { name: 'Concluir obra' }).click();
+    // a confirmação é o ConfirmDialog do app (não mais o window.confirm do navegador)
+    await page.getByRole('dialog', { name: 'Concluir obra?' }).getByRole('button', { name: 'Concluir obra' }).click();
     await expect
       .poll(async () => (await chamadaJson(request, admin.token, 'GET', `/api/obras/${contexto.obra.id}`)).status)
       .toBe('CONCLUIDA');

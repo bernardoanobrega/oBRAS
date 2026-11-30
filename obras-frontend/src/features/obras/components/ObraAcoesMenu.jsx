@@ -2,12 +2,22 @@ import { useState } from 'react';
 import { Check, Pause, Play, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import { ACOES_OBRA } from '../api/obrasApi.js';
 import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from './detalhe/tokens.js';
 
 export const CONFIRMACOES = {
-  concluir: 'Concluir obra? A equipe será encerrada ao concluir.',
-  cancelar: 'Cancelar obra? A equipe será encerrada ao cancelar.',
+  concluir: {
+    titulo: 'Concluir obra?',
+    mensagem: 'A equipe será encerrada ao concluir.',
+    textoConfirmar: 'Concluir obra',
+  },
+  cancelar: {
+    titulo: 'Cancelar obra?',
+    mensagem: 'A equipe será encerrada ao cancelar.',
+    textoConfirmar: 'Cancelar obra',
+    perigo: true,
+  },
 };
 
 export const ROTULOS_ACAO = {
@@ -34,11 +44,12 @@ const CLASSES_ACAO = {
   cancelar: 'btn-pill-perigo',
 };
 
-export function confirmarAcao(acao, confirmar) {
-  const pergunta = CONFIRMACOES[acao];
-  if (!pergunta) return true;
-  const fn = typeof confirmar === 'function' ? confirmar : globalThis.confirm;
-  return Boolean(fn?.(pergunta));
+/** Ações sem pergunta seguem direto; as outras esperam o ConfirmDialog (true/false). */
+export async function confirmarAcao(acao, confirmar) {
+  const pedido = CONFIRMACOES[acao];
+  if (!pedido) return true;
+  if (typeof confirmar !== 'function') return false;
+  return Boolean(await confirmar(pedido));
 }
 
 export function mensagemErroAcao(acao, erro) {
@@ -70,6 +81,8 @@ export function acoesDisponiveis(status, { responsavelId, responsavel } = {}) {
 
 export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, onAcao, onEditar, onNovaOcorrencia }) {
   const [erro, setErro] = useState(null);
+  // a prop `confirmar` existe para os testes; no app vem o ConfirmDialog compartilhado
+  const confirmarPadrao = useConfirmar();
   const id = obra?.id ?? obraId;
   const acoes = acoesDisponiveis(obra?.status, {
     responsavelId: obra?.responsavelId,
@@ -78,7 +91,7 @@ export default function ObraAcoesMenu({ obra, obraId, confirmar, executarAcao, o
   const inicioBloqueado = String(obra?.status ?? '').toUpperCase() === 'PLANEJADA' && !acoes.includes('iniciar');
 
   async function agir(acao) {
-    if (!confirmarAcao(acao, confirmar)) return;
+    if (!(await confirmarAcao(acao, confirmar ?? confirmarPadrao))) return;
     setErro(null);
     try {
       const executar = executarAcao ?? ACOES_OBRA[acao];

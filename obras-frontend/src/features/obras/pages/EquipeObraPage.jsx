@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Pencil, UserMinus, UserPlus } from 'lucide-react';
 import { mensagemErro } from '../../../shared/api/http.js';
 import Can from '../../../shared/auth/Can.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import EmptyState from '../../../shared/components/feedback/EmptyState.jsx';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
@@ -22,13 +23,16 @@ function mensagemFalha(erro) {
 
 /**
  * Pergunta antes de encerrar; só chama a API se a pessoa confirmar.
- * confirmar e encerrar são parâmetros para poder testar sem navegador.
- * Devolve true se encerrou, false se a pessoa cancelou.
+ * confirmar (o do useConfirmar) e encerrar são parâmetros para poder testar sem navegador.
+ * Devolve true se encerrou, false se a pessoa voltou.
  */
-export async function encerrarComConfirmacao(alocacao, { confirmar = window.confirm, encerrar }) {
-  const ok = confirmar(
-    `Encerrar a alocação de ${alocacao.nome}? A pessoa deixa a equipe desta obra, mas o histórico é mantido.`,
-  );
+export async function encerrarComConfirmacao(alocacao, { confirmar, encerrar }) {
+  const ok = await confirmar({
+    titulo: 'Encerrar alocação?',
+    mensagem: `${alocacao.nome} deixa a equipe desta obra, mas o histórico é mantido.`,
+    textoConfirmar: 'Encerrar alocação',
+    perigo: true,
+  });
   if (!ok) return false;
   await encerrar(alocacao.id);
   return true;
@@ -62,6 +66,7 @@ export default function EquipeObraPage() {
   // alocacao nula + aberto = alocar; alocacao preenchida = alterar cargos
   const [modal, setModal] = useState({ aberto: false, alocacao: null });
   const [erroAcao, setErroAcao] = useState(null);
+  const confirmar = useConfirmar();
   const casca = 'space-y-6 rounded-2xl bg-fundo p-4 font-sans text-texto md:p-6';
 
   if (carregando) {
@@ -87,7 +92,7 @@ export default function EquipeObraPage() {
   async function encerrar(alocacao) {
     setErroAcao(null);
     try {
-      const encerrou = await encerrarComConfirmacao(alocacao, { encerrar: (id) => encerrarAlocacao(obraId, id) });
+      const encerrou = await encerrarComConfirmacao(alocacao, { confirmar, encerrar: (id) => encerrarAlocacao(obraId, id) });
       if (encerrou) recarregar();
     } catch (e) {
       setErroAcao(mensagemErro(e));
