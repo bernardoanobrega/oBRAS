@@ -8,7 +8,7 @@ vi.mock('../shared/auth/usePermissao.js', () => ({
 
 import DiarioDetalhe from '../features/obras/components/diario/DiarioDetalhe.jsx';
 import OcorrenciaList from '../features/obras/components/diario/OcorrenciaList.jsx';
-import { normalizarDiarioDto } from '../features/obras/adapters/diarioF3.js';
+import { normalizarDiarioDto } from '../features/obras/adapters/diarioFormulario.js';
 
 /**
  * ADR-23: o PUT de diário e de ocorrência exige a versão lida. O hook só repassa a

@@ -26,7 +26,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -42,6 +44,7 @@ public class ObraService {
     private final UsuarioConsultaPort usuarios;
     private final AuditavelConsultaPort auditaveis;
     private final EquipeDados equipeDados;
+    private final Clock clock;
 
     public ObraService(
         ObraRepository obras,
@@ -52,7 +55,8 @@ public class ObraService {
         AuditoriaService auditoria,
         UsuarioConsultaPort usuarios,
         AuditavelConsultaPort auditaveis,
-        EquipeDados equipeDados
+        EquipeDados equipeDados,
+        Clock clock
     ) {
         this.obras = obras;
         this.alocacoes = alocacoes;
@@ -63,6 +67,7 @@ public class ObraService {
         this.usuarios = usuarios;
         this.auditaveis = auditaveis;
         this.equipeDados = equipeDados;
+        this.clock = clock;
     }
 
     @Transactional
@@ -75,11 +80,7 @@ public class ObraService {
 
     @Transactional
     public ObraDto atualizar(Long obraId, AtualizarObraDto dto) {
-        if (dto.responsavelId() != null) {
-            throw new RegraNegocioException("Responsável muda por definirResponsavel");
-        }
-        Obra obra = obterEntidade(obraId);
-        RegistroAuditoria registro = obra.atualizarParametros(
+        return alterar(obraId, (obra, usuarioId, agora) -> obra.atualizarParametros(
                 dto.nome(),
                 dto.descricao(),
                 dto.tipologia(),
@@ -87,74 +88,73 @@ public class ObraService {
                 dto.inicioPrevisto(),
                 dto.fimPrevisto(),
                 dto.art(),
-                CurrentUser.id()
-        );
-        obras.save(obra);
-        auditoria.registrar(registro);
-        return paraDto(obra);
+                usuarioId,
+                agora
+        ));
     }
 
     @Transactional
     public ObraDto definirResponsavel(Long obraId, Long responsavelId) {
         validarResponsavelAtivo(responsavelId);
-        Obra obra = obterEntidade(obraId);
-        RegistroAuditoria registro = obra.definirResponsavel(responsavelId, CurrentUser.id());
-        obras.save(obra);
-        auditoria.registrar(registro);
-        return paraDto(obra);
+        return alterar(obraId, (obra, usuarioId, agora) -> obra.definirResponsavel(responsavelId, usuarioId, agora));
     }
 
     @Transactional
     public ObraDto iniciar(Long obraId) {
-        Obra obra = obter(obraId);
-        boolean responsavelAtivo = obra.getResponsavelId() != null
-            && usuarios.estaAtivo(obra.getResponsavelId());
-        RegistroAuditoria registro = obra.iniciar(responsavelAtivo, CurrentUser.id());
-        obras.save(obra);
-        auditoria.registrar(registro);
-        return paraDto(obra);
+        return alterar(obraId, (obra, usuarioId, agora) -> {
+            boolean responsavelAtivo = obra.getResponsavelId() != null
+                && usuarios.estaAtivo(obra.getResponsavelId());
+            return obra.iniciar(responsavelAtivo, usuarioId, agora);
+        });
     }
 
     @Transactional
     public ObraDto paralisar(Long obraId) {
-        Obra obra = obter(obraId);
-        RegistroAuditoria registro = obra.paralisar(CurrentUser.id());
-        obras.save(obra);
-        auditoria.registrar(registro);
-        return paraDto(obra);
+        return alterar(obraId, Obra::paralisar);
     }
 
     @Transactional
     public ObraDto retomar(Long obraId) {
-        Obra obra = obter(obraId);
-        RegistroAuditoria registro = obra.retomar(CurrentUser.id());
-        obras.save(obra);
-        auditoria.registrar(registro);
-        return paraDto(obra);
+        return alterar(obraId, Obra::retomar);
     }
 
     @Transactional
     public ObraDto concluir(Long obraId) {
-        Obra obra = obter(obraId);
-        RegistroAuditoria registro = obra.concluir(CurrentUser.id());
-        encerrarAlocacoesAtivas(obraId);
-        obras.save(obra);
-        auditoria.registrar(registro);
-        return paraDto(obra);
+        return alterar(obraId, (obra, usuarioId, agora) -> {
+            RegistroAuditoria registro = obra.concluir(usuarioId, agora);
+            encerrarAlocacoesAtivas(obraId, agora.toLocalDate());
+            return registro;
+        });
     }
 
     @Transactional
     public ObraDto cancelar(Long obraId) {
+        return alterar(obraId, (obra, usuarioId, agora) -> {
+            RegistroAuditoria registro = obra.cancelar(usuarioId, agora);
+            encerrarAlocacoesAtivas(obraId, agora.toLocalDate());
+            return registro;
+        });
+    }
+
+    /**
+     * Roteiro comum a toda alteração de obra: carrega a obra, aplica a regra de negócio
+     * (que fica na entidade e devolve o registro de auditoria), salva e audita na mesma
+     * transação. Cada método público só diz qual regra aplicar.
+     */
+    private ObraDto alterar(Long obraId, RegraDeAlteracao regra) {
         Obra obra = obter(obraId);
-        RegistroAuditoria registro = obra.cancelar(CurrentUser.id());
-        encerrarAlocacoesAtivas(obraId);
+        RegistroAuditoria registro = regra.aplicar(obra, CurrentUser.id(), LocalDateTime.now(clock));
         obras.save(obra);
         auditoria.registrar(registro);
         return paraDto(obra);
     }
 
-    private void encerrarAlocacoesAtivas(Long obraId) {
-        LocalDate hoje = LocalDate.now();
+    @FunctionalInterface
+    private interface RegraDeAlteracao {
+        RegistroAuditoria aplicar(Obra obra, Long usuarioId, LocalDateTime agora);
+    }
+
+    private void encerrarAlocacoesAtivas(Long obraId, LocalDate hoje) {
         List<AlocacaoObra> ativas = alocacoes.findEquipeAtiva(obraId);
         for (AlocacaoObra alocacao : ativas) {
             if (alocacao.estaAtiva()) {
@@ -198,19 +198,20 @@ public class ObraService {
             .toList();
     }
 
+    /** Só para classes do pacote obra.service: entidade não sai do módulo. */
     @Transactional(readOnly = true)
-    public Obra obterEntidade(Long obraId) {
+    Obra obterEntidade(Long obraId) {
         return obter(obraId);
     }
 
     @Transactional(readOnly = true)
-    public Optional<AlocacaoObra> alocacaoAtiva(Long obraId, Long usuarioId) {
+    Optional<AlocacaoObra> alocacaoAtiva(Long obraId, Long usuarioId) {
         obter(obraId);
         return alocacoes.findAtivaPorUsuario(obraId, usuarioId);
     }
 
     @Transactional(readOnly = true)
-    public List<AlocacaoObra> alocacoesAtivasPorIds(Long obraId, Set<Long> ids) {
+    List<AlocacaoObra> alocacoesAtivasPorIds(Long obraId, Set<Long> ids) {
         obter(obraId);
         if (ids.isEmpty()) return List.of();
         return alocacoes.findAtivasPorIds(obraId, ids);

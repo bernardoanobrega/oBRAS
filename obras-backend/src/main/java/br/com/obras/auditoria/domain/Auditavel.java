@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "auditavel")
 @Getter
@@ -24,7 +26,8 @@ public class Auditavel {
         this.excluido = true;
     }
 
-    public RegistroAuditoria registrar(AcaoAuditoria acao, Long usuarioId, String detalhe) {
-        return RegistroAuditoria.de(this, usuarioId, acao, detalhe);
+    /** Registro de auditoria deste auditável; o momento vem de quem chama (ADR-26). */
+    public RegistroAuditoria registrar(AcaoAuditoria acao, Long usuarioId, String detalhe, LocalDateTime momento) {
+        return RegistroAuditoria.de(this, usuarioId, acao, detalhe, momento);
     }
 }

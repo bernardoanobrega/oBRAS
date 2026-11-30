@@ -9,14 +9,14 @@ import Button from '../../../shared/components/ui/Button.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import { buscarDiario } from '../api/diarioApi.js';
 import { formatarDataIso } from '../../../shared/utils/formatadores.js';
-import { dataIsoDeHoje } from '../adapters/diarioF3.js';
 import DiarioDetalhe from '../components/diario/DiarioDetalhe.jsx';
 import DiarioFormModal from '../components/diario/DiarioFormModal.jsx';
 import DiarioLista from '../components/diario/DiarioLista.jsx';
 import OcorrenciaFormModal from '../components/diario/OcorrenciaFormModal.jsx';
 import OcorrenciaRapidaModal from '../components/diario/OcorrenciaRapidaModal.jsx';
-import { useDiarioF3 } from '../hooks/useDiarioF3.js';
+import { useDiarioComAcoes } from '../hooks/useDiarioComAcoes.js';
 import { Badge } from '../components/detalhe/primitivos.jsx';
+import { hojeIso } from '../../../shared/utils/formatadores.js';
 
 function resumoDescricao(texto, limite = 80) {
   const limpo = String(texto ?? '').trim();
@@ -101,8 +101,8 @@ export default function DiarioPage() {
     removerOcorrencia,
     removerFoto,
     salvarOcorrenciaRapida,
-  } = useDiarioF3(obraId);
-  const dataDiarioIso = String(diario?.data ?? '').slice(0, 10) || dataIsoDeHoje();
+  } = useDiarioComAcoes(obraId);
+  const dataDiarioIso = String(diario?.data ?? '').slice(0, 10) || hojeIso();
   const [modal, setModal] = useState({ tipo: null, alvo: null });
   const [erroAcao, setErroAcao] = useState(null);
   const confirmar = useConfirmar();

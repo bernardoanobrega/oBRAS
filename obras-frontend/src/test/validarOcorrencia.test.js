@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { estadoDoErro } from '../features/obras/adapters/estadoDoErro.js';
-import { dataIsoDeHoje } from '../features/obras/adapters/diarioF3.js';
 import {
   HORA_OBRIGATORIA,
   payloadOcorrencia,
@@ -8,8 +7,9 @@ import {
   validarOcorrencia,
   validarOcorrenciaRapida,
 } from '../features/obras/adapters/validarOcorrencia.js';
+import { hojeIso } from '../shared/utils/formatadores.js';
 
-const HOJE = dataIsoDeHoje();
+const HOJE = hojeIso();
 
 describe('ocorrências e paralisações', () => {
   it('formularioRejeitaCategoriaVazia', () => {

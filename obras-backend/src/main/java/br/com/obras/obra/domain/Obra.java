@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "obra")
@@ -78,7 +79,7 @@ public class Obra {
         this.auditavelId = auditavel.getId();
     }
 
-    public static Obra cadastrar(
+    public static Obra criar(
             String nome,
             String descricao,
             Tipologia tipologia,
@@ -107,7 +108,7 @@ public class Obra {
         this.auditavel = auditavel;
     }
 
-    public RegistroAuditoria iniciar(boolean responsavelAtivo, Long usuarioId) {
+    public RegistroAuditoria iniciar(boolean responsavelAtivo, Long usuarioId, LocalDateTime agora) {
         exigirAlteravel();
         if (status != StatusObra.PLANEJADA) {
             throw new RegraNegocioException("Somente obra planejada pode ser iniciada");
@@ -118,45 +119,45 @@ public class Obra {
         if (!responsavelAtivo) {
             throw new RegraNegocioException("O responsável da obra precisa estar ativo para iniciá-la");
         }
-        return mudarStatus(StatusObra.EM_ANDAMENTO, usuarioId);
+        return mudarStatus(StatusObra.EM_ANDAMENTO, usuarioId, agora);
     }
 
-    public RegistroAuditoria paralisar(Long usuarioId) {
+    public RegistroAuditoria paralisar(Long usuarioId, LocalDateTime agora) {
         exigirAlteravel();
         if (status != StatusObra.EM_ANDAMENTO) {
             throw new RegraNegocioException("Somente obra em andamento pode ser paralisada");
         }
-        return mudarStatus(StatusObra.PARALISADA, usuarioId);
+        return mudarStatus(StatusObra.PARALISADA, usuarioId, agora);
     }
 
-    public RegistroAuditoria retomar(Long usuarioId) {
+    public RegistroAuditoria retomar(Long usuarioId, LocalDateTime agora) {
         exigirAlteravel();
         if (status != StatusObra.PARALISADA) {
             throw new RegraNegocioException("Somente obra paralisada pode ser retomada");
         }
-        return mudarStatus(StatusObra.EM_ANDAMENTO, usuarioId);
+        return mudarStatus(StatusObra.EM_ANDAMENTO, usuarioId, agora);
     }
 
-    public RegistroAuditoria concluir(Long usuarioId) {
+    public RegistroAuditoria concluir(Long usuarioId, LocalDateTime agora) {
         exigirAlteravel();
         if (status != StatusObra.EM_ANDAMENTO) {
             throw new RegraNegocioException("Somente obra em andamento pode ser concluída");
         }
-        return mudarStatus(StatusObra.CONCLUIDA, usuarioId);
+        return mudarStatus(StatusObra.CONCLUIDA, usuarioId, agora);
     }
 
-    public RegistroAuditoria cancelar(Long usuarioId) {
+    public RegistroAuditoria cancelar(Long usuarioId, LocalDateTime agora) {
         exigirAlteravel();
-        return mudarStatus(StatusObra.CANCELADA, usuarioId);
+        return mudarStatus(StatusObra.CANCELADA, usuarioId, agora);
     }
 
-    public RegistroAuditoria definirResponsavel(Long responsavelId, Long usuarioId) {
+    public RegistroAuditoria definirResponsavel(Long responsavelId, Long usuarioId, LocalDateTime agora) {
         exigirAlteravel();
         Long anterior = this.responsavelId;
         this.responsavelId = responsavelId;
         String detalhe = String.format("{\"responsavelAnterior\":%s,\"responsavelNovo\":%s}",
                 anterior, responsavelId);
-        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, detalhe);
+        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, detalhe, agora);
     }
 
     public RegistroAuditoria atualizarParametros(
@@ -167,7 +168,8 @@ public class Obra {
             LocalDate inicioPrevisto,
             LocalDate fimPrevisto,
             String art,
-            Long usuarioId
+            Long usuarioId,
+            LocalDateTime agora
     ) {
         exigirAlteravel();
         validarParametros(nome, tipologia, endereco, inicioPrevisto, fimPrevisto);
@@ -178,14 +180,14 @@ public class Obra {
         this.inicioPrevisto = inicioPrevisto;
         this.fimPrevisto = fimPrevisto;
         this.art = art;
-        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, "{\"campos\":\"parametros\"}");
+        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, "{\"campos\":\"parametros\"}", agora);
     }
 
-    private RegistroAuditoria mudarStatus(StatusObra novo, Long usuarioId) {
+    private RegistroAuditoria mudarStatus(StatusObra novo, Long usuarioId, LocalDateTime agora) {
         StatusObra anterior = this.status;
         this.status = novo;
         String detalhe = String.format("{\"statusAnterior\":\"%s\",\"statusNovo\":\"%s\"}", anterior, novo);
-        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, detalhe);
+        return auditavel.registrar(AcaoAuditoria.EDICAO, usuarioId, detalhe, agora);
     }
 
     private void exigirAlteravel() {

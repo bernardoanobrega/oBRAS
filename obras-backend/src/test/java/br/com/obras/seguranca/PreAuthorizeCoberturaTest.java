@@ -34,6 +34,7 @@ class PreAuthorizeCoberturaTest {
     private static final Set<String> ROTAS_PUBLICAS = Set.of("AuthController#login");
     private static final Set<String> CONTROLADORES_AUDITADOS = Set.of(
             "ObraController", "AlocacaoObraController", "CargoController", "DiarioController",
+            "OcorrenciaController", "FotoController",
             "PainelObraController", "DocumentoController", "PrestadorController");
     private static final Set<String> CONTROLADORES_FORA_MATRIZ = Set.of(
             "AuthController", "UsuarioController", "FornecedorController", "PedidoCompraController",
@@ -156,12 +157,11 @@ class PreAuthorizeCoberturaTest {
 
     @Test
     void permissaoGlobalNaoSubstituiEscopoDeObraSemRegra() {
-        Class<?> diario = controllers().stream()
-                .filter(classe -> classe.getSimpleName().equals("DiarioController"))
-                .findFirst()
-                .orElseThrow();
-
-        List<Method> metodos = Arrays.stream(diario.getDeclaredMethods())
+        // o diário foi dividido em três controllers (um por agregado); todos são de escopo de obra
+        Set<String> doDiario = Set.of("DiarioController", "OcorrenciaController", "FotoController");
+        List<Method> metodos = controllers().stream()
+                .filter(classe -> doDiario.contains(classe.getSimpleName()))
+                .flatMap(classe -> Arrays.stream(classe.getDeclaredMethods()))
                 .filter(metodo -> AnnotatedElementUtils.findMergedAnnotation(metodo, RequestMapping.class) != null)
                 .toList();
 

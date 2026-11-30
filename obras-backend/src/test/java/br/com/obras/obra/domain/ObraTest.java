@@ -8,12 +8,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ObraTest {
     private static final LocalDate INICIO = LocalDate.of(2026, 1, 1);
     private static final LocalDate FIM = LocalDate.of(2026, 12, 31);
+    private static final LocalDateTime AGORA = LocalDateTime.of(2026, 6, 15, 10, 0);
 
     private static Auditavel auditavel(Long id) {
         Auditavel a = Auditavel.novo();
@@ -23,7 +25,7 @@ class ObraTest {
 
     private static Obra obra(String nome, Tipologia tipologia, LocalDate inicio, LocalDate fim,
                              Long responsavelId, Auditavel auditavel) {
-        return Obra.cadastrar(nome, null, tipologia, "Rua teste", inicio, fim, null, responsavelId, auditavel);
+        return Obra.criar(nome, null, tipologia, "Rua teste", inicio, fim, null, responsavelId, auditavel);
     }
 
     private static Obra obraComResponsavel() {
@@ -88,7 +90,7 @@ class ObraTest {
     void naoIniciaSemResponsavel() {
         Obra obra = obraSemResponsavel();
 
-        assertThrows(RegraNegocioException.class, () -> obra.iniciar(true, 1L));
+        assertThrows(RegraNegocioException.class, () -> obra.iniciar(true, 1L, AGORA));
     }
 
     @Test
@@ -96,7 +98,7 @@ class ObraTest {
         Obra obra = obraComResponsavel();
 
         assertAll(
-                () -> assertThrows(RegraNegocioException.class, () -> obra.iniciar(false, 1L)),
+                () -> assertThrows(RegraNegocioException.class, () -> obra.iniciar(false, 1L, AGORA)),
                 () -> assertEquals(StatusObra.PLANEJADA, obra.getStatus())
         );
     }
@@ -105,7 +107,7 @@ class ObraTest {
     void iniciaComResponsavelAtivo() {
         Obra obra = obraComResponsavel();
 
-        assertDoesNotThrow(() -> obra.iniciar(true, 1L));
+        assertDoesNotThrow(() -> obra.iniciar(true, 1L, AGORA));
 
         assertEquals(StatusObra.EM_ANDAMENTO, obra.getStatus());
     }
@@ -114,16 +116,16 @@ class ObraTest {
     void paralisaRetomaConclui() {
         Obra obra = obraComResponsavel();
 
-        obra.iniciar(true, 1L);
+        obra.iniciar(true, 1L, AGORA);
         assertEquals(StatusObra.EM_ANDAMENTO, obra.getStatus());
 
-        obra.paralisar(1L);
+        obra.paralisar(1L, AGORA);
         assertEquals(StatusObra.PARALISADA, obra.getStatus());
 
-        obra.retomar(1L);
+        obra.retomar(1L, AGORA);
         assertEquals(StatusObra.EM_ANDAMENTO, obra.getStatus());
 
-        obra.concluir(1L);
+        obra.concluir(1L, AGORA);
         assertEquals(StatusObra.CONCLUIDA, obra.getStatus());
     }
 
@@ -133,13 +135,13 @@ class ObraTest {
         Obra emAndamento = obraComResponsavel();
         Obra paralisada = obraComResponsavel();
 
-        emAndamento.iniciar(true, 1L);
-        paralisada.iniciar(true, 1L);
-        paralisada.paralisar(1L);
+        emAndamento.iniciar(true, 1L, AGORA);
+        paralisada.iniciar(true, 1L, AGORA);
+        paralisada.paralisar(1L, AGORA);
 
-        planejada.cancelar(1L);
-        emAndamento.cancelar(1L);
-        paralisada.cancelar(1L);
+        planejada.cancelar(1L, AGORA);
+        emAndamento.cancelar(1L, AGORA);
+        paralisada.cancelar(1L, AGORA);
 
         assertAll(
                 () -> assertEquals(StatusObra.CANCELADA, planejada.getStatus()),
@@ -151,22 +153,22 @@ class ObraTest {
     @Test
     void naoAlteraObraConcluidaOuCancelada() {
         Obra concluida = obraComResponsavel();
-        concluida.iniciar(true, 1L);
-        concluida.concluir(1L);
+        concluida.iniciar(true, 1L, AGORA);
+        concluida.concluir(1L, AGORA);
 
         Obra cancelada = obraComResponsavel();
-        cancelada.cancelar(1L);
+        cancelada.cancelar(1L, AGORA);
 
         for (Obra obra : new Obra[]{concluida, cancelada}) {
             assertAll(
-                    () -> assertThrows(RegraNegocioException.class, () -> obra.iniciar(true, 1L)),
-                    () -> assertThrows(RegraNegocioException.class, () -> obra.paralisar(1L)),
-                    () -> assertThrows(RegraNegocioException.class, () -> obra.retomar(1L)),
-                    () -> assertThrows(RegraNegocioException.class, () -> obra.concluir(1L)),
-                    () -> assertThrows(RegraNegocioException.class, () -> obra.cancelar(1L)),
-                    () -> assertThrows(RegraNegocioException.class, () -> obra.definirResponsavel(20L, 1L)),
+                    () -> assertThrows(RegraNegocioException.class, () -> obra.iniciar(true, 1L, AGORA)),
+                    () -> assertThrows(RegraNegocioException.class, () -> obra.paralisar(1L, AGORA)),
+                    () -> assertThrows(RegraNegocioException.class, () -> obra.retomar(1L, AGORA)),
+                    () -> assertThrows(RegraNegocioException.class, () -> obra.concluir(1L, AGORA)),
+                    () -> assertThrows(RegraNegocioException.class, () -> obra.cancelar(1L, AGORA)),
+                    () -> assertThrows(RegraNegocioException.class, () -> obra.definirResponsavel(20L, 1L, AGORA)),
                     () -> assertThrows(RegraNegocioException.class, () -> obra.atualizarParametros(
-                            "Novo nome", null, Tipologia.COMERCIAL, "Rua nova", INICIO, FIM, null, 1L))
+                            "Novo nome", null, Tipologia.COMERCIAL, "Rua nova", INICIO, FIM, null, 1L, AGORA))
             );
         }
     }
@@ -175,11 +177,12 @@ class ObraTest {
     void transicaoGeraAuditoriaComStatusAnteriorENovo() {
         Obra obra = obraComResponsavel();
 
-        RegistroAuditoria r = obra.iniciar(true, 55L);
+        RegistroAuditoria r = obra.iniciar(true, 55L, AGORA);
 
         assertAll(
                 () -> assertEquals(AcaoAuditoria.EDICAO, r.getAcao()),
                 () -> assertEquals(55L, r.getUsuarioId()),
+                () -> assertEquals(AGORA, r.getDataHora()),
                 () -> assertTrue(r.getDetalhe().contains("\"statusAnterior\":\"PLANEJADA\"")),
                 () -> assertTrue(r.getDetalhe().contains("\"statusNovo\":\"EM_ANDAMENTO\""))
         );
@@ -189,7 +192,7 @@ class ObraTest {
     void definirResponsavelGeraAuditoriaComIds() {
         Obra obra = obraComResponsavel();
 
-        RegistroAuditoria r = obra.definirResponsavel(20L, 55L);
+        RegistroAuditoria r = obra.definirResponsavel(20L, 55L, AGORA);
 
         assertAll(
                 () -> assertEquals(20L, obra.getResponsavelId()),
@@ -206,12 +209,12 @@ class ObraTest {
 
         assertAll(
                 () -> assertThrows(RegraNegocioException.class, () -> obra.atualizarParametros(
-                        "Outro nome", null, Tipologia.COMERCIAL, "Rua nova", FIM, INICIO, null, 1L)),
+                        "Outro nome", null, Tipologia.COMERCIAL, "Rua nova", FIM, INICIO, null, 1L, AGORA)),
                 () -> assertEquals("Obra teste", obra.getNome())
         );
 
         RegistroAuditoria r = obra.atualizarParametros(
-                "Outro nome", "nova desc", Tipologia.COMERCIAL, "Rua nova", INICIO, FIM, "ART-9", 55L);
+                "Outro nome", "nova desc", Tipologia.COMERCIAL, "Rua nova", INICIO, FIM, "ART-9", 55L, AGORA);
 
         assertAll(
                 () -> assertEquals("Outro nome", obra.getNome()),

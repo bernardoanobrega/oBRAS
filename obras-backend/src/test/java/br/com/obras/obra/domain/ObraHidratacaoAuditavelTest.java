@@ -15,7 +15,7 @@ class ObraHidratacaoAuditavelTest {
     @Test
     void hidrataAuditavelComMesmoId() {
         Auditavel origem = auditavel(91L, false);
-        Obra obra = Obra.cadastrar("Obra", null, Tipologia.RESIDENCIAL, "Rua A",
+        Obra obra = Obra.criar("Obra", null, Tipologia.RESIDENCIAL, "Rua A",
             LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), null, null, origem);
 
         Auditavel carregado = auditavel(91L, false);
@@ -27,7 +27,7 @@ class ObraHidratacaoAuditavelTest {
     @Test
     void rejeitaAuditavelDeOutroId() {
         Auditavel origem = auditavel(91L, false);
-        Obra obra = Obra.cadastrar("Obra", null, Tipologia.RESIDENCIAL, "Rua A",
+        Obra obra = Obra.criar("Obra", null, Tipologia.RESIDENCIAL, "Rua A",
             LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), null, null, origem);
 
         assertThrows(RegraNegocioException.class, () -> obra.hidratarAuditavel(auditavel(92L, false)));
@@ -36,7 +36,7 @@ class ObraHidratacaoAuditavelTest {
     @Test
     void rejeitaAuditavelExcluido() {
         Auditavel origem = auditavel(91L, false);
-        Obra obra = Obra.cadastrar("Obra", null, Tipologia.RESIDENCIAL, "Rua A",
+        Obra obra = Obra.criar("Obra", null, Tipologia.RESIDENCIAL, "Rua A",
             LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), null, null, origem);
 
         assertThrows(RegraNegocioException.class, () -> obra.hidratarAuditavel(auditavel(91L, true)));

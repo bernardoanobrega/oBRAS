@@ -15,6 +15,7 @@ import br.com.obras.shared.port.UsuarioConsultaPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -29,16 +30,19 @@ public class AlocacaoObraService {
     private final CargoConsultaPort cargos;
     private final AlocacaoObraMapper mapper;
     private final EquipeDados equipeDados;
+    private final Clock clock;
 
     public AlocacaoObraService(ObraService obras, AlocacaoObraRepository alocacoes,
                                UsuarioConsultaPort usuarios, CargoConsultaPort cargos,
-                               AlocacaoObraMapper mapper, EquipeDados equipeDados) {
+                               AlocacaoObraMapper mapper, EquipeDados equipeDados,
+                               Clock clock) {
         this.obras = obras;
         this.alocacoes = alocacoes;
         this.usuarios = usuarios;
         this.cargos = cargos;
         this.mapper = mapper;
         this.equipeDados = equipeDados;
+        this.clock = clock;
     }
 
     @Transactional
@@ -56,7 +60,7 @@ public class AlocacaoObraService {
         }
         exigirCargosExistentes(ids);
 
-        AlocacaoObra nova = AlocacaoObra.criar(obra, dto.usuarioId(), LocalDate.now(), ids);
+        AlocacaoObra nova = AlocacaoObra.criar(obra, dto.usuarioId(), LocalDate.now(clock), ids);
         return paraDto(alocacoes.saveAndFlush(nova));
     }
 
@@ -65,7 +69,7 @@ public class AlocacaoObraService {
         obras.obterEntidade(obraId);
         AlocacaoObra alocacao = alocacoes.buscarAtiva(obraId, alocacaoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Alocação ativa da obra", alocacaoId));
-        alocacao.encerrar(LocalDate.now());
+        alocacao.encerrar(LocalDate.now(clock));
         alocacoes.save(alocacao);
     }
 

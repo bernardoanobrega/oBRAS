@@ -1,12 +1,13 @@
 import Can from '../../../../shared/auth/Can.jsx';
 import EmptyState from '../../../../shared/components/feedback/EmptyState.jsx';
 import Button from '../../../../shared/components/ui/Button.jsx';
-import { paraClimaDia, paraDiario } from '../../api/adaptadoresDiario.js';
+import { paraClimaDia, paraDiario } from '../../adapters/diarioExibicao.js';
 import ClimaDiaCard from '../detalhe/ClimaDiaCard.jsx';
 import { Badge } from '../detalhe/primitivos.jsx';
 import { CARD } from '../detalhe/tokens.js';
 import ErroFormulario from './ErroFormulario.jsx';
-import MuralFotos from './MuralFotos.jsx';
+import { fotosDoDiario } from '../../adapters/adaptadoresFoto.js';
+import MuralFotos from '../MuralFotos.jsx';
 import OcorrenciaList from './OcorrenciaList.jsx';
 
 export default function DiarioDetalhe({
@@ -78,7 +79,7 @@ export default function DiarioDetalhe({
         onExcluir={onExcluirOcorrencia}
         onRecarregar={onRecarregar}
       />
-      <MuralFotos obraId={obraId} ocorrencias={diario.ocorrencias} onExcluirFoto={onExcluirFoto} />
+      <MuralFotos obraId={obraId} fotos={fotosDoDiario(diario.ocorrencias)} onExcluirFoto={onExcluirFoto} />
     </section>
   );
 }

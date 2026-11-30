@@ -5,7 +5,7 @@ import {
   paraFormularioDiario,
   paraFormularioOcorrencia,
   temDiarioParaData,
-} from '../features/obras/adapters/diarioF3.js';
+} from '../features/obras/adapters/diarioFormulario.js';
 import { payloadAlterarDiario, payloadNovoDiario, validarDiario } from '../features/obras/adapters/validarDiario.js';
 
 describe('formulário de diário', () => {
