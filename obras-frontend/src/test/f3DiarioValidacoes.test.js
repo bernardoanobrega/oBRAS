@@ -89,7 +89,8 @@ describe('formulário de ocorrência', () => {
     expect(form).toEqual({
       categoria: 'LOGISTICA',
       descricao: 'Atraso na entrega',
-      dataHora: '2026-11-18T10:30',
+      data: '2026-11-18',
+      hora: '10:30',
       paralisacao: { inicio: '2026-11-18T10:30', fim: '2026-11-18T12:00' },
     });
   });

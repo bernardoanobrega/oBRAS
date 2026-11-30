@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { estadoDoErro } from '../features/obras/adapters/estadoDoErro.js';
 import { dataIsoDeHoje } from '../features/obras/adapters/diarioF3.js';
 import {
-  MESMO_DIA_DIARIO,
+  HORA_OBRIGATORIA,
   payloadOcorrencia,
   payloadOcorrenciaRapida,
   validarOcorrencia,
@@ -31,14 +31,19 @@ describe('ocorrências e paralisações', () => {
     expect(resultado.erros['paralisacao.fim']).toBe('O fim da paralisação não pode ser anterior ao início.');
   });
 
-  it('formularioRejeitaDataHoraDeOutroDiaDoDiario', () => {
-    const resultado = validarOcorrencia({
-      categoria: 'OUTRO',
-      descricao: 'Teste',
-      data: '2026-11-18',
-      dataHora: '2026-11-27T10:30',
-    });
-    expect(resultado.erros.dataHora).toBe(MESMO_DIA_DIARIO);
+  it('formularioExigeHoraQuandoDiarioNaoEhDeHoje', () => {
+    const resultado = validarOcorrencia({ categoria: 'OUTRO', descricao: 'Teste', data: '2026-11-18', hora: '' });
+    expect(resultado.erros.hora).toBe(HORA_OBRIGATORIA);
+  });
+
+  it('formularioAceitaSemHoraNoDiarioDeHoje', () => {
+    const payload = payloadOcorrencia({ categoria: 'OUTRO', descricao: 'Teste', data: HOJE, hora: '' });
+    expect(payload.dataHora).toBeNull();
+  });
+
+  it('formularioMontaDataHoraComODiaDoDiario', () => {
+    const payload = payloadOcorrencia({ categoria: 'OUTRO', descricao: 'Teste', data: '2026-11-18', hora: '14:05' });
+    expect(payload.dataHora).toBe('2026-11-18T14:05');
   });
 
   it('edicaoSemMexerNaParalisacaoReenviaParalisacao', () => {
@@ -50,7 +55,8 @@ describe('ocorrências e paralisações', () => {
     const payload = payloadOcorrencia({
       categoria: 'LOGISTICA',
       descricao: 'Atraso',
-      dataHora: '2026-11-18T10:30',
+      data: '2026-11-18',
+      hora: '10:30',
       paralisacao: { inicio: '2026-11-18T10:30', fim: '2026-11-18T12:00' },
     });
     expect(payload).toEqual({
@@ -97,24 +103,20 @@ describe('ocorrência rápida', () => {
     expect(validacao.erros.clima).toBeUndefined();
   });
 
-  it('exige dataHora quando diário não é hoje', () => {
+  it('exige hora quando a data não é hoje', () => {
     const validacao = validarOcorrenciaRapida({ data: '2026-11-18', descricao: 'X' });
-    expect(validacao.erros.dataHora).toBe(MESMO_DIA_DIARIO);
+    expect(validacao.erros.hora).toBe(HORA_OBRIGATORIA);
     expect(() => payloadOcorrenciaRapida({ data: '2026-11-18', descricao: 'X' })).toThrow('Dados inválidos');
   });
 
-  it('aceita dataHora do mesmo dia do diário', () => {
-    const payload = payloadOcorrenciaRapida({
-      data: '2026-11-18', descricao: 'X', dataHora: '2026-11-18T10:30',
-    });
+  it('junta data e hora na dataHora enviada', () => {
+    const payload = payloadOcorrenciaRapida({ data: '2026-11-18', descricao: 'X', hora: '10:30' });
     expect(payload.dataHora).toBe('2026-11-18T10:30');
   });
 
-  it('rejeita dataHora de outro dia', () => {
-    const validacao = validarOcorrenciaRapida({
-      data: '2026-11-18', descricao: 'X', dataHora: '2026-11-27T10:30',
-    });
-    expect(validacao.erros.dataHora).toBe(MESMO_DIA_DIARIO);
+  it('hoje sem hora não envia dataHora (backend usa agora)', () => {
+    const payload = payloadOcorrenciaRapida({ data: HOJE, descricao: 'X', hora: '' });
+    expect(payload).not.toHaveProperty('dataHora');
   });
 });
 

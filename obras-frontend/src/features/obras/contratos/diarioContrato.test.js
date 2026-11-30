@@ -48,7 +48,8 @@ describe('contrato real do backend F3', () => {
     const payload = payloadOcorrencia({
       categoria: 'SEGURANCA',
       descricao: 'Evento',
-      dataHora: '2026-11-27T10:00',
+      data: '2026-11-27',
+      hora: '10:00',
       paralisacao: { inicio: '2026-11-27T10:00', fim: '2026-11-27T11:00' },
     });
     expect(Object.keys(payload)).toEqual(['categoria', 'descricao', 'dataHora', 'paralisacao']);

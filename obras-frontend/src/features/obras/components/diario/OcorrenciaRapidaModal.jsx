@@ -16,17 +16,18 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
     descricao: '',
     categoria: '',
     clima: '',
-    dataHora: '',
+    hora: '',
   }));
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const requerClima = !temDiarioParaData(resumos, form.data);
-  const requerDataHora = String(form.data).slice(0, 10) !== dataIsoDeHoje();
+  // ADR-18: fora de hoje, "agora" cairia em outro dia, então a hora real é obrigatória
+  const requerHora = String(form.data).slice(0, 10) !== dataIsoDeHoje();
 
   useEffect(() => {
     if (!aberto) return;
-    setForm({ data: data || dataIsoDeHoje(), descricao: '', categoria: '', clima: '', dataHora: '' });
+    setForm({ data: data || dataIsoDeHoje(), descricao: '', categoria: '', clima: '', hora: '' });
     setErros({});
     setErroGeral(null);
   }, [aberto, data]);
@@ -100,13 +101,13 @@ export default function OcorrenciaRapidaModal({ aberto = false, data, resumos = 
           </div>
         )}
         <Input
-          label={requerDataHora ? 'Data e hora *' : 'Data e hora (opcional)'}
-          id="rapida-data-hora"
-          name="dataHora"
-          type="datetime-local"
-          value={form.dataHora}
-          erro={erros.dataHora}
-          onChange={(e) => setForm((atual) => ({ ...atual, dataHora: e.target.value }))}
+          label={requerHora ? 'Hora *' : 'Hora (opcional, padrão: agora)'}
+          id="rapida-hora"
+          name="hora"
+          type="time"
+          value={form.hora}
+          erro={erros.hora ?? erros.dataHora}
+          onChange={(e) => setForm((atual) => ({ ...atual, hora: e.target.value }))}
         />
         <TextArea
           label="Descrição *"

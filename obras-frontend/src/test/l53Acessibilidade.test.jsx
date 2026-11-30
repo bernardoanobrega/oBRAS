@@ -45,7 +45,7 @@ describe('acessibilidade do detalhe de obra', () => {
     expect(temLabelAssociado(diario, 'diario-equipe')).toBe(true);
     expect(temLabelAssociado(ocorrencia, 'ocorrencia-categoria')).toBe(true);
     expect(temLabelAssociado(ocorrencia, 'ocorrencia-descricao')).toBe(true);
-    expect(temLabelAssociado(ocorrencia, 'ocorrencia-data-hora')).toBe(true);
+    expect(temLabelAssociado(ocorrencia, 'ocorrencia-hora')).toBe(true);
     expect(temLabelAssociado(ocorrencia, 'ocorrencia-com-paralisacao')).toBe(true);
     expect(temLabelAssociado(foto, 'foto-arquivo')).toBe(true);
     expect(temLabelAssociado(foto, 'foto-legenda')).toBe(true);

@@ -1,6 +1,6 @@
 import { CLIMAS, dataIsoDeHoje } from './diarioF3.js';
 
-export const MESMO_DIA_DIARIO = 'A ocorrência deve ser do mesmo dia do diário';
+export const HORA_OBRIGATORIA = 'Informe o horário da ocorrência (obrigatório fora do dia de hoje).';
 
 export const CATEGORIAS = {
   INTEMPERIE: 'Clima / Paralisação',
@@ -17,11 +17,23 @@ export function normalizarDataHora(valor) {
   return null;
 }
 
-function validarMesmoDiaDiario(formulario, erros) {
+/**
+ * Junta o dia do diário com a hora digitada na `dataHora` que a API espera.
+ * Como o dia vem sempre do diário, a ocorrência cai no mesmo dia (ADR-18) por construção.
+ * Sem hora (ou sem dia), devolve null: o backend usa "agora" na criação e mantém a atual na edição.
+ */
+export function montarDataHora(data, hora) {
+  const dia = String(data ?? '').trim().slice(0, 10);
+  const horario = String(hora ?? '').trim().slice(0, 5);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^\d{2}:\d{2}$/.test(horario)) return null;
+  return `${dia}T${horario}`;
+}
+
+// ADR-18: sem hora, o backend usa "agora", que só cai no mesmo dia se o diário for de hoje.
+function validarHora(formulario, erros) {
   const data = String(formulario?.data ?? '').trim().slice(0, 10);
-  const dataHora = normalizarDataHora(formulario?.dataHora);
-  if (!data || !dataHora) return;
-  if (dataHora.slice(0, 10) !== data) erros.dataHora = MESMO_DIA_DIARIO;
+  if (!data || data === dataIsoDeHoje()) return;
+  if (!montarDataHora(data, formulario?.hora)) erros.hora = HORA_OBRIGATORIA;
 }
 
 function paraComparacao(valor) {
@@ -54,7 +66,7 @@ export function validarOcorrencia(formulario) {
     }
   }
 
-  validarMesmoDiaDiario(formulario, erros);
+  validarHora(formulario, erros);
 
   return { valido: Object.keys(erros).length === 0, erros };
 }
@@ -72,7 +84,7 @@ export function payloadOcorrencia(formulario) {
   return {
     categoria: String(formulario.categoria).trim(),
     descricao: String(formulario.descricao).trim(),
-    dataHora: normalizarDataHora(formulario.dataHora),
+    dataHora: montarDataHora(formulario.data, formulario.hora),
     paralisacao: paralisacao && typeof paralisacao === 'object'
       ? {
           inicio: normalizarDataHora(paralisacao.inicio),
@@ -90,21 +102,14 @@ export function validarOcorrenciaRapida(formulario, { requerClima = false } = {}
   if (requerClima && !Object.hasOwn(CLIMAS, String(formulario?.clima ?? ''))) {
     erros.clima = 'Informe as condições climáticas.';
   }
-  if (data) {
-    const dataHora = normalizarDataHora(formulario?.dataHora);
-    if (data !== dataIsoDeHoje() && !dataHora) {
-      erros.dataHora = MESMO_DIA_DIARIO;
-    } else {
-      validarMesmoDiaDiario(formulario, erros);
-    }
-  }
+  validarHora(formulario, erros);
   return { valido: Object.keys(erros).length === 0, erros };
 }
 
 export function payloadOcorrenciaRapida(formulario, { requerClima = false } = {}) {
   const { valido, erros } = validarOcorrenciaRapida(formulario, { requerClima });
   if (!valido) throw erroDeValidacao(erros);
-  const dataHora = normalizarDataHora(formulario.dataHora);
+  const dataHora = montarDataHora(formulario.data, formulario.hora);
   const categoria = String(formulario?.categoria ?? '').trim();
   return {
     data: String(formulario.data).trim(),
