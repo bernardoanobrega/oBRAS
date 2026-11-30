@@ -6,6 +6,7 @@ import Modal from '../../../shared/components/ui/Modal.jsx';
 import Badge from '../../../shared/components/ui/Badge.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
 import ErrorState from '../../../shared/components/feedback/ErrorState.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import EmptyState from '../../../shared/components/feedback/EmptyState.jsx';
 import Can from '../../../shared/auth/Can.jsx';
 import { errosPorCampo, mensagemErro } from '../../../shared/api/http.js';
@@ -32,6 +33,7 @@ export default function FornecedoresPage() {
   const [errosCampo, setErrosCampo] = useState({});
   const [erroForm, setErroForm] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const confirmar = useConfirmar();
 
   const [modalHistorico, setModalHistorico] = useState({
     aberto: false,
@@ -86,7 +88,13 @@ export default function FornecedoresPage() {
   }
 
   async function desativar(f) {
-    if (!window.confirm(`Desativar o fornecedor ${f.nomeRazaoSocial}?`)) return;
+    const ok = await confirmar({
+      titulo: 'Desativar fornecedor?',
+      mensagem: `${f.nomeRazaoSocial} será desativado.`,
+      textoConfirmar: 'Desativar fornecedor',
+      perigo: true,
+    });
+    if (!ok) return;
     try {
       await desativarFornecedor(f.id);
       carregar();

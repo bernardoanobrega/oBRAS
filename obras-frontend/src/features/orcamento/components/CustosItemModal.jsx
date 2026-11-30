@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import Modal from '../../../shared/components/ui/Modal.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
 import Spinner from '../../../shared/components/ui/Spinner.jsx';
+import { useConfirmar } from '../../../shared/components/feedback/Confirmacao.jsx';
 import { mensagemErro, requisicaoCancelada } from '../../../shared/api/http.js';
 import { formatarDataIso, formatarMoeda } from '../../../shared/utils/formatadores.js';
 import { listarCustos, removerCusto } from '../api/orcamentoApi.js';
@@ -27,6 +28,7 @@ export default function CustosItemModal({
   const [custos, setCustos] = useState(null);
   const [erro, setErro] = useState(null);
   const [formulario, setFormulario] = useState(SEM_FORMULARIO);
+  const confirmar = useConfirmar();
   const itemId = item?.id;
 
   const carregar = useCallback(
@@ -57,8 +59,13 @@ export default function CustosItemModal({
   }
 
   async function remover(custo) {
-    const mensagem = `Remover o lançamento "${custo.descricao}" de ${formatarMoeda(custo.valor)}?`;
-    if (!window.confirm(mensagem)) return;
+    const ok = await confirmar({
+      titulo: 'Remover lançamento?',
+      mensagem: `O lançamento "${custo.descricao}" de ${formatarMoeda(custo.valor)} será removido dos custos do item.`,
+      textoConfirmar: 'Remover lançamento',
+      perigo: true,
+    });
+    if (!ok) return;
     try {
       await removerCusto(obraId, itemId, custo.id);
       aposSalvar();
